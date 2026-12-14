@@ -55,6 +55,7 @@
     "test:integration": "TERA_INTEGRATION=1 node --import tsx --test --test-concurrency=1 $(find tests/integration -name '*.test.ts')",
     "ci": "npm run typecheck && npm run lint && npm test",
     "ci:quick": "bash scripts/quick-ci.sh",
+    "image:build": "bash scripts/build-image.sh",
     "publish:dry-run": "npm pack --dry-run",
     "build:floor:open": "node --import tsx scripts/build-floor.ts",
     "notices": "node --import tsx scripts/third-party-notices.ts",

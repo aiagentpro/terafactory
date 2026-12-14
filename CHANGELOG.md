@@ -30,8 +30,6 @@ Everything below from 2026-10-12 to 2026-10-17, as one promotion of `dev`.
   other (ADR-094), and a run's time budget counts working time.
 - **Any ticket can be certified (ADR-097):** proof readiness, builder
   parity, and Java, Kotlin and .NET hidden tests.
-- **Completely hosted (ADR-096).** Nothing runs on the customer's side; the
-  package is an internal build unit for the server and runner images.
 - **EU AI Act pack 0.2.0 (ADR-099):** switched on from the Compliance page
   through a setup terafactory fills in from the repository, with a proposed
   answer for every part only the provider can state.

@@ -43,10 +43,6 @@ floor:
     step_up_minutes: 1440   # how recent a sign-in guarded actions need (1-1440)
 ```
 
-On the hosted platform terafactory's operators set the same three
-(`TERA_PLATFORM_SESSION_HOURS`, `TERA_PLATFORM_SESSION_IDLE_HOURS` and
-`TERA_PLATFORM_STEP_UP_MINUTES`).
-
 ## GitHub
 
 1. In your organization's settings, open **Developer settings → OAuth

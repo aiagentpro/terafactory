@@ -1,6 +1,6 @@
 # CLI reference
 
-These are the commands of terafactory's engine: the hosted service runs them, and so do the people who operate and develop terafactory. Customers install nothing and run none of them (ADR-096); everything a customer does is on the floor.
+These are the commands of terafactory's engine. Everything they do is also on the floor, which runs the same engine.
 
 `terafactory` with no command opens the floor. `terafactory <command> --help` prints a command's own help. Exit codes: 0 success, 1 cannot run or a check failed, 2 not in a repository, 3 a ticket stopped (`run --once`), 64 usage.
 
@@ -27,6 +27,6 @@ These are the commands of terafactory's engine: the hosted service runs them, an
 | `skill <name>` | Resolves an installed skill to its path |
 | `run-command <name>` | Runs a named check from `agentic.config.yaml` and returns JSON |
 | `upgrade`, `uninstall` | Reinstalls skill frameworks at their pinned versions; removes what install wrote |
-| `server`, `platform` | The Team Server and the hosted platform (operators) |
+| `server` | The Team Server |
 
 Configuration keys are in `factory/schema/agentic.config.schema.yaml`; credentials in [credentials.md](credentials.md).

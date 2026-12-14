@@ -10,16 +10,16 @@ needs no tracker or git-host account (`tracker: none`, `git_host: none`).
 
 ## The demo, end to end
 
-This runs the engine on a maintainer's machine, from a checkout or the
-packed tarball; customers use the hosted service and install nothing.
-`npm run try` in a checkout does steps 1–4 for you. Needs Node 20+, git,
-and a coding agent: Claude Code (over its ACP adapter, fetched by `npx`) or
-Codex (`codex app-server`), signed in. With no sandbox here, the agent runs
-under the per-call permission tiers.
+Needs Node 20.6+, git, and a coding agent: Claude Code (over its ACP
+adapter, fetched by `npx`) or Codex (`codex app-server`), signed in. With
+no sandbox here, the agent runs under the per-call permission tiers.
+`docs/quickstart.md` has the same steps with the build of the engine
+first; `npm run try` in a checkout does steps 1–4 for you.
 
 ```bash
-# 1. Install the engine and copy the project into its own repository
-npm i -g ./terafactory-terafactory-*.tgz   # the tarball `npm pack` made
+# 1. Install the engine (from a checkout: npm ci, npm run build:floor:open,
+#    npm pack --ignore-scripts) and copy the project into its own repository
+npm i -g ./terafactory-terafactory-*.tgz
 cp -r examples/demo-spec ~/tera-demo && cd ~/tera-demo
 git init -q -b main && git add -A && git commit -qm "reference project"
 
@@ -46,8 +46,8 @@ reads `WORKFLOW.md`, `AGENTS.md` and the ticket, writes code and tests, the
 loop commits it, runs `npm install`, `npm run typecheck` and `npm test` with
 the commands from `main`, feeds any failure back to the agent, certifies
 and signs the result, and merges it into `main` (`auto_merge: true`, local
-merge queue); the ticket's card moves to Done. Each ticket takes a few minutes with a real
-agent.
+merge queue); the ticket's card moves to Done. Each ticket takes a few
+minutes with a real agent.
 
 ## Check the proof
 

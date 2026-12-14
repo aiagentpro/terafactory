@@ -43,9 +43,8 @@ configuration, so every later ticket starts from a known-good environment.
   can invoke.
 - Any approval prompt inside the loop (principle G.1). A person reviews the
   recipe as a settings change, as for every other setup change.
-- A recipe that changes the hosted platform's sandbox itself: on the
-  platform a bootstrap runs as a worker's job inside the organization's
-  sandbox (ADR-088), and the sandbox's image and egress stay the operator's.
+- A recipe that changes the sandbox's own image or egress, which stay the
+  operator's.
 
 ## 3. Terms
 
@@ -330,10 +329,8 @@ run anything).
 
 Still open:
 
-1. ~~The hosted platform: a worker job that runs a bootstrap in the
-   organization's sandbox, and who pays for repair tokens.~~ Decided in
-   ADR-088 (BOOT.12): a worker's job in the organization's sandbox; the
-   organization's own model key pays, metered against its plan.
+1. ~~A bootstrap on a server: who runs it and who pays for repair tokens.~~
+   Decided: it runs in the server's sandbox on the project's own model key.
 2. Private registries and credentials during install: how a `needs_input`
    item is satisfied without putting a secret in the recipe (today: named,
    asked for, never stored).

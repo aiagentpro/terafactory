@@ -8,9 +8,8 @@ whether it is personal data, the lawful basis for processing it, where it
 is kept and for how long. `tests/schema/data-inventory.test.ts` fails when a
 field is added to either schema without a row here.
 
-terafactory is a hosted service (ADR-096). The customer is the controller
-of everything below; terafactory processes it on the customer's behalf on
-the platform, in the stores below. The repository itself receives only the factory's branches, pull
+You run terafactory, so you are the controller of everything below and it
+stays in the stores below. The repository itself receives only the factory's branches, pull
 requests and its records branch. The run-directory paths below are where
 the engine keeps each record inside the project's checkout on the
 platform's data volume.
@@ -31,8 +30,8 @@ record in the run directory (secrets redacted) and never leave the
 repository through provenance or telemetry: provenance keeps only their
 `sha256` digests.
 
-On the hosted platform the project's checkout is on the platform's data
-volume, and the platform also keeps each session's provenance record, its
+On a Team Server the project's checkout is on the server's data
+volume, and the server also keeps each session's provenance record, its
 prompts and its transcript in the organization's object storage,
 encrypted under the organization's key (design.md §11.13).
 Provenance records are kept while the organization exists; prompts and

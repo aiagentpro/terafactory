@@ -26,12 +26,11 @@ We aim to:
 
 ## What's in scope
 
-terafactory is a hosted service (ADR-096): customers run none of it. In scope:
+In scope:
 
 - terafactory's own code: the engine (`cli/`), the adapters and schemas
-  (`factory/adapters/`, `factory/schema/`), the hosted platform and Team
-  Server (`cli/src/platform/`, `cli/src/server/`, `factory/server/`,
-  `factory/platform/`), the session images and egress proxy
+  (`factory/adapters/`, `factory/schema/`), the Team
+  Server (`cli/src/server/`, `factory/server/`), the session images and egress proxy
   (`factory/runner/`), and the floor's browser client (`floor-client/`).
 - Escaping a ticket's sandbox: reaching the host, another ticket's
   sandbox, the platform's own services or the model keys the egress proxy

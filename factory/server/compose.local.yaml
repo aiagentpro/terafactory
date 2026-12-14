@@ -1,0 +1,14 @@
+# Try the Team Server on this machine: the floor on http://localhost:7433,
+# no TLS proxy, reachable only from this machine. Use it with compose.yaml:
+#
+#   docker compose -f compose.yaml -f compose.local.yaml up -d
+name: terafactory
+services:
+  terafactory:
+    environment:
+      TERA_PUBLIC_URL: http://localhost:7433
+    ports:
+      - "127.0.0.1:7433:7433"
+  proxy:
+    # Not started: with a profile no service of the file activates, the proxy stays off.
+    profiles: ["tls"]
