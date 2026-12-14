@@ -394,6 +394,7 @@ export function SettingsForm({ view, onSaved, catalogs: given }: { view: Setting
   const last = view.history?.[0];
   return (
     <form class="sheet__form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      {view.no_project_checks && <p class="notice sheet__notice" role="status" data-no-project-checks>{`${view.no_project_checks.line} ${view.no_project_checks.fix}`}</p>}
       {!view.can_commit && <p class="notice sheet__notice" role="alert">{`A save is committed on a policy branch cut from ${view.base} and reaches it by pull request. Check out ${view.base}, or the open tera/policy- branch, to save.`}</p>}
       <Section id="settings-essentials" title="Essentials" lead="What a project needs to start: the agent that builds and the model it runs on, and whether every change is inspected (and by which agent, on which model). Everything else has a default that suits a typical project and is under Advanced.">
         <span class="field">

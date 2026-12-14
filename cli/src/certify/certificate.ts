@@ -41,6 +41,8 @@ export interface CertificateContext {
   readonly certifiedAt: Date;
   /** The session provenance record of the attempt being certified (FR-PROV-01). */
   readonly provenance?: { readonly completeness: "complete" | "partial" | "unknown"; readonly record_digest: string };
+  /** The trusted policy required no check of the project's own: the certificate says so, so it is never read as proof the project builds or tests. */
+  readonly noProjectChecks?: boolean;
   /** Criteria whose hidden test the builder was shown (ADR-097): marked, never changing the verdict. */
   readonly revealed?: readonly string[];
   /** Baseline exceptions in force for the subject (ADR-069 D3); they never change the verdict. */
@@ -113,6 +115,7 @@ export function buildCertificate(evaluation: Evaluation, ctx: CertificateContext
     producer: { tool: "terafactory", version: ctx.producer.version, environment_id: ctx.producer.environment_id },
     verifier: { identity: ctx.verifier.identity, mode: ctx.verifier.mode },
     ...(evaluation.inspection ? { inspection: evaluation.inspection } : {}),
+    ...(ctx.noProjectChecks ? { project_checks: "none_required" as const } : {}),
     ...(ctx.exceptions ? { exceptions: ctx.exceptions.map((e) => ({ exception_id: e.exception_id, gate_id: e.gate_id, fix: e.fix, granted_by: [...e.granted_by] as [string, ...string[]], digest: e.digest })) } : {}),
     ...(evaluation.controls ? { controls: evaluation.controls.map((c) => ({ ...c, evidence: c.evidence.map((e) => ({ ...e })), attestations: c.attestations.map((a) => ({ ...a })) })) } : {}),
     ...(equivalence ? { equivalence } : {}),
@@ -124,6 +127,7 @@ export function buildCertificate(evaluation: Evaluation, ctx: CertificateContext
       acceptance_criteria: acceptance,
       // Bound only when present, so a certificate without an inspection digests as it always has.
       ...(evaluation.inspection ? { inspection: evaluation.inspection } : {}),
+      ...(ctx.noProjectChecks ? { project_checks: "none_required" } : {}),
       ...(ctx.exceptions ? { exceptions: ctx.exceptions.map((e) => e.digest).sort() } : {}),
       // Coverage is sealed with the verdict (design §12.7); bound only when the policy has controls.
       ...(evaluation.controls ? { controls: evaluation.controls } : {}),

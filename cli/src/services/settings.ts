@@ -29,6 +29,7 @@ import { cachedCatalogs, notOffered, type AgentCatalog } from "./model-catalog.t
 import { ACP_AGENTS } from "../harness/acp-client.ts";
 import { agentCommand } from "../loop/orchestrator.ts";
 import { loadWorkflow, type WorkflowDefinition } from "../loop/workflow.ts";
+import { noProjectChecks } from "../config/checks.ts";
 import { detectChecks, type DetectedChecks, coveredByRequiredJob } from "./detect-checks.ts";
 import { NARROW_FILES } from "../evidence/command-gate.ts";
 import { canSavePolicy, commitPolicy, ConfigCommitError, defaultBase, type ConfigChangeActor } from "./config-commit.ts";
@@ -183,6 +184,8 @@ export interface SettingsView {
   readonly inspector_runners: readonly { readonly stack: string; readonly dir: string; readonly runner: string | null; readonly run: string | null }[];
   readonly inspector_runners_source: "repository" | "declared";
   readonly runners: readonly { readonly runner: RunnerKind; readonly ready: boolean }[];
+  /** Said when the project requires no check of its own: what a certificate then proves and how to change it; absent otherwise. */
+  readonly no_project_checks?: { readonly line: string; readonly fix: string };
   /** Checks this repository's CI or package.json shows that the config has no check of that name for; the page offers to add each. */
   readonly suggested_checks: readonly SettingsCheck[];
   /** Suggested checks whose CI job is already a required gate, by check name with that gate: added as pre-checks, not required. */
@@ -437,6 +440,7 @@ export function describeSettings(consumerRoot: string, config: LoadedConfig, dep
     inspector_default: inspectorStation?.implicit === true,
     ...inspectorRunners(consumerRoot, config),
     runners: SETTINGS_RUNNERS.map((r) => ({ runner: r, ready: bin(RUNNER_BIN[r]) })),
+    ...(noProjectChecks(config) ? { no_project_checks: noProjectChecks(config)! } : {}),
     suggested_checks: suggested,
     ...(Object.keys(covered).length > 0 ? { suggested_covered_by: covered } : {}),
     suggested_from: suggested.length > 0 ? detected.source : null,

@@ -124,6 +124,7 @@ export interface Certificate {
     builder?: SessionIdentity;
     inspector?: SessionIdentity;
   };
+  project_checks?: "none_required";
   exceptions?: {
     exception_id: string;
     gate_id: string;

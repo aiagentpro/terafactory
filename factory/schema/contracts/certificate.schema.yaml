@@ -95,6 +95,9 @@ properties:
       holdout_outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
       builder: { $ref: "#/$defs/session_identity" }
       inspector: { $ref: "#/$defs/session_identity" }
+  # Additive: present only when the trusted policy required no check of the project's own, so the change was held to
+  # the inspector's proofs and the test-integrity check alone; a reader never takes the certificate for more.
+  project_checks: { type: string, enum: [none_required] }
   # Additive (ADR-069 D3): baseline exceptions in effect for the subject. Never changes the verdict:
   # a person may merge past these failing checks, which fail the same way on the base, while their fix is open.
   exceptions:

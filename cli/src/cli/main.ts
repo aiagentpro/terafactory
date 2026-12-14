@@ -236,9 +236,9 @@ async function main(argv: readonly string[]): Promise<number> {
 const KNOWN_COMMANDS: readonly string[] = ["run", "install", "init", "upgrade", "uninstall", "doctor", "bootstrap", "status", "floor", "server", "stop", "recover", "add", "export", "adapter", "skill", "run-command", "hooks", "session", "telemetry", "record-outcome", "audit", "certify", "index", "signing"];
 
 async function runStatusCommand(): Promise<number> {
-  const { readStatus, formatStatus } = await import("./status.ts");
+  const { readStatus, formatStatus, checksNotice } = await import("./status.ts");
   const result = readStatus(process.cwd());
-  process.stdout.write(formatStatus(result));
+  process.stdout.write(formatStatus(result, await checksNotice(process.cwd())));
   return 0;
 }
 

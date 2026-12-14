@@ -96,7 +96,7 @@ function agent(source: (attempt: number) => string): HarnessClient & { prompts: 
 }
 
 /** The certificates kept on the records branch (it holds lessons too, even when nothing certified). */
-function certificates(root: string): { subject: { commit: string }; checks: { required: { gate_id: string; outcome: string }[] }; verdict: string }[] {
+function certificates(root: string): { project_checks?: string; subject: { commit: string }; checks: { required: { gate_id: string; outcome: string }[] }; verdict: string }[] {
   if (git(root, "branch", "--list", "terafactory/records") === "") return [];
   const files = git(root, "ls-tree", "-r", "--name-only", "terafactory/records").split("\n")
     .filter((p) => /^\.terafactory\/certificates\/[0-9a-f]{40}\/[^/]+\.json$/.test(p) && !p.endsWith(".intoto.json"));
@@ -116,6 +116,7 @@ for (const [kind, gate] of [["command", "command.no_forbidden"], ["pack", "pack.
         const certified = certificates(f.root);
         assert.equal(certified.length, 1);
         assert.equal(certified[0]!.verdict, "CERTIFIED");
+        assert.equal(certified[0]!.project_checks, undefined, "a project check was required, so no 'none required' statement");
         assert.deepEqual(certified[0]!.checks.required.filter((c) => c.gate_id === gate).map((c) => c.outcome), ["PASS"], "the certified revision carries the gate as PASS");
         assert.equal(git(f.root, "show", `${certified[0]!.subject.commit}:src.txt`), "clean", "the certified revision is the fixed one");
       } finally {

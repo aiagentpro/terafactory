@@ -473,3 +473,12 @@ describe("a kept document's parts on the Compliance page (KT-516)", () => {
     assert.match(html, /Confirm \(1 still to answer\)/);
   });
 });
+
+describe("Settings says when no check of the project's own is required", () => {
+  it("shows what a certificate then proves and the fix, and shows nothing when the view carries none", () => {
+    const notice = { line: "No project checks are required: a certificate then proves little.", fix: "Run `terafactory bootstrap run`." };
+    const html = renderToString(<SettingsForm view={{ ...VIEW, no_project_checks: notice }} onSaved={() => undefined} />);
+    assert.match(html, /data-no-project-checks[^>]*>No project checks are required: a certificate then proves little\. Run `terafactory bootstrap run`\./);
+    assert.doesNotMatch(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /data-no-project-checks/);
+  });
+});

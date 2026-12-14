@@ -26,7 +26,7 @@ import { registeredFrameworks } from "../skills/index.ts";
 import { verifyChain } from "../audit/chain-verifier.ts";
 import { ADAPTER_TOOLS, adapterGateTool } from "../evidence/adapter-gate.ts";
 import { COMMAND_GATE_PREFIX, missingTools, unreachableNeeds } from "../evidence/command-gate.ts";
-import { toolsOf } from "../config/checks.ts";
+import { noProjectChecks, toolsOf } from "../config/checks.ts";
 import { agentsMdChecks } from "./agents-md-check.ts";
 import { mapRepository, projectLanguages } from "../services/repo-survey.ts";
 import { mergeAdvice, readMergeRules, type MergeRules } from "../services/merge-rules.ts";
@@ -325,6 +325,10 @@ export async function runDoctor(consumerRoot: string, opts: DoctorOptions = {}):
     }
     if (agents.size === 0) checks.push({ name: "agent: none chosen", ok: true, advisory: true, detail: `warning: ${NO_AGENT_LINE}` });
   }
+
+  // 9a'. A project that requires no check of its own is certified on the inspector's tests and the integrity check alone.
+  const noChecks = loaded ? noProjectChecks(loaded) : null;
+  if (noChecks) checks.push({ name: "project checks: none required", ok: true, advisory: true, detail: `warning: ${noChecks.line} To fix: ${noChecks.fix}` });
 
   // 9b. Tools the required adapter gates run: a missing one leaves its gate NOT_RUN.
   if (loaded) {
