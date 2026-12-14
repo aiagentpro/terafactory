@@ -34,6 +34,8 @@ const NODE_RUNNERS: readonly (readonly [string, (exec: string) => string])[] = [
 const NODE_FILES = "holdout/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}";
 // Node's runner for a TypeScript project that tests with it: types stripped, the experimental warning kept out of the report.
 const NODE_TS_TEST = "node --experimental-strip-types --disable-warning=ExperimentalWarning --test {file}";
+// The same runner for a project that loads TypeScript through tsx, which needs no recent Node.
+const NODE_TSX_TEST = "node --import tsx --test {file}";
 // A JVM test class is compiled from its module's test sources, so a holdout file sits in a `holdout` package there and runs by its class name, the file's.
 const JVM: Readonly<Record<string, { readonly files: string; readonly ext: string }>> = {
   java: { files: "src/test/java/holdout/**/*.java", ext: ".java" },
@@ -56,8 +58,8 @@ export function runnerOf(stack: StackFound, build?: StackFound): DetectedRunner 
     case "typescript": {
       const exec = EXEC[(stack.manager ?? "npm").split(" ")[0]!] ?? "npx";
       const found = NODE_RUNNERS.find(([r]) => stack.test.includes(r)) ?? (stack.language === "javascript" ? NODE_RUNNERS.at(-1) : undefined);
-      // Node's own runner reads TypeScript only with its types stripped, as a project testing that way runs its own tests.
-      if (found?.[0] === "node:test" && stack.language === "typescript") return at(NODE_FILES, NODE_TS_TEST, "node:test");
+      // Node's own runner reads TypeScript through tsx when the project's own tests do, else with its types stripped.
+      if (found?.[0] === "node:test" && stack.language === "typescript") return at(NODE_FILES, stack.test.includes("tsx") ? NODE_TSX_TEST : NODE_TS_TEST, "node:test");
       return found ? at(NODE_FILES, found[1](exec), found[0]) : none;
     }
     case "python": {

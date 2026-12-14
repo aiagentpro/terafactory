@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
-import { findGuidance, fsView, languagesOf, mapRepository, narrowCheck, runtimeLines, runtimeOf, surveyMarkdown, unsupportedStacksOf } from "../../cli/src/services/repo-survey.ts";
+import { findGuidance, fsView, languagesOf, mapRepository, narrowCheck, runtimeLines, runtimeOf, stacksIn, surveyMarkdown, unsupportedStacksOf } from "../../cli/src/services/repo-survey.ts";
 import { detectChecks } from "../../cli/src/services/detect-checks.ts";
 import { assemblePrompt } from "../../cli/src/loop/prompt.ts";
 import { planSetupDefaults, runSetup } from "../../cli/src/services/setup.ts";
@@ -286,6 +286,16 @@ describe("stacks no sandbox carries yet (KT-762)", () => {
       assert.deepEqual(unsupportedStacksOf(fsView(root)), [{ stack: "Scala", dirs: ["."] }, { stack: "Clojure", dirs: ["services/pricing"] }, { stack: "Zig", dirs: ["tools/zig"] }], "a dependency folder's files are not the project's");
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("notes tsx when the project's own node:test script loads TypeScript through it", () => {
+    const t = tree({ "package.json": JSON.stringify({ scripts: { test: "node --import tsx --test test/*.test.ts" }, devDependencies: { tsx: "4.0.0", typescript: "5.0.0" } }), "tsconfig.json": "{}" });
+    try {
+      const stack = stacksIn(t.root, ".").find((x) => x.language === "typescript");
+      assert.deepEqual(stack?.test, ["node:test", "tsx"]);
+    } finally {
+      t.cleanup();
     }
   });
 });

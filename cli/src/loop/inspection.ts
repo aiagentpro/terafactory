@@ -1,5 +1,5 @@
-// The inspector station (FR-INSPECT-01, FR-EXEC-03, ADR-065,
-// design.md §9.12). A second agent session, in its own worktree on the base
+// The inspector station (FR-INSPECT-01, FR-EXEC-03, ADR-065).
+// A second agent session, in its own worktree on the base
 // revision, reads only the ticket and its criteria and writes one holdout
 // acceptance test per criterion. What it wrote inside its write scope is kept
 // outside every worktree, under `runs/<run>/holdout/<unit>/`; anything else it
@@ -161,6 +161,8 @@ const TOOL_MISSING: readonly RegExp[] = [
   /^Command not found: \S+$/m,
   // `python -m pytest` with pytest not installed.
   /^(?:\/\S+\/)?python[0-9.]*: No module named \S+$/m,
+  // Node older than the flag the runner needs (`node: bad option: --experimental-strip-types` on Node 20): it never reached a test.
+  /^(?:\/\S+\/)?node(?:js)?: bad option: \S+$/m,
 ];
 
 /** Whether a test command's program is missing, or not the version the project needs, so nothing was tested. */
