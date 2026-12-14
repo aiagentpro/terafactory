@@ -224,3 +224,24 @@ describe("the branch install writes as default_base (a consumer project onboardi
     rmSync(bare, { recursive: true, force: true });
   });
 });
+
+describe("terafactory init and the files the learn step generates", () => {
+  it("ignores project-context.md, rendered from the already ignored AGENTS.memory.md, in a new project and in one an older version set up", () => {
+    const fresh = mkdtempSync(join(tmpdir(), "tera-init-ignore-"));
+    try {
+      runInit({ cwd: fresh, projectName: "p" });
+      assert.match(readFileSync(join(fresh, ".gitignore"), "utf8"), /^project-context\.md$/m);
+      // The block an older version wrote has the memory file but not the rendered one.
+      writeFileSync(join(fresh, ".gitignore"), "node_modules/\n# terafactory:start\n.terafactory/\nAGENTS.memory.md\n.env\n# terafactory:end\n");
+      const again = runInit({ cwd: fresh, projectName: "p" });
+      const gi = readFileSync(join(fresh, ".gitignore"), "utf8");
+      assert.match(gi, /^project-context\.md$/m);
+      assert.match(gi, /^node_modules\/$/m, "what the project added outside the block stays");
+      assert.equal((gi.match(/# terafactory:start/g) ?? []).length, 1);
+      assert.ok(again.updated.includes(".gitignore (terafactory block refreshed)"));
+      assert.ok(runInit({ cwd: fresh, projectName: "p" }).skipped.includes(".gitignore (terafactory block already present)"), "a block that is current is left alone");
+    } finally {
+      rmSync(fresh, { recursive: true, force: true });
+    }
+  });
+});

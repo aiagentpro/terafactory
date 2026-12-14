@@ -51,6 +51,8 @@ const GITIGNORE_BLOCK = `${GI_FENCE_START}
 .terafactory/
 # The learn step's lessons live on terafactory's records branch, not this one (ADR-082).
 AGENTS.memory.md
+# Rendered from AGENTS.memory.md by the learn step, so it follows the same rule.
+project-context.md
 _bmad/
 _gstack/
 .env
@@ -399,11 +401,14 @@ export function runInit(opts: InitOptions): InitResult {
   const gitignorePath = join(opts.cwd, ".gitignore");
   if (existsSync(gitignorePath)) {
     const existing = readFileSync(gitignorePath, "utf8");
-    if (existing.includes(GI_FENCE_START)) {
+    const fenced = existing.includes(GI_FENCE_START);
+    const next = applyFenced(existing, GITIGNORE_BLOCK, GI_FENCE_START, GI_FENCE_END);
+    if (fenced && next === existing) {
       skipped.push(".gitignore (terafactory block already present)");
     } else {
-      writeFileSync(gitignorePath, applyFenced(existing, GITIGNORE_BLOCK, GI_FENCE_START, GI_FENCE_END));
-      updated.push(".gitignore (terafactory block appended)");
+      // A block an older version wrote is replaced, so the files a later version generates are ignored in old projects too.
+      writeFileSync(gitignorePath, next);
+      updated.push(fenced ? ".gitignore (terafactory block refreshed)" : ".gitignore (terafactory block appended)");
     }
   } else {
     writeFileSync(gitignorePath, GITIGNORE_BLOCK + "\n");
