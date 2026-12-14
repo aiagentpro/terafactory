@@ -6,7 +6,7 @@
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -58,7 +58,7 @@ describe("security scanners shipped by ADR-117 (golden)", () => {
     mkdirSync(dir, { recursive: true });
     for (const d of SYSTEM_PATH) {
       if (!existsSync(d)) continue;
-      for (const f of readdirSync(d)) if (f !== name && !existsSync(join(dir, f))) symlinkSync(join(d, f), join(dir, f));
+      for (const f of readdirSync(d)) if (f !== name && !lstatSync(join(dir, f), { throwIfNoEntry: false })) symlinkSync(join(d, f), join(dir, f));
     }
     return dir;
   }
