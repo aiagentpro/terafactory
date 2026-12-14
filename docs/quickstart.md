@@ -75,8 +75,10 @@ terafactory certify verify "$CERT" --policy-ref main    # VERIFIED, signed by <k
 terafactory audit verify                                # every event chain intact
 ```
 
-Change one character of the certificate and `certify verify` reports
-`signature_invalid`. Verification needs only the certificate and the
+Change the value of `signature.sig` in a copy of the certificate (the first
+character, say; keep every key as it is) and `certify verify` reports
+`signature_invalid`; the demo project's README shows the exact commands.
+Adding or removing a key reports a malformed certificate instead. Verification needs only the certificate and the
 keyring, so anyone can repeat it without terafactory.
 
 ## Part 2: the Team Server in Docker

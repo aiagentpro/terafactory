@@ -57,11 +57,25 @@ terafactory certify verify "$CERT" --policy-ref main    # VERIFIED, signed by <k
 terafactory audit verify                                # every event chain intact
 ```
 
-Tamper with it: change one character of the certificate and `certify
-verify` reports `signature_invalid`; edit an evidence file under
-`.terafactory/evidence/` and recompute with `terafactory certify --subject
-tera/DEMO-1 --policy-ref main` — the record is thrown out and the verdict
-is FAILED.
+Tamper with it. Work on a copy so the original keeps verifying: change only
+the value of `signature.sig` (its first character, say), leaving every key as
+it is.
+
+```bash
+node -e 'const fs=require("fs"),c=JSON.parse(fs.readFileSync(process.argv[1]));
+c.signature.sig=(c.signature.sig[0]=="A"?"B":"A")+c.signature.sig.slice(1);
+fs.writeFileSync("/tmp/tampered.json",JSON.stringify(c))' "$CERT"
+terafactory certify verify /tmp/tampered.json --policy-ref main
+# terafactory/certify verify: NOT VERIFIED — certificate: signature_invalid   (exit 1)
+```
+
+Changing any other value the signature covers (the verdict, a gate outcome)
+gives the same `signature_invalid`. Adding, removing or renaming a key is not
+a tamper test: the certificate then fails its schema and `verify` says
+`malformed certificate` instead. Editing an evidence file under
+`.terafactory/evidence/` makes `verify` report `evidence: content_hash_mismatch`;
+recomputing with `terafactory certify --subject tera/DEMO-1 --policy-ref main`
+throws the edited record out and the verdict is FAILED.
 
 ## Without an agent (CI)
 
