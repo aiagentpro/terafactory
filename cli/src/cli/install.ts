@@ -162,7 +162,7 @@ export async function runInstallCommand(args: readonly string[]): Promise<number
     process.stdout.write(summarizeInstall(result));
     const { configuredHarness, NO_AGENT_LINE, nextStepsAfterSetup } = await import("./next-steps.ts");
     if (configuredHarness(cwd) === "none") process.stdout.write(`\n${NO_AGENT_LINE}\n`);
-    process.stdout.write(`\n${nextStepsAfterSetup()}`);
+    process.stdout.write(`\n${nextStepsAfterSetup(configuredHarness(cwd) !== "none")}`);
     return result.allOk ? 0 : 1;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
