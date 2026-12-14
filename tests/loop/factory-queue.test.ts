@@ -1,4 +1,4 @@
-// (FR-LEGACY-13, ADR-104 §2): the factory's own work queue. Work
+// (ADR-104 §2): the factory's own work queue. Work
 // started on the floor is queued once, read beside the tracker by every pass,
 // built and certified like any ticket, and written back to the queue, never
 // to the project's tracker or repository. Real git, the none adapters, runOnce.

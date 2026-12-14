@@ -5,9 +5,9 @@
 # Migration history: v1 — initial schema, protocol version "0.x". v1 additive —
 # evidence_root and signature key_provider/rotation (W2-CERT-010). v1 additive —
 # inspection; exceptions; controls (FR-REG-01);
-# check_result scope; check_result security. Protocol 0.2.0 — equivalence (FR-LEGACY-10..11): carried only by a
+# check_result scope; check_result security. Protocol 0.2.0 — equivalence: carried only by a
 # certificate whose evidence holds a layer of equivalence, recomputed from that evidence by a verifier.
-# Protocol 0.3.0 — measurements (FR-LEGACY-12): carried only by a certificate whose evidence holds a
+# Protocol 0.3.0 — measurements: carried only by a certificate whose evidence holds a
 # measurement on the legacy platform, recomputed from that evidence by a verifier. Additive to equivalence: the
 # online layer, replayed CICS transactions.
 $schema: https://json-schema.org/draft/2020-12/schema

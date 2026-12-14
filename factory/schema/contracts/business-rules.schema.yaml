@@ -1,4 +1,4 @@
-# A domain's recovered business rules (FR-LEGACY-07, ADR-101): the checkable record from which a BRD and its Gherkin are
+# A domain's recovered business rules (ADR-101): the checkable record from which a BRD and its Gherkin are
 # rendered, so they can never disagree. Written by the reverse-engineering
 # station to specs/rules/<domain>.yaml; every rule cites the source lines that
 # implement it at a pinned revision. A rule's status here is the station's

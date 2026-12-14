@@ -67,7 +67,7 @@ export interface LoopDeps {
   readonly remembered?: { readonly recipe: Recipe; readonly seed_digest: string };
   /** Ask the agent for holdout runners where the detectors have none (needs `ask`); off for a probe-only run. */
   readonly deriveHoldouts?: boolean;
-  /** An extension indexed the project: with no workspace to run, it is proven statically instead of repaired (FR-LEGACY-05). */
+  /** An extension indexed the project: with no workspace to run, it is proven statically instead of repaired. */
   readonly staticFallback?: boolean;
   /** The repository has no code yet: with nothing to run, no agent is asked to repair it (FR-GREEN-03). */
   readonly nothingToBuild?: boolean;
