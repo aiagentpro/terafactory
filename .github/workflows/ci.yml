@@ -19,3 +19,35 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+  image:
+    # Builds the server image for linux/amd64 and starts it as the local compose file does.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the image
+        run: npm run image:build
+      - name: Start the server and wait for /healthz
+        working-directory: factory/server
+        env:
+          TERA_CREDENTIALS_KEY: ci-only-not-a-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaa=
+        run: |
+          export DOCKER_GID="$(stat -c %g /var/run/docker.sock)"
+          docker compose -f compose.yaml -f compose.local.yaml up -d terafactory
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:7433/healthz; then echo; exit 0; fi
+            sleep 2
+          done
+          docker compose -f compose.yaml -f compose.local.yaml logs terafactory
+          exit 1
+      - name: Stop and clean up
+        if: always()
+        working-directory: factory/server
+        env:
+          TERA_CREDENTIALS_KEY: ci-only-not-a-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaa=
+        run: docker compose -f compose.yaml -f compose.local.yaml down -v
