@@ -1,6 +1,6 @@
 # Session provenance record — one per attempt, bound into the
 # certificate's `provenance` block. Frozen contract (W1-CONTRACT-012).
-# Design: docs/design.md §9.10 (FR-PROV-01..02, ADR-058).
+# (FR-PROV-01..02, ADR-058).
 #
 # Migration history: v1 — initial schema; v1 (additive) — a
 # partial or unknown record (a PR made outside the loop) need not state

@@ -1,4 +1,4 @@
-// The persona views (PRD §8.4, design.md §13.7, W7-PERSONA-001): one read
+// The persona views (W7-PERSONA-001): one read
 // model, a view per role. Each shows what its "must show" column lists and
 // nothing the server withheld; fields a role may not read never arrive
 // (server-side). The leads' view is the floor itself; each role's own
@@ -58,7 +58,7 @@ export function stepsFor(u: UnitSummary): { readonly name: string; readonly stat
   });
 }
 
-/** The plain next step for a requester (PRD §8.4): what happens, and whether they need to do anything. */
+/** The plain next step for a requester: what happens, and whether they need to do anything. */
 export function nextStep(u: UnitSummary): string {
   switch (u.state) {
     case "queued": return "It is waiting to be planned. The line picks it up on its next pass. Nothing for you to do.";

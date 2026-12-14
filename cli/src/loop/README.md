@@ -5,10 +5,10 @@ OpenAI Symphony service specification (`openai/symphony` `SPEC.md`
 §7–§15): orchestration state machine, polling and reconciliation, workspace
 management, agent runner (Codex app-server and ACP clients), tracker
 integration, prompt construction from `WORKFLOW.md`, observability and the
-failure model. Design of record: `docs/design.md` §3 (the loop), §7, §8,
-§11, and the freeze checklist in §15 row 0.
+failure model. Design of record: `docs/concepts.md` and
+`docs/symphony-conformance.md`.
 
-What is shipped (each module names its workstream ID and design §):
+What is shipped (each module names its workstream ID):
 
 - `orchestrator.ts` (`terafactory run --once`, `cli/src/cli/run.ts`) — one
   pass of the loop: tracker poll → idempotent intake → worktree on

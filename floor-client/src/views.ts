@@ -1,4 +1,4 @@
-// View models for the floor-level views (docs/design.md §13.7, PRD §8.2):
+// View models for the floor-level views:
 // andon inbox, DAG with blast radius, timeline, cost, throughput and the
 // Agents view. Pure functions of the viewer's FactoryState and a clock, so
 // sorting, filtering and every empty state are tested without a DOM.
@@ -48,7 +48,7 @@ export const INBOX_FILTERS: readonly (readonly [InboxFilter, string])[] = [
 
 /**
  * Halted units, and units whose checks came back unclear (INCONCLUSIVE)
- * and so cannot pass the policy gate until something changes (PRD §8.2:
+ * and so cannot pass the policy gate until something changes (:
  * "HALTs and blocking conditional results only").
  */
 export function andonInbox(state: FactoryState, sort: InboxSort = "oldest", filter: InboxFilter = "all"): InboxItem[] {

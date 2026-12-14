@@ -1,4 +1,4 @@
-// W3-RUNNER-010. Budget ledger fold (design.md §11.4): pure
+// W3-RUNNER-010. Budget ledger fold: pure
 // sums over attempt.finished events, limit mapping from factory.budget.*,
 // at-limit exhaustion, and persisted YAML validating against the frozen
 // budget-ledger.schema.yaml contract.
@@ -41,7 +41,7 @@ function attempt(unitId: string, tokensIn: number, tokensOut: number, usd: numbe
 
 const created = event("run.created", { source_key: "kanban:1" });
 
-describe("budgetLimitsFromConfig (design.md §11.4)", () => {
+describe("budgetLimitsFromConfig", () => {
   it("maps run and unit limits; max_runtime_minutes becomes seconds; unit has no wall-clock limit", () => {
     assert.deepEqual(
       budgetLimitsFromConfig({ max_tokens_per_run: 1000, max_cost_usd_per_run: 2, max_runtime_minutes: 30, tokens_per_ticket: 200, usd_per_ticket: 0.5 }),

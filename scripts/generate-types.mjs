@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generates TypeScript types from every frozen JSON Schema contract
-// (docs/design.md §15, principle C.3). Source of truth is always the
+// (principle C.3). Source of truth is always the
 // .schema.yaml file; never hand-edit output under cli/src/types/generated/.
 //
 // Usage: node scripts/generate-types.mjs

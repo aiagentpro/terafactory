@@ -1,4 +1,4 @@
-// W6-FLOOR-011 light and dark themes. docs/design.md §13.7
+// W6-FLOOR-011 light and dark themes.
 // Tokens; NFR-ACCESS-01.
 
 import { describe, it } from "node:test";

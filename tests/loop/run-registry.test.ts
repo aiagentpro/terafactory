@@ -1,4 +1,4 @@
-// W3-CORE-008. docs/design.md §7.5, NFR-RELIABILITY-01.
+// W3-CORE-008. NFR-RELIABILITY-01.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

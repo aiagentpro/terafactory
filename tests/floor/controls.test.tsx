@@ -1,6 +1,6 @@
 // (W6-FLOOR-004): the floor shows only the closed action set, only
 // to roles that may use it, and pauses it while the feed is not live.
-// docs/design.md §8.5, §13.7; FR-FLOOR-04 (today's control set; ADR-063 lets stories add more).
+// FR-FLOOR-04 (today's control set; ADR-063 lets stories add more).
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

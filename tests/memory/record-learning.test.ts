@@ -1,4 +1,4 @@
-// W12-MEM-001, FR-LEARN-01, design.md §19.3, guardrails.md §8 —
+// W12-MEM-001, FR-LEARN-01, guardrails.md §8 —
 // the learn step on every terminal outcome: a validated, redacted delta
 // or a typed failure, never an exception and never silence.
 

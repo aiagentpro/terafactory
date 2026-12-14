@@ -1,5 +1,5 @@
 // Deterministic dependency and conflict graph (W4-PLAN-004, FR-PLAN-03,
-// design.md §18.2 "Dependency graph", §11.3). The same unit plan and the
+//, §11.3). The same unit plan and the
 // same repository state always produce the same graph: nodes, edges,
 // topological order and — fed to the scheduler — the same frontier.
 // Everything order-sensitive is canonicalized (sorted nodes, files and

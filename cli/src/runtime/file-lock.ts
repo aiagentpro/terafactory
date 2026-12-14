@@ -1,4 +1,4 @@
-// Cross-process exclusive lock on a lock file (design.md §19.5 atomic
+// Cross-process exclusive lock on a lock file (atomic
 // writes). Used where more than one process may write the same file — a
 // run's hash-chained events.jsonl can be appended by the orchestrator and
 // by concurrent intake deliveries (FR-INTAKE-01). Exclusive create

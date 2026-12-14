@@ -1,5 +1,5 @@
 // The PR's CI results as certification evidence (FR-VERIFY-01,
-// W2-CERT-004, design.md §9.2). A required gate that is not a `command.*`
+// W2-CERT-004). A required gate that is not a `command.*`
 // gate names a check run on the git host (e.g. `ci`, a GitHub Actions job).
 // Before the unit is certified the loop waits, bounded, until every such
 // check has completed on the exact commit, then ingests the commit's check

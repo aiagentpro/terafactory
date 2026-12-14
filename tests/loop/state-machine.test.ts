@@ -1,4 +1,4 @@
-// W3-CORE-001. docs/design.md §7.3, §7.1.
+// W3-CORE-001.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

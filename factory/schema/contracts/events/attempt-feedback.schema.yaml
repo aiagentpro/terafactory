@@ -1,5 +1,5 @@
 # What the loop gave the next attempt after this one fell short
-# (docs/improvements-plan.md D3, FR-LOOP-03, design.md §3.2 step 7): why, which
+# (docs/improvements-plan.md D3, FR-LOOP-03): why, which
 # gates or checks failed, and the feedback text exactly as it was appended to
 # the retry prompt, redacted. The envelope's attempt_no is the attempt the
 # feedback is about. A holdout test's source is never in it.

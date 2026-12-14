@@ -1,4 +1,4 @@
-# Payload of the attempt.started event (design.md §11.1 step 3):
+# Payload of the attempt.started event:
 # written when the agent session starts, by the agent (actor harness), so
 # the floor shows who is working on a unit and which attempt it is while
 # the attempt runs, not only once it has finished.

@@ -1,4 +1,4 @@
-// Cost for every agent (FR-ROUTE-01, design.md §11.8): a session
+// Cost for every agent (FR-ROUTE-01): a session
 // that reports tokens and no dollars is priced from policy's rate card
 // (factory.rate_card) and marked usd_source rate_card, so cost per certified
 // change compares across agents without priced dollars ever reading as

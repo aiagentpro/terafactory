@@ -1,4 +1,4 @@
-// Append-only, hash-chained event log (W3-CORE-008, design.md §8.2, §14.5,
+// Append-only, hash-chained event log (W3-CORE-008,
 // §19.5). This is the source of truth run.yaml/units/*.yaml are projected
 // from (§7.5) — never write those projections directly.
 //
@@ -70,7 +70,7 @@ export function computeContentHash(event: Omit<EventEnvelope, "content_hash">): 
   return canonicalDigest(event);
 }
 
-/** The chain's tail anchor, rewritten after every append so deleting or appending at the tail is detectable (design.md §14.5). */
+/** The chain's tail anchor, rewritten after every append so deleting or appending at the tail is detectable. */
 export interface ChainHead {
   readonly schema_version: 1;
   readonly count: number;

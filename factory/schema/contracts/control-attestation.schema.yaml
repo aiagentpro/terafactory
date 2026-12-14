@@ -1,4 +1,4 @@
-# A named person's sign-off for a pack control's rule (ADR-040, design.md §12.7): bound to one revision (commit and tree), recorded by the floor after
+# A named person's sign-off for a pack control's rule (ADR-040): bound to one revision (commit and tree), recorded by the floor after
 # it checks the person holds the role the control names, sealed by its
 # content_hash. The certifier reads it like evidence; a policy rule is
 # persistent, the attestation it requires is per change.

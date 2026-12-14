@@ -1,4 +1,4 @@
-// The agent's own hook system, routed into the event log (design.md
+// The agent's own hook system, routed into the event log (
 // §11.1 step 2). For each unit the loop writes one forwarding script under
 // .terafactory/runtime/hooks/<agent>/<unit>/ (runtime state, never shipped)
 // and gives the agent process its path as TERA_HOOK_INGEST; whatever the

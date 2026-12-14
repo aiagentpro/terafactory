@@ -1,4 +1,4 @@
-// harness: auto (FR-ROUTE-01, ADR-059, design.md §11.8): the agent
+// harness: auto (FR-ROUTE-01, ADR-059): the agent
 // for a ticket is a deterministic function of policy and the repository's
 // own outcome telemetry. Among the policy's candidates, an agent whose
 // record on the ticket's class is trusted (enough units, a high enough pass

@@ -1,4 +1,4 @@
-// (FR-ROUTE-01, W15, design.md §11.8): cost for every agent. A
+// (FR-ROUTE-01, W15): cost for every agent. A
 // session that reports tokens and no dollars is priced from policy's rate
 // card and marked rate_card, never as reported; with no card it stays not
 // reported; reported dollars always win. Real loop, none adapters, a

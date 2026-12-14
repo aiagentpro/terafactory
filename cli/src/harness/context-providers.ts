@@ -1,4 +1,4 @@
-// Declared context providers (FR-CONTEXT-01, ADR-060, design.md
+// Declared context providers (FR-CONTEXT-01, ADR-060
 // §11.9). terafactory indexes nothing itself: each `context.providers[]`
 // entry is an MCP server the agent reaches through its own mechanism —
 // `mcpServers` on an ACP session, `mcp_servers` config on a Codex thread.

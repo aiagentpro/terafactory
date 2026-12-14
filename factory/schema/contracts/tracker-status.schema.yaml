@@ -1,5 +1,5 @@
 # The typed status record terafactory writes back to a unit's source
-# ticket (W8-INTAKE-003, FR-INTAKE-03, design.md §7.2). It carries the
+# ticket (W8-INTAKE-003, FR-INTAKE-03). It carries the
 # same identifiers as the event log — unit, run, trace and the event it
 # reflects — so the tracker and the log can be joined; it is rendered
 # into one status comment the tracker adapter upserts (never a new

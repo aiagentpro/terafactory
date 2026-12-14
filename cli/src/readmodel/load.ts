@@ -1,5 +1,5 @@
 // Reads every run's event log in a stable order for the read model
-// (design.md §8.2, §8.4). Runs follow the factory index's run.created
+//. Runs follow the factory index's run.created
 // order; runs missing from the index (created before it existed) follow,
 // sorted by id. Events keep their order within each run.
 

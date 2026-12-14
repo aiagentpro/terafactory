@@ -1,4 +1,4 @@
-// W7-AUTH-003 access audit. docs/design.md §13.4; FR-PERSONA-03.
+// W7-AUTH-003 access audit. FR-PERSONA-03.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

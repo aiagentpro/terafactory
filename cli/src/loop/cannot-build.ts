@@ -1,4 +1,4 @@
-// The builder's stop (ADR-072 D4, ADR-093, FR-EXEC-02, design.md §6): a
+// The builder's stop (ADR-072 D4, ADR-093, FR-EXEC-02): a
 // builder with no way to proceed without a person writes `cannot-build.yaml`
 // at the workspace root instead of a change: a category from the vocabulary,
 // every question, and what it looked at first. The loop reads it, never

@@ -1,4 +1,4 @@
-// Where the closed action set reads the world from (design.md §8.5): the
+// Where the closed action set reads the world from: the
 // project's config, WORKFLOW.md, its tracker and doctor. Shared by the
 // floor's action routes and the CLI's stop, recover and add commands.
 
@@ -63,7 +63,7 @@ import { awaitingApproval, awaitingSignOff, signControlNow, signedBy } from "./s
 import { approveDraftedCriteria } from "./approve-criteria.ts";
 
 /**
- * The closed action set's view of the world (design.md §8.5). Config and
+ * The closed action set's view of the world. Config and
  * WORKFLOW.md are re-read on every check, so a policy changed while the
  * floor runs is seen by the next recovery. Undefined without WORKFLOW.md:
  * the floor still shows the line but offers no controls.
@@ -278,7 +278,7 @@ export function floorControls(consumerRoot: string, config: LoadedConfig): Floor
 }
 
 /**
- * The project facts the floor's shell and policy view read (design.md
+ * The project facts the floor's shell and policy view read (
  * §13.7): name, default branch, trackers, the WORKFLOW.md digest and the
  * factory policy, each re-read on every call so an edit shows on the next
  * request.

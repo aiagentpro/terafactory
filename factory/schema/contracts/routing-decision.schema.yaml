@@ -1,5 +1,5 @@
 # The routing.decided event payload — one per `harness: auto` choice.
-# Frozen contract (W1-CONTRACT-012). Design: docs/design.md §11.8
+# Frozen contract (W1-CONTRACT-012).
 # (FR-ROUTE-01..02, ADR-059). Replayable from the same telemetry
 # window (NFR-DETERMINISM-01): given the same candidates, scores and
 # window, `choice` must be reproducible.

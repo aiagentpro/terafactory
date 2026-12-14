@@ -1,4 +1,4 @@
-// The routing-lift benchmark (H10, FR-ROUTE-01, design.md §11.8):
+// The routing-lift benchmark (H10, FR-ROUTE-01):
 // the same reference corpus run through the real loop three ways — a fixed
 // default agent, the other agent fixed, and harness: auto choosing between
 // them — reporting cost per certified change and how many changes certified

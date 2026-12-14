@@ -1,5 +1,5 @@
 // Server data for the persona views that need more than the floor feed
-// (W7-PERSONA-001, PRD §8.4, design.md §13.7): the QA lead's requirement to
+// (W7-PERSONA-001): the QA lead's requirement to
 // check to evidence traceability with a computed sign-off state, and the
 // auditor's chain verification, policy in force at release and timeline of
 // typed decisions over settled runs. Both read what the viewer's roles

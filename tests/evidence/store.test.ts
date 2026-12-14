@@ -1,4 +1,4 @@
-// W2-CERT-001, FR-VERIFY-01, design.md §9.2 — durable evidence store.
+// W2-CERT-001, FR-VERIFY-01 — durable evidence store.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

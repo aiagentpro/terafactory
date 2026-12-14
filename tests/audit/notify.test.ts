@@ -1,4 +1,4 @@
-// W12-AUDIT-003, FR-AUDIT-03, design.md §16.4 — terminal, HALT,
+// W12-AUDIT-003, FR-AUDIT-03 — terminal, HALT,
 // release and rollback notifications: one redacted renderer, delivery
 // through the configured adapter, failures recorded and never thrown.
 

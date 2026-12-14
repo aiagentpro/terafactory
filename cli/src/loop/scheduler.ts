@@ -1,5 +1,5 @@
 // Dependency-frontier scheduler (W3-RUNNER-008, FR-PLAN-03, FR-EXEC-04).
-// Design: docs/design.md §11.3. Pure logic over the unit graph and
+// Pure logic over the unit graph and
 // current unit states — no I/O; the caller persists the result against
 // the frozen `scheduler-state.schema.yaml` contract
 // (tests/fixtures/contracts/frontier/scheduler-state.json).
@@ -29,7 +29,7 @@ export interface SchedulableUnit {
   readonly dependsOn: readonly string[];
   /** `epic-plan`'s predicted_files (FR-PLAN-03) — used for conflict detection before any attempt has run. */
   readonly predictedFiles: readonly string[];
-  /** Files actually written so far (attempt.finished.files_written, most recent attempt) — supersedes predictedFiles for an in-flight unit once known (design.md §11.3 step 4). */
+  /** Files actually written so far (attempt.finished.files_written, most recent attempt) — supersedes predictedFiles for an in-flight unit once known. */
   readonly observedFiles?: readonly string[];
   readonly risk: Risk;
   /** Higher = has been waiting longer since becoming ready. Any monotonically increasing counter (a sequence number, ms since queued) works — only relative order matters. */
@@ -72,7 +72,7 @@ export interface SchedulerOutput {
 // A dependency is satisfied once its unit has left the build/verify
 // pipeline's "still changing" states — i.e. it has reached verification
 // or later. Certification (W2) isn't built yet, so "the policy-required
-// typed result" design.md names isn't checkable yet; this is the most
+// typed result" isn't checkable yet; this is the most
 // specific check available today and is narrowed, not widened, once
 // certification lands (implementation-defined, docs/symphony-
 // conformance.md).
@@ -81,7 +81,7 @@ const DEPENDENCY_SATISFIED_STATES: ReadonlySet<UnitState> = new Set(["verifying"
 // Lower sorts first. Low risk first: an autonomous scheduler with no
 // human triage loop prioritizes the safest available work, not the
 // riskiest (implementation-defined choice, docs/symphony-conformance.md
-// — design.md names "risk" as a tiebreak without specifying direction).
+// — the spec names "risk" as a tiebreak without specifying direction).
 const RISK_RANK: Readonly<Record<Risk, number>> = { low: 0, medium: 1, high: 2 };
 
 function dependenciesSatisfied(unit: SchedulableUnit, unitsById: ReadonlyMap<string, SchedulableUnit>): boolean {
@@ -97,7 +97,7 @@ function filesFor(unit: SchedulableUnit): readonly string[] {
   return unit.observedFiles && unit.observedFiles.length > 0 ? unit.observedFiles : unit.predictedFiles;
 }
 
-/** Conflict edges between an in-flight unit and a candidate whose files overlap (design.md §11.3 step 4). */
+/** Conflict edges between an in-flight unit and a candidate whose files overlap. */
 function computeConflictEdges(inFlight: readonly SchedulableUnit[], candidates: readonly SchedulableUnit[]): ConflictEdge[] {
   if (inFlight.length === 0 || candidates.length === 0) return [];
   const touches = [

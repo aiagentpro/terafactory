@@ -7,5 +7,5 @@ required: [gate_id, evidence_id, reason]
 properties:
   gate_id: { type: string, minLength: 1 }
   evidence_id: { type: string, minLength: 1 }
-  # design.md §8.3 gate family. narrow_run (additive): the record was a narrow run, which never certifies.
+  # gate family. narrow_run (additive): the record was a narrow run, which never certifies.
   reason: { type: string, enum: [base_changed, policy_changed, input_changed, narrow_run] }

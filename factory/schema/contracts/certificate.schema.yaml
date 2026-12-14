@@ -1,11 +1,10 @@
-# Canonical certificate. Frozen contract (W1-CONTRACT-003). Design:
-# docs/design.md §9.5, §9.4 (PRD certificate protocol). Canonical
+# Canonical certificate. Frozen contract (W1-CONTRACT-003). Canonical
 # serialization is RFC 8785 (JCS) over this shape so two independent
 # producers reach byte-identical output for the same inputs.
 #
 # Migration history: v1 — initial schema, protocol version "0.x". v1 additive —
-# evidence_root and signature key_provider/rotation (W2-CERT-010, design.md §9.7). v1 additive —
-# inspection; exceptions; controls (FR-REG-01, design.md §12.7);
+# evidence_root and signature key_provider/rotation (W2-CERT-010). v1 additive —
+# inspection; exceptions; controls (FR-REG-01);
 # check_result scope; check_result security. Protocol 0.2.0 — equivalence (FR-LEGACY-10..11): carried only by a
 # certificate whose evidence holds a layer of equivalence, recomputed from that evidence by a verifier.
 # Protocol 0.3.0 — measurements (FR-LEGACY-12): carried only by a certificate whose evidence holds a
@@ -229,7 +228,7 @@ properties:
   eligibility_ref: { type: ["string", "null"] }
   verdict: { $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }
   evidence_root:
-    description: Merkle root over the content hashes of the evidence the verdict rests on (design.md §9.7).
+    description: Merkle root over the content hashes of the evidence the verdict rests on.
     type: object
     additionalProperties: false
     required: [digest]

@@ -1,5 +1,5 @@
 // `terafactory stop`, `terafactory recover` and `terafactory add`: the
-// closed action set from a terminal (design.md §8.5, FR-FLOOR-04). The same
+// closed action set from a terminal (FR-FLOOR-04). The same
 // services the floor's action routes call, so both surfaces refuse the same
 // things for the same reasons. The person at the terminal acts as an
 // operator: they already hold the repository the runtime state lives in.

@@ -1,4 +1,4 @@
-// A regulatory pack's setup (ADR-099, design.md §12.7): what the
+// A regulatory pack's setup (ADR-099): what the
 // repository shows about the AI system, proposed as the pack's settings each
 // with the file it was read from; the pack's documents drafted from its
 // templates and those facts; and, per control, whether it is ready to be

@@ -1,5 +1,5 @@
-# The last lines an agent wrote to its own stderr before its session failed
-# (design.md §11.1): a crash on launch, a sign-in prompt, a missing
+# The last lines an agent wrote to its own stderr before its session failed:
+# a crash on launch, a sign-in prompt, a missing
 # tool; at most five (HALT_OUTPUT_LINES). Redacted like the transcript and read at the same level
 # (redacted_transcript); the full tail is the attempt's agent-stderr file.
 $schema: https://json-schema.org/draft/2020-12/schema

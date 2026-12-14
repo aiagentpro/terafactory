@@ -1,4 +1,4 @@
-// The Settings page (design.md §13.7): the agent, the runner, the
+// The Settings page: the agent, the runner, the
 // inspector station, the project's named checks and their reports (
 // ADR-066), the required
 // checks, the attempt limit and merging, chosen here

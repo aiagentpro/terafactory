@@ -1,5 +1,5 @@
 // W1-CONTRACT-012 (provenance, routing decision, telemetry, runner
-// interface). docs/design.md §15 row 12, §9.10, §11.7-§11.8.
+// interface).
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

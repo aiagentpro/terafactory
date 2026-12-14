@@ -1,5 +1,5 @@
-// Verifier-mode and inspection labelling (W2-CERT-009, FR-CERT-04,
-// design.md §9.6, §9.12). Both are decided once, fail-closed toward
+// Verifier-mode and inspection labelling (W2-CERT-009, FR-CERT-04).
+// Both are decided once, fail-closed toward
 // self-certified, and every surface that shows a certificate (CLI, Check
 // Run, floor, export) renders it through these functions so the label is
 // identical everywhere.

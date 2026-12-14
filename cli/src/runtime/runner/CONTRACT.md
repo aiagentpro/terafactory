@@ -1,7 +1,6 @@
 # Runner interface contract
 
-Frozen under `W1-CONTRACT-012`. Implemented by `W3`/`W7`. Design:
-`docs/design.md` §11.7 (FR-RUNNER-01..02, ADR-057).
+Frozen under `W1-CONTRACT-012`. Implemented by `W3`/`W7`. FR-RUNNER-01..02, ADR-057.
 
 Symphony's workspace manager assumes a local filesystem. A **runner**
 generalizes that: it provides the workspace and executes the agent

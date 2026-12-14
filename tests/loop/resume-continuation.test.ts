@@ -1,6 +1,6 @@
 // (W6-FLOOR-004): a person stops a unit mid-build, resumes it, and
 // the next pass of the real loop continues it from its next attempt; a
-// stopped unit nobody resumed is left alone. design.md §7.4, §8.5; FR-RUN-02,
+// stopped unit nobody resumed is left alone. FR-RUN-02,
 // FR-RUN-03. Driven through `run --once` on tracker: none and git_host: none.
 
 import { describe, it } from "node:test";

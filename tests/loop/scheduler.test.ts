@@ -1,5 +1,5 @@
 // W3-RUNNER-008. Pure-logic tests for the dependency-frontier
-// scheduler (cli/src/loop/scheduler.ts) against design.md §11.3's
+// scheduler (cli/src/loop/scheduler.ts) against's
 // algorithm, plus a real schema-validation proof that toSchedulerState's
 // output actually conforms to the frozen scheduler-state.schema.yaml
 // contract (tests/contracts/frontier.test.ts covers the fixture; this

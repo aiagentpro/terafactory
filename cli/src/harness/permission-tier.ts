@@ -1,5 +1,5 @@
 // Permission-tier translation (W3-RUNNER-003, FR-EXEC-02, ADR-092).
-// Design: docs/design.md §11.1. On the host (no sandbox) `factory.autonomy`
+// On the host (no sandbox) `factory.autonomy`
 // (low|medium|high) is translated into each agent protocol's own
 // restriction mechanism; a policy limit that mechanism cannot express is a
 // typed HALT (harness_policy_unsupported, factory/guardrails.md §3), never
@@ -42,7 +42,7 @@ function assertCommandAllowlistNotRequested(policy: FactoryExecPolicy, protocolN
   }
 }
 
-// ─── Codex app-server (design.md §16.9, SPEC.md §5.3.6) ────────────────────
+// ─── Codex app-server (SPEC.md §5.3.6) ────────────────────
 
 export type CodexSandboxPolicy =
   | { readonly type: "readOnly" }

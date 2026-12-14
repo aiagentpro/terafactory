@@ -1,4 +1,4 @@
-// (FR-RUNNER-01..02, design.md §11.7): the Kubernetes runner's policy
+// (FR-RUNNER-01..02): the Kubernetes runner's policy
 // without a cluster. A fake `kubectl` records every call and manifest, so
 // what the runner asks the cluster for is asserted exactly: a pinned image;
 // no service-account token, host volumes or service links; a non-root user,

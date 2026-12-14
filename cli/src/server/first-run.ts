@@ -1,4 +1,4 @@
-// A Team Server's first run (design.md §11.10): before anyone has
+// A Team Server's first run: before anyone has
 // set up sign-in, the first person signs in with a one-time setup code the
 // server prints in its log, as the first Admin; from the browser they then
 // set up sign in with GitHub and the GitHub App the server works as, each

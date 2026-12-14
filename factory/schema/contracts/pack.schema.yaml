@@ -1,5 +1,5 @@
 # Pack manifest (`pack.yaml`). Frozen contract (W1-CONTRACT-007).
-# Design: docs/design.md §12.2 (FR-PACK-01..02).
+# (FR-PACK-01..02).
 #
 # Migration history: v1 — initial schema. v1 additive: framework, retention and
 # controls for regulatory packs (design §12.7, FR-REG-01, FR-REG-04).

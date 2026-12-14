@@ -1,4 +1,4 @@
-// Outcome telemetry per repository (FR-ROUTE-01, design.md §11.8):
+// Outcome telemetry per repository (FR-ROUTE-01):
 // by agent and ticket class, how often units certify, in how many attempts,
 // and at what cost per certified change. Derived only from the repository's
 // own records — each attempt's provenance record (agent, class, attempt,

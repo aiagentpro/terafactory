@@ -1,4 +1,4 @@
-/* Floor styles (docs/design.md §13.7). Colours come only from the token
+/* Floor styles. Colours come only from the token
    variables the build prepends; radii: marks 4px, controls 8px, cards and panels 10px, pills 999px. */
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -267,7 +267,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
   .rail__who .icon-button { margin: 0 auto; }
 }
 
-/* The closed action set (design.md §8.5): quiet buttons, the stop tone only on stops. */
+/* The closed action set: quiet buttons, the stop tone only on stops. */
 .action { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .action__button {
   padding: 5px 11px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--chip);
@@ -310,7 +310,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .andon-card__more:hover { text-decoration: underline; }
 .unit-page__head .action { margin-left: auto; }
 
-/* Shell sections (design.md §13.7 Floor layout: sidebar). */
+/* Shell sections. */
 .rail__section { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .rail__title { margin: 0 0 4px; padding: 0 10px; font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
 .rail__title--split { display: flex; align-items: center; justify-content: space-between; }
@@ -333,7 +333,7 @@ a.rail__fact:hover { background: var(--chip); color: var(--text); }
 .detail-table caption { text-align: left; font-weight: 600; padding: 12px 8px 6px; }
 .detail-table th[scope="row"] { color: var(--text); font-weight: 500; }
 
-/* Floor-level views (PRD §8.2): one tab strip, one view frame. */
+/* Floor-level views: one tab strip, one view frame. */
 .floor-tabs { display: flex; gap: 4px; padding: 8px 20px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .floor-tabs a {
   padding: 7px 12px; border-radius: 8px 8px 0 0; text-decoration: none; color: var(--text-2);
@@ -417,7 +417,7 @@ a.rail__fact:hover { background: var(--chip); color: var(--text); }
 
 .git-chip-link { text-decoration: none; color: inherit; }
 
-/* Signed history (design.md §13.7). */
+/* Signed history. */
 .pill--sealing { border-style: dashed; animation: sealing 1.6s ease-in-out infinite; }
 @keyframes sealing { 50% { opacity: 0.55; } }
 .strip { display: flex; flex-direction: column; gap: 8px; padding: 0 20px 24px; }
@@ -435,7 +435,7 @@ a.rail__fact:hover { background: var(--chip); color: var(--text); }
 .notice ul { margin: 6px 0 0; padding-left: 18px; }
 .notice p { margin: 0; }
 
-/* Search (design.md §13.7 Keyboard). */
+/* Search. */
 .search-button {
   display: inline-flex; align-items: center; gap: 10px; padding: 5px 8px 5px 12px; border-radius: 8px;
   border: 1px solid var(--line-strong); background: var(--card); color: var(--text-2); font: inherit; font-size: 12.5px; cursor: pointer;
@@ -459,7 +459,7 @@ a.rail__fact:hover { background: var(--chip); color: var(--text); }
 .export-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .detail-table tr.total th, .detail-table tr.total td { font-weight: 700; border-top: 2px solid var(--line-strong); }
 
-/* Persona views (PRD §8.4, design.md §13.7). */
+/* Persona views. */
 .persona h2 { font-size: 17px; }
 .persona h3 { margin: 12px 0 6px; font-size: 14.5px; }
 .ticket { display: flex; flex-direction: column; gap: 12px; max-width: 560px; padding: 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
@@ -484,7 +484,7 @@ a.rail__fact:hover { background: var(--chip); color: var(--text); }
 @media (max-width: 1279px) { .review__grid, .audit-cards { grid-template-columns: 1fr; } .timeline-list li { grid-template-columns: 1fr; gap: 2px; } }
 @media (max-width: 767px) { .persona--requester { padding: 16px; } .ticket { max-width: none; } }
 
-/* Keyboard (design.md §13.7, NFR-ACCESS-01). */
+/* Keyboard (NFR-ACCESS-01). */
 .skip-link { position: absolute; left: 12px; top: -48px; z-index: 20; padding: 8px 12px; border-radius: 8px; background: var(--text); color: var(--page); font-weight: 600; text-decoration: none; }
 .skip-link:focus { top: 12px; }
 .main:focus { outline: none; }
@@ -533,7 +533,7 @@ select:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2
 .rail__bar span { display: block; height: 100%; background: var(--pass); }
 @media (max-width: 1279px) { .floor-bottom { grid-template-columns: minmax(0, 1fr); } }
 
-/* Git view (design.md §13.7 Git; canvas "Git"): four columns under a queue strip. */
+/* Git view (canvas "Git"): four columns under a queue strip. */
 .pill--none { background: var(--chip); color: var(--text-2); border: 1px solid var(--line-strong); }
 a.pill { text-decoration: none; }
 .gitv { display: flex; flex-direction: column; min-height: calc(100vh - 110px); }
@@ -911,7 +911,7 @@ fieldset.connection__field { border: 0; padding: 0; margin: 0; }
 .report__criterion > .mono.muted { font-size: 11.5px; }
 .policy__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 
-/* Surfaces (design.md §13.7): cards sit one step above their column, with a shadow tinted by the text colour. */
+/* Surfaces: cards sit one step above their column, with a shadow tinted by the text colour. */
 .card { box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 7%, transparent), inset 0 1px 0 color-mix(in srgb, var(--page) 40%, transparent); }
 .card:has(> .card__open):hover { border-color: var(--live-line); transform: translateY(-1px); box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 10%, transparent); }
 .card:has(> .card__open):active { transform: translateY(0); }
@@ -919,7 +919,7 @@ fieldset.connection__field { border: 0; padding: 0; margin: 0; }
 .floor-tabs a:hover:not([aria-current="page"]) { color: var(--text); }
 
 
-/* Motion (design.md §13.7): short, and only for a change of state or a response to a hand. */
+/* Motion: short, and only for a change of state or a response to a hand. */
 a, button, .card, .text-input, .theme-switch__option, .floor-tabs a {
   transition: color 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }

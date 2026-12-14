@@ -1,4 +1,4 @@
-// (ADR-092, W15, design.md §11.7): the isolation level a session runs
+// (ADR-092, W15): the isolation level a session runs
 // under is derived from the runner and its container runtime, one level per
 // runner kind and runtime, and said in plain words for the floor.
 

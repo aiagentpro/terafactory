@@ -1,6 +1,6 @@
 // (W6-FLOOR-004): the closed action set's services. Stop a unit or
 // the line, resume, take a named recovery only after its change happened,
-// and add work to kanban.md. docs/design.md §8.5, FR-FLOOR-04, ADR-042.
+// and add work to kanban.md. FR-FLOOR-04, ADR-042.
 
 import { describe, it, beforeEach, afterEach } from "node:test";
 import { strict as assert } from "node:assert";

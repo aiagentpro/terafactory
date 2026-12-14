@@ -4,7 +4,7 @@
 // byte-identical from the read model, `terafactory status`, the floor API,
 // a cursor replay of the per-run logs, the board the client draws and the
 // audience export, and the fold itself is byte-stable and independent of
-// the order runs are read in. design.md §8.4; NFR-DETERMINISM-01, FR-EVENT-02.
+// the order runs are read in. NFR-DETERMINISM-01, FR-EVENT-02.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

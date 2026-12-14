@@ -1,5 +1,5 @@
 // Certificate and evidence-root signing (W2-CERT-010, FR-CERT-05,
-// NFR-TRUST-02, design.md §9.7). Signatures go through the configured
+// NFR-TRUST-02). Signatures go through the configured
 // signing adapter; the keyring comes only from the trusted policy commit.
 // Verification fails closed on anything short of a genuine signature by a
 // non-revoked key that was valid when the certificate was issued.

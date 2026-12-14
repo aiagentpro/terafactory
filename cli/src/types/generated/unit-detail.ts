@@ -488,7 +488,7 @@ export interface UnitSummary {
     | "halted"
     | "superseded";
   /**
-   * Display name for a unit_state on the floor (docs/design.md §7.3, §13.6).
+   * Display name for a unit_state on the floor.
    */
   station: "Backlog" | "Planned" | "Building" | "Testing" | "Certified" | "Releasing" | "Released";
   /**

@@ -1,4 +1,4 @@
-// ULID generator (design.md §9.2, §9.5: evidence_id and certificate_id are
+// ULID generator (§9.5: evidence_id and certificate_id are
 // ULIDs — lexicographically sortable by creation time, so a directory
 // listing is already in write order).
 

@@ -1,4 +1,4 @@
-// W3-CORE-006. docs/design.md §11.6, FR-RUN-02, NFR-CONTROL-01.
+// W3-CORE-006. FR-RUN-02, NFR-CONTROL-01.
 // Real spawned child processes throughout (principle I.10).
 
 import { describe, it } from "node:test";

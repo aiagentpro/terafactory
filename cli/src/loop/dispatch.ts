@@ -1,5 +1,5 @@
 // Frontier dispatcher (W3-RUNNER-010, FR-EXEC-04, NFR-SCALE-01).
-// Design: docs/design.md §11.3 steps 1–3, §11.4. Each cycle: fold and
+// Each cycle: fold and
 // persist the budget ledgers, refuse admission once the run ledger is
 // exhausted, otherwise ask computeSchedule which `planned` units to admit
 // under WIP limits, move each to `building` and start it through the

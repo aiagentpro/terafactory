@@ -1,4 +1,4 @@
-// Whose fault a HALT is (FR-ROUTE-01, design.md §11.8). Outcome
+// Whose fault a HALT is (FR-ROUTE-01). Outcome
 // telemetry judges an agent by the units it could have finished: a unit its
 // account, the environment, the ticket or a person stopped says nothing
 // about the agent, and routing on it would learn from failures no agent

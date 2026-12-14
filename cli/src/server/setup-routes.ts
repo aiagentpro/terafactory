@@ -1,4 +1,4 @@
-// The Team Server's guided first run (design.md §11.10): the
+// The Team Server's guided first run: the
 // checklist of what is left between the first sign-in and the first
 // certified change, and the server-level steps a project's own floor cannot
 // take: sign-in for the team (GitHub, or Google Workspace, Microsoft Entra

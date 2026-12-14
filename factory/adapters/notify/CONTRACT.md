@@ -1,7 +1,7 @@
 # Notify adapter contract
 
 Outbound notifications for terminal, HALT, release and rollback events
-(FR-AUDIT-03, design.md §16.4). Selected by `project.notify` in
+(FR-AUDIT-03). Selected by `project.notify` in
 `agentic.config.yaml`. The caller (`cli/src/audit/notify.ts`) renders and
 redacts the message; the adapter only delivers it.
 

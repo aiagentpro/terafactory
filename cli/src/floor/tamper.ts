@@ -1,5 +1,5 @@
-// "See what tampering does" on a signed record (FR-CERT-04,
-// design.md §13.7). The real checks run against copies changed in memory:
+// "See what tampering does" on a signed record (FR-CERT-04).
+// The real checks run against copies changed in memory:
 // the certificate through the same verifier as `certify verify`, one
 // evidence record through the store's own read checks and the same
 // evidence check. Nothing on disk changes, and the original is checked

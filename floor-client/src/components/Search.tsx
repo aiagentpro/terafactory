@@ -1,4 +1,4 @@
-// Search (docs/design.md §13.7 Controls and Keyboard): ⌘K or Ctrl+K from
+// Search: ⌘K or Ctrl+K from
 // any view, results grouped by kind, arrow keys to move, Enter to open,
 // Escape to close and return focus. It opens things; it never acts.
 

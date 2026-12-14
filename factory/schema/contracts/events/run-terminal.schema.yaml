@@ -1,5 +1,5 @@
-# payload: run.terminal — design.md §7.5 ("events.jsonl <- factory-level
-# index: run.created / run.terminal only"). Added under W3-CORE-008 as
+# payload: run.terminal, a factory-level index entry
+# (run.created / run.terminal only). Added under W3-CORE-008 as
 # its producer (the run registry) is implemented, per envelope.schema.yaml's
 # own convention: "additional types follow the same $id convention when
 # their producer is implemented."

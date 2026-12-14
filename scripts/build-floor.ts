@@ -1,4 +1,4 @@
-// Builds the floor client into factory/floor/ (design.md §13.1, §13.6):
+// Builds the floor client into factory/floor/:
 // one bundled module, one stylesheet, the landing page's script and its
 // captures of the floor, the self-hosted Geist fonts and the notices their
 // licences require. Deterministic: the same sources give

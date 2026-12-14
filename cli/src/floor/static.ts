@@ -1,4 +1,4 @@
-// Serves the prebuilt floor client (design.md §13.1, §13.6): the page for
+// Serves the prebuilt floor client: the page for
 // every app route, and its assets. The client ships inside the package
 // and loads nothing from a CDN, so the Content-Security-Policy allows only
 // this origin.

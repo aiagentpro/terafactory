@@ -1,4 +1,4 @@
-// Access & roles (; design.md §13.3), a page of its own below Settings: who may sign in
+// Access & roles (), a page of its own below Settings: who may sign in
 // and with which roles, the names trackers know them by, and the checks a QA
 // or validation lead owns. A save is a policy change committed naming who
 // made it; the server refuses removing the last operator, and with OIDC a

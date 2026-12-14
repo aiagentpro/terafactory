@@ -1,5 +1,5 @@
-// Opt-in telemetry sharing (FR-ROUTE-02, FR-REG-06, ADR-059,
-// design.md §11.8). With `telemetry.share: true` the repository's outcome
+// Opt-in telemetry sharing (FR-ROUTE-02, FR-REG-06, ADR-059).
+// With `telemetry.share: true` the repository's outcome
 // telemetry leaves only as the aggregate contract
 // (factory/schema/contracts/telemetry.schema.yaml): per ticket class and
 // agent, counts and rates — never code, prompts, transcripts, file names or

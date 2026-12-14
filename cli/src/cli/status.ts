@@ -1,6 +1,6 @@
 // `terafactory status` — report the factory's runtime state from
 // .terafactory/runtime/ without any model involvement. The floor section
-// is the read model's projection (design.md §8.4), the same fold the board,
+// is the read model's projection, the same fold the board,
 // API and export use; the halt log section reads the chained halt entries.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";

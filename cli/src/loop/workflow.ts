@@ -1,5 +1,5 @@
 // WORKFLOW.md discovery, front-matter parsing, and strict prompt-template
-// rendering (W3-CORE-002, FR-LOOP-02). Design: docs/design.md §3, §11.1;
+// rendering (W3-CORE-002, FR-LOOP-02).
 // normative source: openai/symphony SPEC.md §5 (Workflow Specification),
 // §5.4 (Prompt Template Contract), §6.2 (Dynamic Reload Semantics).
 //

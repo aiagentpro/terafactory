@@ -1,5 +1,5 @@
-// Codex app-server harness client (W3-RUNNER-001, FR-EXEC-01). Design:
-// docs/design.md §11.1, §16.9; interface: cli/src/harness/CONTRACT.md.
+// Codex app-server harness client (W3-RUNNER-001, FR-EXEC-01).
+// interface: cli/src/harness/CONTRACT.md.
 // Protocol built against the real Codex app-server wire format (newline-
 // delimited JSON-RPC, no "jsonrpc" envelope field, method names like
 // thread/start, turn/start, item/*): Symphony SPEC.md §10 explicitly

@@ -11,7 +11,7 @@ export interface ExportSidecar {
   run_id: string;
   unit_id?: string;
   /**
-   * The floor's roles, the job titles companies use (ADR-078, PRD §8.4/§9.5).
+   * The floor's roles, the job titles companies use (ADR-078).
    */
   audience:
     | "admin"

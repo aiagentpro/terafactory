@@ -1,4 +1,4 @@
-// `terafactory server` — the Team Server's process (design.md
+// `terafactory server` — the Team Server's process (
 // §11.10): prepares the data volume, checks out each project server.yaml
 // lists, keeps each project's line running across container restarts, and
 // serves one floor over all of them behind the proxy, with one sign-in. The
@@ -250,7 +250,7 @@ export async function runServer(argv: readonly string[], deps: ServerDeps): Prom
   }
 }
 
-/** Listens on `bind` behind the proxy until SIGTERM or SIGINT; refuses a bind the floor's rules refuse (design.md §13.1). */
+/** Listens on `bind` behind the proxy until SIGTERM or SIGINT; refuses a bind the floor's rules refuse. */
 async function listenBehindProxy(handler: Handler, bind: string, provider: IdentityConfig["provider"], setupCode: boolean, err: (t: string) => void, out: (t: string) => void): Promise<number> {
   const { assertBindAllowed, FloorAuthError } = await import("../floor/auth.ts");
   const { splitBind } = await import("./floor.ts");

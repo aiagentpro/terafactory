@@ -1,4 +1,4 @@
-// The Floor board (docs/design.md §13.7): station columns of unit cards,
+// The Floor board: station columns of unit cards,
 // the policy gate between Testing and Certified, and the andon lane
 // under the board. Every state carries a mark, a word and a colour.
 

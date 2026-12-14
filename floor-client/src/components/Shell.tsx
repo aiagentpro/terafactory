@@ -1,4 +1,4 @@
-// The frame around every view (docs/design.md §13.7): the sidebar with the
+// The frame around every view: the sidebar with the
 // view switcher, projects, agents and the running WORKFLOW.md, and the
 // header that states the line in one sentence.
 
@@ -23,7 +23,7 @@ import { AskButton, AskDrawer } from "./Ask.tsx";
 import { viewsFor } from "./Personas.tsx";
 import { navEntries, pageNamed, type NavDef } from "../pages.ts";
 
-/** The primary views (PRD §8.2, ADR-061), in switcher order. */
+/** The primary views (ADR-061), in switcher order. */
 export const PRIMARY_VIEWS = [["floor", "Floor", "/"], ["git", "Git", "/git"], ["agents", "Agents", "/agents"], ["history", "History", "/history"]] as const;
 
 function lineWord(state: FactoryState | null, loop: Shell["line"] | undefined): string {

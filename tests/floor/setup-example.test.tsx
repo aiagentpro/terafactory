@@ -1,4 +1,4 @@
-// FR-INSTALL-01, NFR-INSTALL-01, design.md §13.5: an empty folder or
+// FR-INSTALL-01, NFR-INSTALL-01.5: an empty folder or
 // repository starts with the example project from the setup screen. The
 // reference project is committed on the default branch naming who chose it,
 // with the chosen agent and signing on; a folder with anyone's files, or an

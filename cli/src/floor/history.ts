@@ -1,4 +1,4 @@
-// Signed history for one viewer (W6-FLOOR-013, design.md §13.7 Signed
+// Signed history for one viewer (W6-FLOOR-013 Signed
 // record, FR-FLOOR-02, FR-CERT-01..05, FR-PROV-01). A record is a chained
 // certify.decided event and the certificate it names. Integrity is checked,
 // never assumed: the run's hash chain must verify, and the certificate file

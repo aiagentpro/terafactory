@@ -1,5 +1,5 @@
 # The inspector station's session for a unit ended (FR-INSPECT-01,
-# ADR-065, design.md §9.12): which holdout tests it left under its write
+# ADR-065): which holdout tests it left under its write
 # scope, whether it drafted the criteria, and what it wrote outside the
 # scope (discarded). Names only; a holdout test's source is never in an event.
 $schema: https://json-schema.org/draft/2020-12/schema

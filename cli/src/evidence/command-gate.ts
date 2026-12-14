@@ -1,5 +1,5 @@
 // Command gates (W2-CERT-001, FR-VERIFY-01 "gate adapters terafactory runs
-// when policy requires a check CI lacks", design.md §9.2). A required gate
+// when policy requires a check CI lacks"). A required gate
 // named `command.<name>` runs the project's check `<name>`
 // (`project.commands.<name>`, ADR-066) in the unit's worktree and records
 // one evidence record for the attempt's commit, with the check's own
@@ -95,7 +95,7 @@ export function commandGateIds(policy: TrustedPolicy): readonly string[] {
 }
 
 /**
- * The pre-checks (design.md §9.2): a CI job the policy requires whose local form setup wrote to
+ * The pre-checks: a CI job the policy requires whose local form setup wrote to
  * `project.commands` under the job's name, as `command.<name>` gate ids. CI's own run certifies; the attempt runs
  * the local form before anything is pushed, so what CI would fail on comes back to the agent without a round trip.
  */

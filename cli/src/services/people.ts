@@ -1,4 +1,4 @@
-// People and roles from the floor (FR-FLOOR-01, design.md §13.3,
+// People and roles from the floor (FR-FLOOR-01,
 // ADR-048). Who may sign in and with which roles is floor.identity's static
 // membership in agentic.config.yaml; the Settings page edits it, and every
 // save is a policy change committed naming who made it. The floor re-reads

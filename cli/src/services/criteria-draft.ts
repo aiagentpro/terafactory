@@ -1,5 +1,5 @@
-// Drafting acceptance criteria from a ticket (FR-PLAN-02,
-// design.md §13.5): the project's own agent reads the ticket and the
+// Drafting acceptance criteria from a ticket (FR-PLAN-02):
+// the project's own agent reads the ticket and the
 // repository in a read-only session on a throwaway worktree and answers with
 // criteria in the loop's own line format, each naming the check and test that
 // will prove it. The draft is approved as written when it carries every

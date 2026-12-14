@@ -1,7 +1,7 @@
 // RFC 8785 (JCS) canonical JSON. Every digest over a structured document
 // (evidence content_hash, certificate, audit chain) goes through this one
 // function, so two independent producers hash byte-identical input
-// (design.md §9.2, §9.5).
+//.
 
 import { createHash } from "node:crypto";
 

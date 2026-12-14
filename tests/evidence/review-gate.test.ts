@@ -1,4 +1,4 @@
-// (FR-REVIEW-01, ADR-060, design.md §9.11): a model reviewer is
+// (FR-REVIEW-01, ADR-060): a model reviewer is
 // evidence, never the verdict. The review adapter normalizes a reviewer's
 // findings to {severity, path, line, message, reviewer} and drops anything
 // it says about the change as a whole; the review.findings gate fails on a

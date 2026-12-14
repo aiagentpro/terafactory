@@ -1,5 +1,5 @@
 // Stop for one unit or the whole line (W3-CORE-006, FR-RUN-02,
-// NFR-CONTROL-01). Design: docs/design.md §11.6. SIGTERM reaches every
+// NFR-CONTROL-01). SIGTERM reaches every
 // process group of the target's attempts; SIGKILL follows a grace
 // period if any process is still alive; the halt log records who
 // stopped it and why.

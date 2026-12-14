@@ -1,4 +1,4 @@
-// `terafactory run --once` — one pass of the loop (design.md §3.2, §5 row
+// `terafactory run --once` — one pass of the loop (§5 row
 // 1, §6.3; W3/W4, NFR-INSTALL-01). Composes the shipped pieces and adds no
 // logic of its own beyond wiring: config + WORKFLOW.md → tracker poll and
 // candidate selection → per ticket: idempotent intake, the unit's worktree
@@ -511,7 +511,7 @@ export function policyDigestOf(config: LoadedConfig): string {
   return `sha256:${createHash("sha256").update(canonicalJson(config.factory)).digest("hex")}`;
 }
 
-/** Who records a harness: auto choice (design.md §8.3 actor kinds). */
+/** Who records a harness: auto choice. */
 const ROUTER_WRITER: Writer = { kind: "system", component: "router" };
 
 /**

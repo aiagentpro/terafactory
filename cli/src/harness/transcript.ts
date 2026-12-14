@@ -18,7 +18,7 @@ export interface LiveTranscript {
   readonly finish: () => string;
 }
 
-/** Starts the transcript next to the attempt's prompt (design.md §11.2 `attempts/<unit>/<n>/transcript`). */
+/** Starts the transcript next to the attempt's prompt (`attempts/<unit>/<n>/transcript`). */
 export function liveTranscript(promptPath: string, firstLine: string, onLine?: (line: string) => void, station?: string): LiveTranscript {
   const path = join(dirname(promptPath), "transcript");
   // Which station's session this is (ADR-065): a reader of the transcript alone can tell builder from inspector.

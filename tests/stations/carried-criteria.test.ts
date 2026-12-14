@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, FR-PLAN-02, ADR-071, design.md §9.12): the
+// (FR-INSPECT-01, FR-PLAN-02, ADR-071): the
 // inspector must carry what the ticket says done means. Every criterion the
 // ticket states must be covered by its criteria.json, and every worked
 // example the ticket gives must be used verbatim by a holdout test or rule;

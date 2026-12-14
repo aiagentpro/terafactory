@@ -1,5 +1,5 @@
 # in-toto-compatible attestation predicate wrapping a certificate.
-# Frozen contract (W1-CONTRACT-003). Design: docs/design.md §9.5.
+# Frozen contract (W1-CONTRACT-003).
 #
 # Migration history: v1 — initial schema.
 $schema: https://json-schema.org/draft/2020-12/schema

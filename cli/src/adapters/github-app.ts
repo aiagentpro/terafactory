@@ -1,4 +1,4 @@
-// The GitHub App a server acts as on the git host (design.md
+// The GitHub App a server acts as on the git host (
 // §11.12): when GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID and the App's
 // private key are set, every GitHub adapter call and every git push runs on
 // a short-lived installation token instead of a person's gh sign-in or

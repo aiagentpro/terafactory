@@ -1,4 +1,4 @@
-// The board's view model (docs/design.md §13.7): pure functions from the
+// The board's view model: pure functions from the
 // viewer's FactoryState to what the Floor draws. No DOM, so the rules
 // (which column, which lane, what the header says) are tested directly.
 

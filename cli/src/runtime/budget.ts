@@ -1,5 +1,5 @@
 // Cumulative budget ledger (W3-RUNNER-010, FR-RUN-03, NFR-SCALE-01).
-// Design: docs/design.md §11.4. A pure projection over the run's event
+// A pure projection over the run's event
 // log — every ledger is refolded from `attempt.finished` events, so there
 // is no counter to drift and no reset path (recovery never resets spend).
 // Rendered to the frozen `budget-ledger.schema.yaml` contract.
@@ -50,7 +50,7 @@ const SECONDS_PER_MINUTE = 60;
 // Check order fixes which reason is reported when several limits trip at once.
 const LIMIT_CHECK_ORDER: readonly ExceededReason[] = ["max_tokens", "max_usd", "max_wall_clock_seconds"];
 
-/** Maps `factory.budget.*` to run- and unit-scoped limits (design.md §11.4); an absent key is unbounded. */
+/** Maps `factory.budget.*` to run- and unit-scoped limits; an absent key is unbounded. */
 export function budgetLimitsFromConfig(budget: FactoryBudgetConfig | undefined): BudgetLimits {
   return {
     run: {

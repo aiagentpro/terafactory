@@ -1,4 +1,4 @@
-// (FR-FLOOR-01, design.md §13.3, ADR-048): people and roles from the
+// (FR-FLOOR-01, ADR-048): people and roles from the
 // floor. Setup with local sign-in can add a sample sign-in per role, each
 // landing on its own view (AC1); Settings adds a QA lead who owns a check,
 // committed naming who added them, and they sign in on their next request

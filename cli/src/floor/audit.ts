@@ -1,4 +1,4 @@
-// Floor access audit (W7-AUTH-003, design.md §13.4, FR-PERSONA-03).
+// Floor access audit (W7-AUTH-003, FR-PERSONA-03).
 // Sensitive reads and operator actions are events on the run's own
 // chained log, so they reconcile with everything else the run did and
 // are covered by the same tamper check. A read is recorded before its

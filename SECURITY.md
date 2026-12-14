@@ -52,8 +52,8 @@ In scope:
 
 ## Hardening checklist
 
-Per `factory/guardrails.md` §7 (trust boundaries) and `CLAUDE.md`
-principle B:
+Per `factory/guardrails.md` §7 (trust boundaries) and the contributing
+rule that secrets live only in the environment:
 
 - Secrets live exclusively in environment variables or the platform's
   credential store; agents' model keys stay in the egress proxy and never

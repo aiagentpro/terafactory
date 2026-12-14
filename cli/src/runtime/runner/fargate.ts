@@ -1,4 +1,4 @@
-// The Fargate runner (FR-RUNNER-01..02, ADR-057, design.md §11.7).
+// The Fargate runner (FR-RUNNER-01..02, ADR-057).
 // Each session or gate is one ECS task on Fargate from a task definition
 // pinned to a revision whose container image is pinned by digest (built from
 // factory/runner/kubernetes/Dockerfile with AWS_CLI=true). Tasks run in the

@@ -1,4 +1,4 @@
-// the Team Server epic's exit test, PRD §9.1 J1–J7 and
+// the Team Server epic's exit test J1–J7 and
 // J11–J13: a team in its company roles works one Team Server over two
 // repositories through the floor's API, as their browsers do. The Admin
 // sets the team up; the Product Owner sends backlog tickets with their

@@ -1,5 +1,5 @@
 // W1-CONTRACT-001 — run/unit state machine and terminal-state
-// invariants. docs/design.md §15 row 1.
+// invariants.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
@@ -61,7 +61,7 @@ describe("contract: run.schema.yaml", () => {
   it("rejects a terminal status with no terminal_state", () => {
     // Schema alone can't express "status=terminal implies terminal_state
     // is non-null" without a conditional; that invariant is enforced at
-    // the application layer (docs/design.md §7.3) and covered by the
+    // the application layer and covered by the
     // application-level state-machine tests once W3 lands. This test
     // documents the schema-level boundary: a raw invalid source_key is
     // what the schema itself rejects.

@@ -174,7 +174,7 @@ export interface Certificate {
   eligibility_ref?: string | null;
   verdict: "CERTIFIED" | "NOT_CERTIFIED" | "FAILED";
   /**
-   * Merkle root over the content hashes of the evidence the verdict rests on (design.md §9.7).
+   * Merkle root over the content hashes of the evidence the verdict rests on.
    */
   evidence_root?: {
     digest: string;

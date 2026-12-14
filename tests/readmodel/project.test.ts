@@ -1,4 +1,4 @@
-// W5-EVT-002 read model. docs/design.md §8.4; FR-EVENT-02.
+// W5-EVT-002 read model. FR-EVENT-02.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
@@ -274,7 +274,7 @@ describe("read model: loading and the status surface", () => {
   });
 });
 
-describe("read model: a ticket taken in is Planned (PRD §8.3, KT-155)", () => {
+describe("read model: a ticket taken in is Planned (KT-155)", () => {
   it("creates a queued unit keyed by the ticket as soon as it is taken in, and not for a spec", () => {
     const at = "2026-09-25T10:00:00Z";
     const events = [

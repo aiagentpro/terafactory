@@ -1,5 +1,5 @@
 // W7-AUTH-004 exhaustive authorization deny coverage.
-// NFR-SECURITY-02; PRD §9.5; docs/design.md §13.3.
+// NFR-SECURITY-02.
 //
 // Every combination is generated from factory/schema/authz-matrix.yaml and
 // judged by an oracle written here from the PRD's wording, independent of
@@ -26,7 +26,7 @@ const FLAGS = ["runSettled", "aggregate", "summary", "own", "assigned", "relevan
 const SUBJECTS: Subject[] = Array.from({ length: 1 << FLAGS.length }, (_, bits) =>
   Object.fromEntries(FLAGS.map((f, i) => [f, (bits & (1 << i)) !== 0])) as Subject);
 
-/** The PRD §9.5 meaning of each word, restated independently of the engine. */
+/** The meaning of each word, restated independently of the engine. */
 function oracle(decision: Decision, s: Subject): boolean {
   if (["read", "yes", "full", "closed_operator_set"].includes(decision)) return true;
   if (decision === "none" || decision === "no") return false;

@@ -78,7 +78,7 @@ commit, as reported: `{"ok":true,"operation":"commit_check_runs","commit":"<sha>
 `status` is the host's (`queued | in_progress | completed`); `conclusion` is the
 host's raw value (`success | failure | neutral | cancelled | skipped | timed_out |
 action_required | stale | startup_failure | null`) — mapping to the gate outcome
-vocabulary is the CI ingester's job (design.md §9.2), never the adapter's.
+vocabulary is the CI ingester's job, never the adapter's.
 `tera_git_commit_statuses` returns the newest status each context reported
 for one commit, as the host's combined status holds them, which is how CI outside
 the host's checks (Jenkins, CircleCI, Azure DevOps) reports: `{"ok":true,
@@ -124,11 +124,11 @@ On GitHub only an App token (e.g. Actions' `GITHUB_TOKEN`) may create check
 runs; with a personal token the adapter falls back to a commit status whose
 context is `<name>` (`kind: "commit_status"`).
 The certifier only ever sends `success` or `failure` — never `neutral` or
-`skipped`, which satisfy required checks (design.md §9.8).
+`skipped`, which satisfy required checks.
 
 `<strategy>` ∈ `merge | squash | rebase`.
 
-Merge-queue options (additive, design.md §11.5, FR-EXEC-05):
+Merge-queue options (additive, FR-EXEC-05):
 `tera_git_branch_push --force-with-lease=<sha>` overwrites the remote
 branch only if it still points at `<sha>` (the orchestrator publishing its
 own rebased unit branch — never a blind force push, never the agent).

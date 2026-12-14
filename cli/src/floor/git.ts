@@ -1,4 +1,4 @@
-// Read-only git facts for the floor (design.md §13.7 header chip and Git
+// Read-only git facts for the floor (the header chip and Git
 // view). Plain git commands, each with a timeout; nothing here writes to
 // the repository, and a repository git cannot read yields nulls, never a
 // guess.

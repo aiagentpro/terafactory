@@ -1,4 +1,4 @@
-# The Team Server image (design.md §11.10): the floor, the line, the
+# The Team Server image: the floor, the line, the
 # harness and pinned agent CLIs in one container, with all state on the
 # /data volume. It is built in stages from one compose file, the same one
 # locally and in CI:
@@ -30,7 +30,7 @@ RUN set -eu; \
 
 FROM ${BASE} AS base
 
-# The agent CLIs at the versions terafactory's harness clients are proven against (design.md §3.4).
+# The agent CLIs at the versions terafactory's harness clients are proven against.
 ARG CLAUDE_CODE_VERSION=2.1.295
 ARG CLAUDE_AGENT_ACP_VERSION=0.88.0
 ARG CODEX_VERSION=0.162.0

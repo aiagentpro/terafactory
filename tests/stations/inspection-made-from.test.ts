@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, FR-RUN-03, ADR-042, design.md §9.12): a unit
+// (FR-INSPECT-01, FR-RUN-03, ADR-042): a unit
 // continued by a recovery reuses the inspection kept for it only while what
 // it was made from — the ticket, its criteria, the inspector's standard
 // work and agent — is unchanged. A corrected ticket is inspected again, with

@@ -1,4 +1,4 @@
-// (FR-CONTEXT-01, ADR-060, design.md §11.9): declared context
+// (FR-CONTEXT-01, ADR-060): declared context
 // providers reach the agent through its own mechanism — mcpServers on an ACP
 // session, mcp_servers config on a Codex thread — and a provider that cannot
 // be started is a non-fatal context.unavailable, never a failed unit. The

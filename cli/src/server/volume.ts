@@ -1,4 +1,4 @@
-// The Team Server's data volume (design.md §11.10): everything a
+// The Team Server's data volume: everything a
 // server keeps — the agents' and git host's sign-ins under home/, each
 // project's checkout with its event log, runs, evidence and .env under
 // repos/ — lives on one volume, so the container can be replaced with

@@ -4,7 +4,7 @@
 // with the arrow keys, the skip link reaches the content), motion stops
 // under prefers-reduced-motion, and no state is carried by colour alone.
 // Colour contrast is proven on the token pairs in theme.test.tsx, since a
-// DOM without layout cannot compute it. design.md §13.7; NFR-ACCESS-01.
+// DOM without layout cannot compute it. NFR-ACCESS-01.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

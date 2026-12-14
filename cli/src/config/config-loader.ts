@@ -1,7 +1,7 @@
 // Typed view of agentic.config.yaml — the consumer project profile.
 // Validated against factory/schema/agentic.config.schema.yaml on every
 // load; defaults applied here so callers never see undefined for a
-// field the schema declares a default for. Design: docs/design.md §17.
+// field the schema declares a default for.
 
 import { parseRecipe, type Recipe } from "../bootstrap/recipe.ts";
 import { candidateAgent } from "../routing/candidate.ts";
@@ -269,7 +269,7 @@ export interface AuditConfig {
   readonly retention_days: number;
 }
 
-/** `floor` block (design.md §13.1-§13.2); `identity` is checked against its contract when the floor starts. */
+/** `floor` block; `identity` is checked against its contract when the floor starts. */
 export interface FloorConfig {
   readonly identity: unknown;
   readonly bind: string;

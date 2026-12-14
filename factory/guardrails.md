@@ -1,10 +1,8 @@
 # Terafactory — Runtime guardrails
 
-Status: v2.1 (2026-10-12; ADR-092). Supersedes v1.x, archived at
-`docs/archive/guardrails-v1.md`. Consumed by the factory loop and by the
+Status: v2.1 (2026-10-12; ADR-092). Consumed by the factory loop and by the
 coding agent through `WORKFLOW.md`; not contributor documentation.
-Normative references: `docs/terafactory-reset-prd.md` §7 and §9,
-`docs/design.md` §3, §7, §11, §14.
+Concepts: `docs/concepts.md`; conformance: `docs/symphony-conformance.md`.
 
 ## 1. Principle
 
@@ -89,7 +87,7 @@ halt `failure_mode` is added to this file in the same change.
 | `not_certified` | the certifier decided a verdict other than CERTIFIED and nothing left in the loop would change it (a criterion not proven, a test report missing, a gate the attempts did not fix); the detail names the verdict and the reason kinds. When only the inspector's hidden tests held it, the detail starts `ready for review in PR #N:` and names the criteria they still fail or could not settle (ADR-097). Held only for approval, the detail starts `waiting for approval:` and names each control's sign-off (rule and role) and any drafted criteria awaiting approval: a person signs or approves on the unit's page, which resumes it. A project's first change, held because no check existed yet (`no_required_gates`), in a project with no git host, is marked `first_change` and merged by a person on the floor, never certified (ADR-110, ADR-112); a later change there still not certified is marked `merge_here` and may be merged without a certificate by a person (ADR-112). Held only by checks the machine kept from deciding (a tool or install the sandbox lacked, a host it could not reach), it is marked `checks_unrun`, names `repair_environment` first and the floor offers it as Check again (; held only by its compliance documents it carries `documents_pending` and its detail names each document and what it needs) | `correct_input` or `change_policy` or `repair_environment`; for an approval hold, the sign-off or criteria approval itself; for a first change, Merge the first change; for `merge_here`, also Merge without a certificate |
 
 Layers on the loop register their own namespaced codes (`certify.*`,
-`release.*`, `pack.*`, `authz.*`) in `docs/design.md` §14.2 and this
+`release.*`, `pack.*`, `authz.*`) and this
 file in the same change. Setup's environment proof records its own
 `bootstrap.*` outcomes on the Environment page, not as unit halts:
 `docs/bootstrap-loop.md`.
@@ -132,7 +130,7 @@ Request errors returned by the floor API; none changes lifecycle state.
 
 ### Operator controls (`control.*`)
 
-Refusals from the stop, recovery and add-work services (design.md §8.5);
+Refusals from the stop, recovery and add-work services;
 each changes nothing.
 
 | Code | Raised when | Default recovery |
@@ -222,7 +220,7 @@ it; checks always run as the loop's user, and under the host's kernel
 (`container`) the session keeps the loop's user. A session whose agent process the
 runner does not start inside its sandbox stays under the tiers. The
 level is derived from the runner and its container runtime (`isolationOf`,
-`cli/src/runtime/runner/isolation.ts`, design.md §11.7) and recorded on
+`cli/src/runtime/runner/isolation.ts`) and recorded on
 each session's provenance as `runner.isolation`.
 
 `autonomy: low | medium | high` is translated by the agent runner into

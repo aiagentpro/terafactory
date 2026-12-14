@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, FR-VERIFY-03, design.md §9.12): a holdout test
+// (FR-INSPECT-01, FR-VERIFY-03): a holdout test
 // run that ran no test decides nothing, on the change or the base, and never
 // reaches the builder; the inspector may run each kind of holdout file with
 // its own command, and its prompt names the command each file is run with.

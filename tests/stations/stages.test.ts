@@ -1,4 +1,4 @@
-// (FR-EXEC-01, NFR performance, design.md §13.7): a unit's Timeline
+// (FR-EXEC-01, NFR performance): a unit's Timeline
 // says where its wall-clock went — its agent's sessions, the inspector,
 // each check summed over its runs, the wait for the inspector and the
 // holdout copy's setup — from its events and evidence alone.

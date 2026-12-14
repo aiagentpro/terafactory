@@ -1,8 +1,8 @@
-# Payload of harness.activity (design.md §8.2, §11.1 step 4): one
+# Payload of harness.activity: one
 # normalized, redacted line of what the agent is doing now — a message, a
 # command, a file change or another tool call — from its runner client or
 # from its own hooks through `terafactory hooks ingest`. Field class
-# redacted_transcript (design.md §13.4).
+# redacted_transcript.
 #
 # Migration history: v1 — initial schema.
 $schema: https://json-schema.org/draft/2020-12/schema

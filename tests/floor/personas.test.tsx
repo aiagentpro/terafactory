@@ -1,6 +1,6 @@
 // W7-PERSONA-001: the seven persona views over one read model,
-// each showing its PRD §8.4 "must show" and nothing on its "must not show"
-// list, with fields filtered on the server. design.md §13.7.
+// each showing its "must show" and nothing on its "must not show"
+// list, with fields filtered on the server.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

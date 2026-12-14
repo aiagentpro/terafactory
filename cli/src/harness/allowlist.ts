@@ -1,5 +1,5 @@
 // Command/path/network allowlist enforcement (W3-RUNNER-004, FR-EXEC-02,
-// NFR-SECURITY-03). Design: docs/design.md §11.1. Complements
+// NFR-SECURITY-03). Complements
 // permission-tier.ts: that module fails a session closed at startup
 // when a limit the target protocol structurally cannot express is
 // requested (`harness_policy_unsupported`); this module enforces the

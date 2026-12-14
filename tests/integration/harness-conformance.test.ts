@@ -1,4 +1,4 @@
-// W3-RUNNER-011, PRD §10.6 exit evidence item 3: Codex and the
+// W3-RUNNER-011 exit evidence item 3: Codex and the
 // ACP agents (Claude Code; OpenCode and Kimi Code/232) each complete the same reference unit
 // (examples/conformance/reference-unit) through `terafactory run --once`
 // and both reach the same correct terminal outcome — the unit at
@@ -106,7 +106,7 @@ async function runReferenceUnit(agent: Agent): Promise<Observed> {
   }
 }
 
-describe("harness conformance — the same reference unit through every agent (PRD §10.6 item 3)", () => {
+describe("harness conformance — the same reference unit through every agent", () => {
   for (const agent of AGENTS) {
     it(`${agent.name} completes the reference unit`, { skip: skipReason(agent), timeout: AGENT_TIMEOUT_MS }, async () => {
       const result = await runReferenceUnit(agent);

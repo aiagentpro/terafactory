@@ -1,4 +1,4 @@
-// (FR-EXEC-01, Symphony SPEC.md §8, design.md §3): the line polls
+// (FR-EXEC-01, Symphony SPEC.md §8): the line polls
 // on its interval while units are in flight, so a ticket that becomes ready
 // starts as soon as a slot is free, not when the pass that was running ends.
 // The real loop on the certifiable project (none adapters, kanban.md), with

@@ -1,7 +1,7 @@
 // The toolchain versions a repository states itself (BOOT.3, docs/
 // bootstrap-loop.md §5): `.nvmrc`, `engines`, `.tool-versions`, `go.mod`,
 // `rust-toolchain`, `global.json`, `.python-version`, `requires-python`.
-// design.md §5261 listed these as unread; a recipe that ignores them builds
+// An earlier recipe left these unread; a recipe that ignores them builds
 // with whatever the sandbox image happens to carry. Only what a file says is
 // returned, and only as a version number: a channel name ("stable", "lts/*")
 // is not a version and is left out. Pure reads, never executed.

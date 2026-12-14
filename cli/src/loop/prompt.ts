@@ -1,4 +1,4 @@
-// Per-attempt prompt assembly (W4-PLAN-001, FR-PLAN-01, design.md §3.2
+// Per-attempt prompt assembly (W4-PLAN-001, FR-PLAN-01
 // step 3, §11.1 step 1). The coding agent plans inside its own session;
 // this module only gathers what it plans from — the rendered WORKFLOW.md,
 // the ticket, a linked spec if the ticket names one, AGENTS.md and the

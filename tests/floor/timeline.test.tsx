@@ -1,4 +1,4 @@
-// (FR-FLOOR-02, FR-PROV-01, ADR-051, design.md §13.7): one timeline
+// (FR-FLOOR-02, FR-PROV-01, ADR-051): one timeline
 // per unit — each attempt's steps, the checks on its commit, the feedback
 // the next attempt got, its own diff, the inspector and the certifier — in
 // order, from the event log and stored records only; identical when read

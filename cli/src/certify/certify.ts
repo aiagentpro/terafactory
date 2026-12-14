@@ -1,4 +1,4 @@
-// Certification service (W2-CERT-008, FR-CERT-01..03, design.md §9.4 step 5).
+// Certification service (W2-CERT-008, FR-CERT-01..03).
 // The one path that turns a subject into a persisted certificate: resolve
 // the subject and trusted policy from git, recompute the verdict from the
 // evidence store, emit the canonical certificate and in-toto statement.

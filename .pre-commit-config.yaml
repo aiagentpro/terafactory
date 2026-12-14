@@ -1,4 +1,4 @@
-# Pre-commit hooks enforce CLAUDE.md principles before code reaches CI.
+# Pre-commit hooks enforce the rules in CONTRIBUTING.md before code reaches CI.
 # Install: `pip install pre-commit && pre-commit install`.
 
 repos:
@@ -43,7 +43,7 @@ repos:
           ' --
         language: system
         files: '\.(ts|tsx|js|sh|py|md|yaml|yml)$'
-        exclude: 'docs/decisions\.md|docs/design\.md|docs/build-plan\.md|CLAUDE\.md|node_modules|\.terafactory/'
+        exclude: 'node_modules|\.terafactory/'
 
       - id: legacy-command-names
         name: Legacy command names (ADR-014)
@@ -54,7 +54,7 @@ repos:
           ' --
         language: system
         files: '\.(ts|tsx|js|sh|py|md|yaml|yml)$'
-        exclude: 'docs/.*\.md|CLAUDE\.md|node_modules|\.terafactory/'
+        exclude: 'docs/.*\.md|node_modules|\.terafactory/'
 
       - id: untracked-todo
         name: Untracked TODO/FIXME (principle I.1)

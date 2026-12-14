@@ -1,4 +1,4 @@
-// Honest provenance for a change made outside the loop (FR-PROV-02, ADR-058, design.md §9.10). A PR nobody ran through terafactory still gets a
+// Honest provenance for a change made outside the loop (FR-PROV-02, ADR-058). A PR nobody ran through terafactory still gets a
 // record, labelled `partial` when an agent can be named from what is plainly
 // stated — a co-author trailer, terafactory's own "<agent> (terafactory)"
 // author, the PR body's "Generated with Claude Code" marker, or the agent's

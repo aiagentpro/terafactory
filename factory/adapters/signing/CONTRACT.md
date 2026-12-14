@@ -1,7 +1,7 @@
 # Signing adapter contract
 
 Signs and verifies certificates and evidence roots (FR-CERT-05,
-NFR-TRUST-02, design.md §9.7). Selected by `signing.provider` in
+NFR-TRUST-02). Selected by `signing.provider` in
 `agentic.config.yaml`. Private keys are referenced by environment variable
 only; public keys, validity windows and revocations live in the committed
 keyring (`factory/schema/contracts/signing-keyring.schema.yaml`), which the
@@ -44,5 +44,5 @@ unsigned certificate fails closed.
   `terafactory`). Env: `TERA_SIGNING_SSH_KEY` (path to the private key —
   unencrypted, or loaded in `ssh-agent`), `TERA_SIGNING_KEYRING`.
 
-`cosign` is planned (design.md §9.7) and not shipped until it has an
+`cosign` is planned and not shipped until it has an
 implementation, golden tests and a credentialed integration test.

@@ -1,5 +1,5 @@
 // The learn step as every terminal path calls it (W12-MEM-001, FR-LEARN-01,
-// design.md §19.3, guardrails.md §8). Redacts and validates the delta,
+// guardrails.md §8). Redacts and validates the delta,
 // then runs the learn phase; never throws — the result is either the
 // written entry or a typed failure the caller records, so no terminal
 // outcome can pass without learning or a record of why it could not.

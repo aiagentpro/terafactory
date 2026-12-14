@@ -1,4 +1,4 @@
-// One unit, at /units/<unit_id> (docs/design.md §13.6-§13.7, PRD §8.2
+// One unit, at /units/<unit_id> (
 // card detail tabs). The nine sections come from the server already
 // gated per role; this page only says why a section is empty.
 

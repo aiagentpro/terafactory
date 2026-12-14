@@ -1,4 +1,4 @@
-# Public signing keyring (W2-CERT-010, FR-CERT-05, design.md §9.7).
+# Public signing keyring (W2-CERT-010, FR-CERT-05).
 # Committed in the consumer repository and read by the certifier and
 # verifier from the trusted policy ref only, so a change cannot add the key
 # it signs with. Holds public keys only; private keys are referenced by

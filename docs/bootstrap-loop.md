@@ -1,12 +1,10 @@
 # Environment bootstrap loop (proposal)
 
-Status: **implemented** (2026-10-10; ADR-086, epic BOOT.1..BOOT.5, PRD
-FR-BOOT-01..06). This document is the loop's specification; `docs/design.md`
-§11.14 is where it sits in the system. Drafted from a review of
+Status: **implemented** (2026-10-10; FR-BOOT-01..06). This document is
+the loop's specification. Drafted from a review of
 `services/setup.ts`, `services/repo-survey.ts`, `services/detect-checks.ts`,
 `runtime/runner/toolchain.ts`, `runtime/runner/readiness.ts` and
-`loop/holdout-runners.ts`. Epic and stories:
-`_bmad-output/planning-artifacts/epics-bootstrap.md`.
+`loop/holdout-runners.ts`. 
 
 ## 1. Problem
 
@@ -39,7 +37,7 @@ configuration, so every later ticket starts from a known-good environment.
 - Changing project source, tests or lockfiles to make them pass.
 - Making failing tests pass. A red base is *recorded*, not repaired.
 - Provisioning production, GPU, hardware or macOS/Windows-only toolchains.
-- Replacing `repair_environment` recovery (ADR-042); the loop is what it
+- Replacing `repair_environment` recovery; the loop is what it
   can invoke.
 - Any approval prompt inside the loop (principle G.1). A person reviews the
   recipe as a settings change, as for every other setup change.
@@ -126,11 +124,11 @@ The bootstrap outcome is its own enum, separate from the gate vocabulary
 | Outcome | Condition |
 |---|---|
 | `green` | install and build exit 0; the test command ran (a report exists with ≥1 test, or the runner's own summary shows tests ran) and all passed. A project with no tests at all is `green` with `tests_ran: false` and a high `no_tests` finding. |
-| `green_with_baseline` | as above, but some tests failed on the base. Failures are recorded and become baseline exceptions (ADR-069). |
+| `green_with_baseline` | as above, but some tests failed on the base. Failures are recorded and become baseline exceptions. |
 | `needs_input` | blocked only by items typed `external` (a credential, a license, a private registry). One named ask per item. |
 | `unconverged` | budget exhausted or no progress. Best partial recipe is saved; certification is tiered (§11). |
 
-A proof starts from what the last proof of the repository learned (ADR-091): the kept recipe while the seed the files give is unchanged, only its
+A proof starts from what the last proof of the repository learned: the kept recipe while the seed the files give is unchanged, only its
 system packages once they have moved, and always the `--from-config` recipe
 when one is asked for.
 
@@ -139,7 +137,7 @@ read, a sampled test step ends after `bootstrap.test_soft_cut_minutes`
 (default 2) as soon as test files are seen finishing, and goes on to the
 sample limit while none have; an unreadable CI leaves the sample at its limit.
 
-A test step with no limit of its own is a sample (ADR-091): cut at
+A test step with no limit of its own is a sample: cut at
 `bootstrap.test_smoke_minutes` (default 5; 0 runs it to the step limit). One
 cut off while tests were running, with nothing wrong with the machine, is the
 step class `unfinished`, not `timeout`; the outcome is `green`, the baseline

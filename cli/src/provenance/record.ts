@@ -1,4 +1,4 @@
-// Session provenance record (W9-PROV-001, FR-PROV-01, design.md §9.10,
+// Session provenance record (W9-PROV-001, FR-PROV-01,
 // ADR-058): one record per attempt, written by the loop from what the runner
 // observed, never from what the agent says about itself. Its digest is bound
 // into the certificate's `provenance` block, so "which agent, model, prompt

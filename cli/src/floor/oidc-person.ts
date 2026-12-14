@@ -1,5 +1,5 @@
 // Who an OIDC sign-in is, and the roles their identity-provider groups give
-// them (design.md §13.2): Google Workspace, Microsoft Entra ID and
+// them: Google Workspace, Microsoft Entra ID and
 // Okta all sign in through OIDC; they differ only in where the person's
 // groups are read. Entra ID and Okta put them in an ID token claim; Google
 // lists them through its Cloud Identity API with the person's own token.

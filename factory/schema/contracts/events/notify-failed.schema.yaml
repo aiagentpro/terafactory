@@ -1,4 +1,4 @@
-# notify.failed (W12-AUDIT-003, FR-AUDIT-03, design.md §8.3): the notify
+# notify.failed (W12-AUDIT-003, FR-AUDIT-03): the notify
 # adapter could not deliver a notification. Delivery failure never changes
 # the outcome being reported; it is recorded, never silent.
 #

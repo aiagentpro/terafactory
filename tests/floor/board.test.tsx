@@ -1,5 +1,5 @@
 // W6-FLOOR-001 the Floor board: stations, the policy gate and
-// the andon lane. docs/design.md §13.7; FR-FLOOR-01.
+// the andon lane. FR-FLOOR-01.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

@@ -1,5 +1,5 @@
 // W1-CONTRACT-008 (read model, export sidecar; API surface reviewed
-// separately as docs/api/floor.openapi.yaml). docs/design.md §15 row 8,
+// separately as docs/api/floor.openapi.yaml).
 // §8.4-§8.6, §13.5.
 
 import { describe, it } from "node:test";

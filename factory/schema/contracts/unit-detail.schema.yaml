@@ -1,5 +1,5 @@
 # Unit detail: what GET /api/units/{unit_id} returns for one viewer
-# (W6-FLOOR-002, docs/design.md §13.6-§13.7, PRD §8.2 card detail tabs).
+# (W6-FLOOR-002 card detail tabs).
 # Every section states why it is or is not shown: `available` carries its
 # data; `withheld` means none of the viewer's roles may read that
 # field class and the server sent none of it (§13.4); `not_recorded` means

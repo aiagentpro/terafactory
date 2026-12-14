@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, ADR-071, design.md §9.12): the inspector's proofs
+// (FR-INSPECT-01, ADR-071): the inspector's proofs
 // run on the base before the inspection is kept. A proof that already passes,
 // a keep that does not hold, or a test that breaks in its own setup is named
 // to the inspector on each of its correction turns; what is still unsound

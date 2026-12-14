@@ -6,7 +6,7 @@ observability tools. Used by release (canary gates) and v2 operate.
 
 ## Functions
 
-Frozen release-loop core (`docs/design.md` §10.2):
+Frozen release-loop core:
 
 ```
 tera_observability_health    <env> <signal_id> <window>   # → {signal_id, value, threshold, decision: PASS|FAIL|INCONCLUSIVE}

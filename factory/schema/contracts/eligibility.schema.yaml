@@ -1,5 +1,5 @@
 # Production-eligibility decision. Frozen contract (W1-CONTRACT-004).
-# Design: docs/design.md §9.4 step 1, §10.1. Computed independently
+# Computed independently
 # from certification; CERTIFIED alone never implies PASS here.
 #
 # Migration history: v1 — initial schema.

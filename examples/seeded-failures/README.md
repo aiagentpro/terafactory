@@ -2,7 +2,7 @@
 
 Each directory is an account-free project (`tracker: none`, `git_host:
 none`) whose one ticket must HALT, or fail certification, for exactly the
-reason it seeds (PRD NFR-INSTALL-01, design.md §6.4). `expected.yaml`
+reason it seeds (NFR-INSTALL-01). `expected.yaml`
 names the outcome: `halt` is the unit's typed HALT code (absent when the
 unit itself completes), `halt_log` the halt-log `failure_mode`s the run
 must record, and `agent` the seeded agent the corpus runner copies to

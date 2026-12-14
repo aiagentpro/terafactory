@@ -1,5 +1,5 @@
 // W6-FLOOR-002 the unit page: eight sections, each gated per role.
-// docs/design.md §13.6-§13.7; FR-FLOOR-02.
+// FR-FLOOR-02.
 
 import { forgetRecordedReads } from "../../cli/src/floor/audit.ts";
 import { describe, it, before, after } from "node:test";

@@ -1,4 +1,4 @@
-// The `none` agent client (W3-RUNNER-010, design.md §11.3, §5 row 1):
+// The `none` agent client (W3-RUNNER-010):
 // an account-free, zero-work HarnessClient for fixtures and scale tests.
 // Not a third protocol — it speaks nothing, spawns nothing and writes
 // nothing; it returns a configured, deterministic result.

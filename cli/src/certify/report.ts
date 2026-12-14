@@ -1,4 +1,4 @@
-// The end-of-run report (FR-CERT-04, design.md §9.6): what was
+// The end-of-run report (FR-CERT-04): what was
 // done, the proof for each criterion, and what is left for a person, in
 // one place. Built only from the unit's recorded events, its traceability
 // report and its evidence, so the same run always gives the same report;

@@ -1,5 +1,5 @@
 # Exported index of certificates and audit chains across repositories
-# (FR-AUDIT-01, FR-CERT-04, design.md §9.13). Written by
+# (FR-AUDIT-01, FR-CERT-04). Written by
 # `terafactory index --export`; checked offline by `terafactory index
 # verify <file>`. It embeds each certificate, the provenance record its
 # digest names, each repository's trusted public keyring and its raw

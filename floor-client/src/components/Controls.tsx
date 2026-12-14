@@ -1,4 +1,4 @@
-// The closed action set on the floor (docs/design.md §8.5, ADR-042,
+// The closed action set on the floor (ADR-042,
 // FR-FLOOR-04): stop a unit, stop or resume the line, take the recovery a
 // stop names, add work. Further controls arrive story by story (ADR-063).
 // Each control shows only when the viewer's

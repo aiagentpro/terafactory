@@ -1,4 +1,4 @@
-// A ticket's class (design.md §11.8): the first configured class
+// A ticket's class: the first configured class
 // whose labels or file globs match the ticket, else `default`. Routing and
 // its telemetry compare agents within a class, never across unlike work.
 

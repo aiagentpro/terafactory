@@ -1,4 +1,4 @@
-// W3-CORE-008. docs/design.md §19.5 (atomic-write contract),
+// W3-CORE-008. (atomic-write contract),
 // §7.5 (kill-point tests), NFR-RELIABILITY-01.
 
 import { describe, it } from "node:test";

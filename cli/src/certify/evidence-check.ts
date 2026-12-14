@@ -1,5 +1,5 @@
-// Re-checking a certificate's evidence where it lives (FR-CERT-02,
-// design.md §9.4). A signature proves the certificate has not changed; it
+// Re-checking a certificate's evidence where it lives (FR-CERT-02).
+// A signature proves the certificate has not changed; it
 // says nothing about evidence edited on disk afterwards. When the evidence
 // records a certificate names are in this repository, each is re-read and
 // must still be intact (its content hash and artifact blobs) and must be

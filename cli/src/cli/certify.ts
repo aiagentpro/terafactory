@@ -1,4 +1,4 @@
-// `terafactory certify` (W2-CERT-008, design.md §9.4): recompute a subject's
+// `terafactory certify` (W2-CERT-008): recompute a subject's
 // verdict from persisted evidence under the trusted policy and write the
 // canonical certificate and in-toto statement. Exit 0 only for CERTIFIED;
 // 1 for NOT_CERTIFIED / FAILED; 2 when certification could not run (the

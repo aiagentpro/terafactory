@@ -1,7 +1,7 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://terafactory.dev/schema/contracts/events/operator-sensitive-read.schema.yaml
 title: "payload: operator.sensitive_read"
-# A person read a sensitive field class (design.md §13.4, FR-PERSONA-03).
+# A person read a sensitive field class (FR-PERSONA-03).
 # Written to the run's own chained log before the data is sent, so an
 # audit that cannot be written means nothing was read; only granted reads
 # are recorded, since a withheld field was never read. The envelope's

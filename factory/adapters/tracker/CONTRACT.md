@@ -2,7 +2,7 @@
 
 Workflows interact with project trackers (Jira, Linear, GitHub Issues,
 none) only through this contract. Adding a new tracker = implementing
-all functions below; tests in `tests/adapters/tracker/golden.test.ts`
+all functions below; tests in `tests/adapters/tracker-contract.test.ts`
 must pass against the new impl unchanged.
 
 
@@ -109,7 +109,7 @@ contract suite.
 The open tickets assigned to `<assignee>` — terafactory's tracker account,
 `agentic.config.yaml` `factory.assignee`; on GitHub the open issues labelled
 `terafactory` (ADR-100) — normalized so the loop never
-reads provider payloads (FR-INTAKE-02, design.md §7.2). Output validates
+reads provider payloads (FR-INTAKE-02). Output validates
 against `factory/schema/contracts/tracker-assigned.schema.yaml`: each issue
 has `key`, `title`, `description` (plain text or null), `state`, `labels`,
 `url`, `priority` (lower sorts first, or null), `updated_at`,

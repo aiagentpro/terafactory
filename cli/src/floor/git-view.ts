@@ -1,4 +1,4 @@
-// The Git view for one viewer (W6-FLOOR-012, design.md §13.7 Git, FR-PROV-02):
+// The Git view for one viewer (W6-FLOOR-012 Git, FR-PROV-02):
 // the default branch and its sync state, the merge queue, the branch and
 // worktree of each unit being built, and commits with the proof behind each
 // one. Read with plain git and the certificate store; nothing is written.

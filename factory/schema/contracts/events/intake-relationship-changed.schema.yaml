@@ -3,7 +3,7 @@ $id: https://terafactory.dev/schema/contracts/events/intake-relationship-changed
 title: "payload: intake.relationship_changed"
 # A later delivery of the same source reports a different requester or
 # assignees (a ticket reassigned in the tracker). Replaces the recorded
-# relationship; the floor's own/assigned grants read the latest (design.md §13.3).
+# relationship; the floor's own/assigned grants read the latest.
 type: object
 additionalProperties: false
 required: [requester, assignees]

@@ -1,4 +1,4 @@
-// W1-CONTRACT-007 (pack manifest, oracle, registry). docs/design.md
+// W1-CONTRACT-007 (pack manifest, oracle, registry).
 // §15 row 7, §12.
 
 import { describe, it } from "node:test";

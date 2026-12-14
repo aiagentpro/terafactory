@@ -1,5 +1,5 @@
-// Each project's sandbox carries its stack's toolchain (ADR-081,
-// design.md §11.13). terafactory's session image has the agents, Node,
+// Each project's sandbox carries its stack's toolchain (ADR-081).
+// terafactory's session image has the agents, Node,
 // git and the system Python; a ticket in a Poetry project could run
 // nothing there (ACQA-101: "poetry: not found"). The toolchain a repository
 // shows (its manifests, lockfiles and CI setup steps) is installed once into

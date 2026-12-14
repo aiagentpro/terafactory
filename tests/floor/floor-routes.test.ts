@@ -1,5 +1,4 @@
 // W6-FLOOR-001 floor view routes, client serving and the build.
-// docs/design.md §13.1, §13.3, §13.6-§13.7.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

@@ -1,5 +1,5 @@
-# Traceability audit report for one unit (W4-PLAN-003, FR-PLAN-02,
-# design.md §18 v2). Every acceptance criterion maps to an executable
+# Traceability audit report for one unit (W4-PLAN-003, FR-PLAN-02).
+# Every acceptance criterion maps to an executable
 # check or an explicit NOT_ASSESSED; the audit is a typed gate whose
 # outcome policy consumes (FR-VERIFY-03) — a must-priority criterion left
 # NOT_ASSESSED fails it, and so blocks certification by default.

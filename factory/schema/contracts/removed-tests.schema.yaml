@@ -3,7 +3,7 @@
 # at the workspace root. The loop takes it out before committing (it never
 # ships) and keeps it with the run; test.integrity accepts a removal only
 # when the criterion it names is this unit's and asks to remove, retire,
-# replace or stop something. Design: docs/design.md "Test integrity".
+# replace or stop something.
 #
 # Migration history: v1 — initial schema.
 $schema: https://json-schema.org/draft/2020-12/schema

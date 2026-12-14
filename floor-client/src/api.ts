@@ -1,5 +1,5 @@
 // The client's only way to the server: the viewer's identity, the live
-// floor view and the closed action set (design.md §8.5). The browser never
+// floor view and the closed action set. The browser never
 // writes lifecycle state itself (ADR-051): an action asks the server, which
 // authorizes it, records it and changes state through the run registry.
 

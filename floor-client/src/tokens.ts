@@ -1,4 +1,4 @@
-// Design tokens for the floor (docs/design.md §13.7). The only place
+// Design tokens for the floor. The only place
 // colours are defined: the build turns these into CSS custom properties
 // and the tests check their contrast, so the two can never drift.
 

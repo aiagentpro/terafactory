@@ -1,5 +1,5 @@
-// W7-AUTH-002 seven-role authorization. docs/design.md §13.3-§13.4;
-// PRD §9.5; FR-PERSONA-01.
+// W7-AUTH-002 seven-role authorization.
+// FR-PERSONA-01.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

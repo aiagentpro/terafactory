@@ -127,7 +127,7 @@ function options(
   registry: RunRegistry,
   overrides: Partial<RunUntilMergedOptions> & { env?: NodeJS.ProcessEnv } = {},
 ): RunUntilMergedOptions {
-  // Where the orchestrator writes the first attempt's prompt (design.md §7.5).
+  // Where the orchestrator writes the first attempt's prompt.
   const promptPath = join(fixture.runDir, "attempts", unitId, "1", "prompt.md");
   mkdirSync(dirname(promptPath), { recursive: true });
   writeFileSync(promptPath, "Fix KT-300.");
@@ -755,7 +755,7 @@ describe("runUnitUntilMerged — attempt/publish/checks/feedback loop (W3-RUNNER
   });
 });
 
-describe("runUnitUntilMerged — honours a person's stop (KT-74, FR-RUN-02, design.md §8.5)", () => {
+describe("runUnitUntilMerged — honours a person's stop (KT-74, FR-RUN-02)", () => {
   const OPERATOR = { kind: "operator" as const, component: "op" };
   /** Stops the unit the way the floor does: from another registry instance, as another process would. */
   const stopFromElsewhere = (runDir: string, unitId: string): void =>

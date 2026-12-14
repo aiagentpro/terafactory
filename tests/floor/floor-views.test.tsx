@@ -1,6 +1,6 @@
 // W6-FLOOR-003: the floor-level views (andon inbox, DAG with blast
 // radius, timeline, cost, throughput, policy), the Agents view, the shell,
-// and the stale and line-stopped states. docs/design.md §13.7; FR-FLOOR-03.
+// and the stale and line-stopped states. FR-FLOOR-03.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

@@ -1,4 +1,4 @@
-// (FR-ROUTE-01, ADR-059, NFR-DETERMINISM-01, design.md §11.8):
+// (FR-ROUTE-01, ADR-059, NFR-DETERMINISM-01):
 // harness: auto picks the cheapest agent that reliably certifies the
 // ticket's class, from this repository's own telemetry; the choice, the
 // candidates and every score are recorded as routing.decided, and the same

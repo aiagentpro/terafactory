@@ -20,7 +20,7 @@
       "certificate_partial": { "checks": { "required": [{ "gate_id": "ci.unit_tests", "outcome": "PASS", "evidence_id": "e1", "evidence_digest": "sha256:a" }], "optional": [] } },
       "policy_required_gates": ["ci.unit_tests", "security.sast"],
       "expected_verdict": "NOT_CERTIFIED",
-      "reason": "security.sast is policy-required but has no record; application-layer rule (design.md Sec9.4 step 3), not expressible in the schema alone"
+      "reason": "security.sast is policy-required but has no record; application-layer rule, not expressible in the schema alone"
     },
     {
       "case": "required gate outcome is FAIL",
@@ -35,7 +35,7 @@
       "evidence_subject_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "certificate_subject_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "expected_verdict": "NOT_CERTIFIED",
-      "reason": "evidence bound to a different commit must be dropped before the decision table runs (design.md Sec9.4 step 2)"
+      "reason": "evidence bound to a different commit must be dropped before the decision table runs"
     },
     {
       "case": "stale policy digest",
@@ -111,7 +111,7 @@
       "schema_invalid": false,
       "evidence_subject_tree": "cccccccccccccccccccccccccccccccccccccccc",
       "expected_verdict": "NOT_CERTIFIED",
-      "reason": "a record whose bound tree disagrees with where it is stored is location_mismatch (design.md Sec9.2)"
+      "reason": "a record whose bound tree disagrees with where it is stored is location_mismatch"
     },
     {
       "case": "unparseable evidence record",
@@ -132,7 +132,7 @@
       "schema_invalid": false,
       "policy_required_gates": [],
       "expected_verdict": "NOT_CERTIFIED",
-      "reason": "CERTIFIED must mean some declared check held (design.md Sec9.4)"
+      "reason": "CERTIFIED must mean some declared check held"
     },
     {
       "case": "required gate skipped, policy on_not_run=not_certified",

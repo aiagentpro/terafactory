@@ -248,7 +248,7 @@ tera_tracker_upsert_status() {
 }
 
 # list_assigned needs a networked tracker; the account-free intake path is
-# kanban.md, read directly by the loop (design.md §4, §7.2).
+# kanban.md, read directly by the loop.
 tera_tracker_list_assigned() { _not_configured "list_assigned"; }
 # The floor reads and moves kanban.md cards itself (/132); these are for networked trackers.
 tera_tracker_list_available() { _not_configured "list_available"; }

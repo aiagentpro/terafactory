@@ -1,5 +1,5 @@
 // Per-test results from a test gate's report (FR-PLAN-02,
-// FR-VERIFY-01, design.md §18). A criterion names the test that proves it
+// FR-VERIFY-01). A criterion names the test that proves it
 // (`check: <gate>::<test name>`); a suite that passes as a whole proves
 // nothing about a test that is missing from it. The command gate reads the
 // runner's report into its evidence record; the certifier and the QA view

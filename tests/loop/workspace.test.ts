@@ -1,4 +1,4 @@
-// W3-CORE-005. Symphony SPEC.md §4.2, §9; design.md §11.2.
+// W3-CORE-005. Symphony SPEC.md §4.2, §9.
 // Real git worktrees and real filesystem copies throughout — no mocking
 // what should be real-tested (principle I.10).
 
@@ -78,7 +78,7 @@ describe("resolveWorkspacePath (SPEC.md §9.5 Invariant 2)", () => {
   });
 });
 
-describe("createWorkspace — real git worktrees (SPEC.md §9.2, design.md §11.2)", () => {
+describe("createWorkspace — real git worktrees (SPEC.md §9.2)", () => {
   let repoRoot: string;
   let workspaceRoot: string;
 
@@ -151,7 +151,7 @@ describe("mirrorIgnoredPath — read-only, never a writable symlink (AC2)", () =
   });
 });
 
-describe("mirrorIgnoredPaths — git exclude, never the consumer's .gitignore (design.md §11.2)", () => {
+describe("mirrorIgnoredPaths — git exclude, never the consumer's .gitignore", () => {
   it("writes exclusions to the worktree's own git exclude file", () => {
     const repoRoot = mkdtempSync(join(tmpdir(), "tera-ws-repo2-"));
     initRepo(repoRoot);

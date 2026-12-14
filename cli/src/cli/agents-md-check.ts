@@ -1,5 +1,5 @@
 // What AGENTS.md tells the builder against the loop (ADR-072,
-// FR-EXEC-01, design.md §6): AGENTS.md is put whole into every builder
+// FR-EXEC-01): AGENTS.md is put whole into every builder
 // prompt, so a process rule from another pipeline ("one PR per epic",
 // "commit and push when done") gives the agent two masters. Fixed patterns
 // find such lines; nothing here edits the file and no model judges it.

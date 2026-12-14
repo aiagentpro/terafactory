@@ -1,5 +1,5 @@
 # A declared context provider could not be given to the unit's agent
-# session (FR-CONTEXT-01, design.md §11.9). Non-fatal: the session
+# session (FR-CONTEXT-01). Non-fatal: the session
 # proceeds without it; the provider's id and why are all that is recorded.
 # graph_missing: a provider's graph is not built for the unit's base revision.
 $schema: https://json-schema.org/draft/2020-12/schema

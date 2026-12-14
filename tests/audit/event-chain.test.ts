@@ -1,4 +1,4 @@
-// W12-AUDIT-001, FR-AUDIT-01, design.md §14.5 — the per-run
+// W12-AUDIT-001, FR-AUDIT-01 — the per-run
 // audit chain: deletion, insertion and mutation anywhere are detected,
 // including at either end and inside nested fields.
 

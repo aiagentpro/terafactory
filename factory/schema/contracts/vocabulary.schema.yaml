@@ -1,13 +1,13 @@
 # Canonical vocabularies shared across every contract schema. Frozen
-# contract (W1-CONTRACT-010). Design: docs/design.md §14.1.
+# contract (W1-CONTRACT-010).
 # Every other contracts/*.schema.yaml $refs into this file rather than
 # re-declaring an enum — a vocabulary changes in exactly one place.
 #
 # Migration history: v1 — initial vocabulary. v1 additive — evidence_defect
-# (W2-CERT-001, design.md §9.2); artifact_missing, artifact_digest_mismatch
-# (W2-CERT-002). v1 additive — usd_source (design.md §11.8).
-# v1 additive — check_scope (ADR-092, design.md §9.2).
-# v1 additive — question_category (ADR-093, design.md §6).
+# (W2-CERT-001); artifact_missing, artifact_digest_mismatch
+# (W2-CERT-002). v1 additive — usd_source.
+# v1 additive — check_scope (ADR-092).
+# v1 additive — question_category (ADR-093).
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://terafactory.dev/schema/contracts/vocabulary.schema.yaml
 title: Canonical vocabularies
@@ -17,7 +17,7 @@ $defs:
     enum: [queued, planned, building, verifying, certified, releasing, released, halted, superseded]
   station:
     type: string
-    description: Display name for a unit_state on the floor (docs/design.md §7.3, §13.6).
+    description: Display name for a unit_state on the floor.
     enum: [Backlog, Planned, Building, Testing, Certified, Releasing, Released]
   # A bootstrap's outcome (BOOT.1, ADR-086): whether the project's own commands proved its environment. Not a gate outcome: no gate is decided by it.
   bootstrap_outcome:
@@ -64,7 +64,7 @@ $defs:
     enum: [released, halted, superseded]
   persona:
     type: string
-    description: The floor's roles, the job titles companies use (ADR-078, PRD §8.4/§9.5).
+    description: The floor's roles, the job titles companies use (ADR-078).
     enum: [admin, engineering_lead, delivery_lead, product_owner, engineer, qa, reviewer, auditor, executive, stakeholder]
   persona_recorded:
     description: A role as an event recorded it. Events written before ADR-078 carry the seven earlier names, read through an alias (cli/src/floor/roles.ts) and never rewritten, so hash chains stay intact.

@@ -1,5 +1,5 @@
 // Policy changes made on the floor reach the branch the certifier trusts
-// (FR-CERT-01, design.md §13.5). Setup, Connections,
+// (FR-CERT-01). Setup, Connections,
 // signing and Settings commit on a tera/policy-<time> branch, never on the
 // default branch itself; certification reads the policy from the remote's
 // default branch, so the change is published here as that branch and a pull

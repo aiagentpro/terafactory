@@ -1,4 +1,4 @@
-// Typed recovery actions (W3-CORE-007, FR-RUN-03). Design: docs/design.md
+// Typed recovery actions (W3-CORE-007, FR-RUN-03).
 // §7.4 (ADR-042). Exactly the five typed actions, each precondition-gated;
 // a recovery whose precondition isn't met is refused with
 // `recovery_no_relevant_change` and never mutates unit state — attempts

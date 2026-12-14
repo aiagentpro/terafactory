@@ -6,7 +6,7 @@ targets (Vercel, Fly, Render, Netlify, Kubernetes, custom HTTP, none).
 
 ## Functions (POSIX shell)
 
-Frozen release-loop core (`docs/design.md` §10.2, FR-RELEASE-02 —
+Frozen release-loop core (FR-RELEASE-02 —
 both take an idempotency key so duplicate delivery returns the
 existing deployment rather than deploying twice):
 

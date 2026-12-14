@@ -1,4 +1,4 @@
-// (FR-ROUTE-01/02, design.md §13.7, §11.8): the Agents view. After a
+// (FR-ROUTE-01/02): the Agents view. After a
 // real harness: auto pass, the floor serves one report — telemetry per agent
 // and kind of work, the cell routing prefers, cost by day with the day auto
 // began, and every routing decision with its inputs — whose numbers are

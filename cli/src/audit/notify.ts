@@ -1,5 +1,5 @@
 // Terminal, HALT, release and rollback notifications (W12-AUDIT-003,
-// FR-AUDIT-03, design.md §16.4). One renderer — factual, redacted, never
+// FR-AUDIT-03). One renderer — factual, redacted, never
 // asking anyone to approve anything — and one sender that never throws:
 // a notification that cannot be delivered is recorded, and never changes
 // the outcome it reports.

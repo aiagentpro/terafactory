@@ -1,4 +1,4 @@
-// CI check-run ingester (W2-CERT-004, FR-VERIFY-01, design.md §9.2). The
+// CI check-run ingester (W2-CERT-004, FR-VERIFY-01). The
 // repository's own CI is the primary evidence source: each completed check
 // run on the exact revision becomes one evidence record carrying the host's
 // conclusion (mapped to the gate outcome vocabulary), its log URI and the

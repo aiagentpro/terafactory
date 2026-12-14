@@ -1,4 +1,4 @@
-// The agent process's own stderr, kept per attempt (design.md
+// The agent process's own stderr, kept per attempt (
 // §11.1): a Claude Code that is not signed in, a missing tool or a crash on
 // launch explains itself here, where terafactory's halt reason cannot.
 // Redacted like the transcript before it is written or shown.

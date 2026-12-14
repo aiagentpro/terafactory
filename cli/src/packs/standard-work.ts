@@ -1,4 +1,4 @@
-// A pack's standard work (design.md §12.8): how its domain's changes
+// A pack's standard work: how its domain's changes
 // are made well, given to the builder on a ticket labelled for it. Chosen by
 // the ticket's labels alone, so the loop holds no domain knowledge of its own.
 

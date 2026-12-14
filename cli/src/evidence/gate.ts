@@ -20,7 +20,7 @@ export type GateContext = Omit<EvidenceDraft, "outcome" | "started_at" | "finish
 /**
  * Runs `gate` and returns its evidence record as persisted. A gate that
  * throws, or answers outside PASS/FAIL/INCONCLUSIVE/NOT_RUN, is recorded as
- * INCONCLUSIVE (it ran but could not decide, design.md §9.1) with the
+ * INCONCLUSIVE (it ran but could not decide) with the
  * redacted reason as its summary; the error is not rethrown.
  * EvidenceStoreError from the write itself propagates — no record, no result.
  */

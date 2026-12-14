@@ -1,4 +1,4 @@
-// The line's slots (FR-SCHED-01, PRD §7.2): how many units may be
+// The line's slots (FR-SCHED-01): how many units may be
 // building at once, per station, per agent and per runner, held across
 // every ticket a pass runs. Each unit takes a slot before its agent starts
 // and gives it back when its building ends, so wip_limits and

@@ -1,7 +1,7 @@
 # Schema compatibility, migration and deprecation rules
 
-Status: v1 (W1-CONTRACT-011, frozen). Normative text: `docs/design.md`
-§14.4. This directory holds the migration modules this document
+Status: v1 (W1-CONTRACT-011, frozen). Normative text: this
+document. This directory holds the migration modules this document
 requires (today `agentic-config/`: commands to checks, roles v1 to v2,
 pack setup).
 
@@ -23,10 +23,10 @@ carries a `schema_version` integer field.
   2. a compatibility fixture under `tests/fixtures/migrations/<schema-name>/`
      pairing one real `v<old>` document with its expected `v<new>` output;
   3. every consumer of the schema updated to read `v<new>` in the same
-     integration train (`docs/terafactory-reset-prd.md` §10.4) — a
+     integration train — a
      schema change and its consumers never ship in separate PRs.
 
-A frozen contract (`docs/design.md` §15) changes only through an ADR,
+A frozen contract changes only through an ADR,
 the schema-version decision above, updated conformance fixtures, and an
 impact list of every dependent work unit (ADR-049). Implementers do not
 invent a new field on a frozen schema without going through this file.

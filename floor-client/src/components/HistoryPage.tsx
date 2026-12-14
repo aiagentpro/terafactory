@@ -1,5 +1,4 @@
-// Signed history and the signed record page (docs/design.md §13.7,
-// FR-FLOOR-02, FR-CERT-01..05, FR-PROV-01). Every record the viewer may
+// Signed history and the signed record page (FR-FLOOR-02, FR-CERT-01..05, FR-PROV-01). Every record the viewer may
 // read, newest first, with whether its chain and certificate verify; each
 // opens on its own stable page. Nothing here signs, approves or changes
 // anything: Export for audit, Open PR and the verify command only read.

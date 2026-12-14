@@ -1,4 +1,4 @@
-// A regulatory pack's setup on the floor (ADR-099, design.md §12.7):
+// A regulatory pack's setup on the floor (ADR-099):
 // what the repository shows, proposed with where it was read; the documents
 // terafactory keeps, drafted and confirmed; the checklist of controls; and
 // turning the pack on once every control is ready. Every write is a settings

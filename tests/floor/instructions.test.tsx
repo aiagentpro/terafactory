@@ -1,4 +1,4 @@
-// (FR-PROV-01, design.md §13.7): the Instructions tab shows what
+// (FR-PROV-01): the Instructions tab shows what
 // terafactory told each agent, exactly as received and checked against the
 // attempt's recorded digest, and what it enforced; a retry shows its
 // feedback; an altered prompt fails visibly; the inspector's instructions

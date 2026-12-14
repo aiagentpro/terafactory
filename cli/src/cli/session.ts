@@ -1,4 +1,4 @@
-// `terafactory session` (FR-RUNNER-01, design.md §11.7): one agent
+// `terafactory session` (FR-RUNNER-01): one agent
 // session in the current checkout, for a runner whose job runs away from the
 // loop (the GitHub Actions runner's workflow). It runs the named agent's
 // client on the prompt exactly as the loop would, then writes what the loop

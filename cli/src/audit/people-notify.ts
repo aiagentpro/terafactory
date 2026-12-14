@@ -1,4 +1,4 @@
-// Notifications to the right person (design.md §16.4): each person
+// Notifications to the right person: each person
 // chooses, on their own profile, how they are told (a Slack direct message or
 // an email) and which of the events their roles are told about; terafactory
 // tells them when something concerns them. A Product Owner or Stakeholder

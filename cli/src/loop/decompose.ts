@@ -1,4 +1,4 @@
-// Child-ticket decomposition station (W4-PLAN-002, FR-PLAN-01, design.md
+// Child-ticket decomposition station (W4-PLAN-002, FR-PLAN-01
 // §6.3 step 2). Only an oversized ticket reaches it: the coding agent,
 // planning inside its own session, writes a unit plan
 // (factory/schema/contracts/unit-plan.schema.yaml) instead of code. The

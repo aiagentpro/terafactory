@@ -1,5 +1,5 @@
 // The running terafactory version, bound into evidence and certificates as
-// the producer's tool version (design.md §9.2, §9.5).
+// the producer's tool version.
 
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";

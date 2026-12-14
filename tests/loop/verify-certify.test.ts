@@ -1,5 +1,5 @@
 // The loop verifies and certifies (W2-CERT-001/006, FR-VERIFY-01,
-// FR-CERT-01/02, design.md §3.2 steps 6–7, §9.2–§9.4): each attempt's commit
+// FR-CERT-01/02): each attempt's commit
 // runs the trusted policy's `command.*` gates before anything is pushed, a
 // FAIL goes back to the agent, and a unit that reaches verifying is
 // certified from persisted evidence. Real git, the none adapters, and a

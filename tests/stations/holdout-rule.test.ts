@@ -1,4 +1,4 @@
-// ADR-070 (FR-INSPECT-01, FR-PLAN-02, design.md §9.12): a criterion
+// ADR-070 (FR-INSPECT-01, FR-PLAN-02): a criterion
 // proven by `holdout.rule` is checked against the inspector's rule, an
 // invariant terafactory evaluates itself over the revision's tracked files.
 // Real git, the none adapters, scripted agents.

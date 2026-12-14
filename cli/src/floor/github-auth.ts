@@ -1,4 +1,4 @@
-// Sign in with GitHub (design.md §13.2): a GitHub OAuth app signs
+// Sign in with GitHub: a GitHub OAuth app signs
 // people in, only members of the configured organizations get in, and with
 // membership source git_host_teams their roles come from the GitHub teams
 // they are on. The person's GitHub token stays in the server's memory with

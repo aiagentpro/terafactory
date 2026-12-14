@@ -1,5 +1,5 @@
 // W5-EVT-001 event store: write-time validation and the factory
-// index. docs/design.md §8.1-§8.2; FR-EVENT-01.
+// index. FR-EVENT-01.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
@@ -101,7 +101,7 @@ describe("event store: write-time validation (FR-EVENT-01)", () => {
   });
 });
 
-describe("event store: factory index (design.md §8.2)", () => {
+describe("event store: factory index", () => {
   it("indexes only run.created and run.terminal, in a chain of its own", () => {
     const root = tmp();
     const runDir = join(root, "runtime", "runs", "RUN-1");

@@ -1,4 +1,4 @@
-// The Agents view (docs/design.md §13.7, §11.8, ADR-061; canvas
+// The Agents view (ADR-061; canvas
 // "Agents"): which agent gets which kind of work and what each certified
 // change costs, from the same outcome telemetry routing reads, the
 // cell routing prefers now, cost per certified change by day with the day

@@ -1,4 +1,4 @@
-// W3-RUNNER-003. docs/design.md §11.1, FR-EXEC-02.
+// W3-RUNNER-003. FR-EXEC-02.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

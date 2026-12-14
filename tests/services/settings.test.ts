@@ -1,4 +1,4 @@
-// (ADR-063, FR-CERT-01, design.md §13.7): the Settings page's
+// (ADR-063, FR-CERT-01): the Settings page's
 // service. Values come from agentic.config.yaml; a save edits only its lines,
 // is validated as the loader validates, refuses what cannot work on this
 // machine or off the default branch, and is committed naming who saved it.

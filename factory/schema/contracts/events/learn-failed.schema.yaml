@@ -1,4 +1,4 @@
-# learn.failed (W12-MEM-001, FR-LEARN-01, design.md §8.3, guardrails.md §8):
+# learn.failed (W12-MEM-001, FR-LEARN-01, guardrails.md §8):
 # the learn step could not record a terminal outcome's delta, or refused the
 # builder's own lesson (too long, or carrying a secret shape) while
 # the delta itself was written. A failure to learn is a typed event, never silent.

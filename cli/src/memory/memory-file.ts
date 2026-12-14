@@ -5,7 +5,7 @@
 // entries, mutate the typed view, and write back atomically with the
 // section ordering preserved.
 //
-// Per docs/design.md §19.2 + agents/learn.md.
+// Per + agents/learn.md.
 
 import { readFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";

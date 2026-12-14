@@ -1,4 +1,4 @@
-// The floor's routes (docs/design.md §13.7): stable deep links, all served
+// The floor's routes: stable deep links, all served
 // the same page by the server (cli/src/floor/static.ts APP_ROUTES). Moving
 // between them keeps the live feed open, so the history API is used rather
 // than a page load.

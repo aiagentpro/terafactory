@@ -1,4 +1,4 @@
-# learn.delta_written (W12-MEM-001, FR-LEARN-01, design.md §8.3, §19.3):
+# learn.delta_written (W12-MEM-001, FR-LEARN-01):
 # the learn step appended a validated, redacted delta for a terminal outcome.
 #
 # Migration history: v1 — initial schema.

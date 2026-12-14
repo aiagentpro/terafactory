@@ -1,5 +1,5 @@
-// Idempotent intake keyed on source (W8-INTAKE-001, FR-INTAKE-01,
-// design.md §7.2). Every way work enters — a tracker assignment, a brief,
+// Idempotent intake keyed on source (W8-INTAKE-001, FR-INTAKE-01).
+// Every way work enters — a tracker assignment, a brief,
 // a spec, a policy-declared event — is named by a `source_key`
 // (`<kind>:<external id>`), and a source has at most one run: a webhook
 // retry or a re-poll returns the existing run and records

@@ -1,5 +1,5 @@
 # The read model — a pure fold of an event sequence. Frozen contract
-# (W1-CONTRACT-008). Design: docs/design.md §8.4. Every projection
+# (W1-CONTRACT-008). Every projection
 # (status, board, unit detail, timeline, cost, throughput, export) is
 # a pure function of (events, policy) that reads this shape; nothing
 # ever writes it directly (FR-FLOOR-04).
@@ -9,7 +9,7 @@
 # resolves; a floor with no events yet), and optional unit `halt`,
 # `autonomy` (with held_today), `agents`, `recent_certificates`, `merge_queue`
 # and `line`
-# projections for the floor (design.md §8.4, §13.7). v1.2 (additive,
+# projections for the floor. v1.2 (additive,
 # W7-AUTH-005): run `title`, `requester` and `assignees` from intake, the
 # recorded facts the relationship grants read (§13.3). v1.3 (additive,
 # W6-FLOOR-003): `throughput.daily`, run `blocked_by`, unit `created_at`,
@@ -93,7 +93,7 @@ properties:
       age_ms: { type: integer, minimum: 0 }
   autonomy:
     type: object
-    description: How much the line needed people, for the floor header (design.md §13.7).
+    description: How much the line needed people, for the floor header.
     additionalProperties: false
     required: [last_operator_action_at, operator_actions_today, certified_today, certified_unattended_today, held_today]
     properties:

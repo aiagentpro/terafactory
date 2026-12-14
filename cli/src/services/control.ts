@@ -1,5 +1,4 @@
-// The floor's and CLI's only write paths besides intake (design.md §8.5,
-// FR-FLOOR-04, ADR-042): stop one unit, stop the line, resume the line,
+// The floor's and CLI's only write paths besides intake (FR-FLOOR-04, ADR-042): stop one unit, stop the line, resume the line,
 // take the recovery a HALT names, and add work to the account-free
 // tracker. Each changes lifecycle state only through the run registry,
 // records an operator_action with the person's roles, and refuses with a

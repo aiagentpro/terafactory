@@ -1,5 +1,5 @@
 // Runtime validator for the frozen cross-component contracts under
-// factory/schema/contracts/ (design.md §15). Synchronous so a persisted
+// factory/schema/contracts/. Synchronous so a persisted
 // document can be checked on the same code path that reads or writes it.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";

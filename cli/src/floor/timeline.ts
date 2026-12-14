@@ -1,5 +1,5 @@
 // One ordered story of how a unit came to its verdict (
-// FR-FLOOR-02, ADR-051, design.md §13.7): each attempt with its agent's
+// FR-FLOOR-02, ADR-051): each attempt with its agent's
 // steps, the gates run on its commit, the feedback the next attempt got and
 // its own diff, then the inspector's session and the certifier's decision.
 // Built only from the event log and the records the loop stored, so it reads

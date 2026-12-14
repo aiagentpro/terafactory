@@ -1,4 +1,4 @@
-// Command gates (W2-CERT-001, FR-VERIFY-01/03, design.md §9.2): a required
+// Command gates (W2-CERT-001, FR-VERIFY-01/03): a required
 // `command.<name>` gate runs the trusted policy's command and always leaves
 // exactly one evidence record — PASS, FAIL, NOT_RUN or INCONCLUSIVE.
 

@@ -1,5 +1,5 @@
 // Adapter gates (FR-VERIFY-01, FR-REVIEW-01 "gate adapters terafactory runs when
-// policy requires a check CI lacks", design.md §9.2). A required gate named
+// policy requires a check CI lacks"). A required gate named
 // `security.sast`, `security.secrets`, `security.deps` or `test.e2e` runs the
 // adapter `agentic.config.yaml` selects for it on the unit's worktree and
 // leaves one evidence record. The adapter choice and the severity bar come

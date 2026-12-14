@@ -1,12 +1,11 @@
-// "Publish" step of the loop (design.md §3.2 step 5, §11.1 step 5;
-// W3-RUNNER-006). Pushes the unit's branch and opens the PR, or finds
+// "Publish" step of the loop (W3-RUNNER-006). Pushes the unit's branch and opens the PR, or finds
 // the existing one on a retry. The agent never pushes or opens a PR
-// itself (CONTRACT.md rule 5, PRD §10.9) — this is the one place that
+// itself (CONTRACT.md rule 5) — this is the one place that
 // does, and only through `tera_git_*` (adapter discipline, root
 // CLAUDE.md).
 //
 // `tera_git_pr_create` itself is NOT idempotent — `gh pr create` errors
-// if a PR already exists for the branch — so the idempotency design.md
+// if a PR already exists for the branch — so the idempotency
 // describes ("tera_git_pr_open ... or update the existing PR on a
 // retry") is implemented here: list first, create only if none exists.
 
@@ -128,7 +127,7 @@ export async function publishAttempt(opts: PublishOptions): Promise<PublishResul
   if (listed.ok === false && listed.reason === "not_configured") {
     // No PR system to publish to (git=none, or any host without a
     // configured API) — pushing the branch is this host's whole
-    // publish step (design.md's account-free path).
+    // publish step (the account-free path).
     return { pushed: true, skipped: true, created: false };
   }
   if (listed.ok !== true) {

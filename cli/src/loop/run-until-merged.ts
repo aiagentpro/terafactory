@@ -1,4 +1,4 @@
-// "Run until merged" (W3-RUNNER-007, FR-LOOP-03, design.md §3.2 steps
+// "Run until merged" (W3-RUNNER-007, FR-LOOP-03 steps
 // 4–8). Composes the harness client, publish.ts and the CI-checks poll
 // into one unit's full attempt loop: run → publish → watch checks →
 // (feedback + retry) up to `max_attempts`, or merge on green. The agent
@@ -48,7 +48,7 @@ import type { WithAgentOutput } from "../harness/agent-output.ts";
 export interface RunUntilMergedOptions {
   readonly unitId: string;
   readonly worktree: string;
-  /** The initial, already-assembled prompt (ticket + spec + AGENTS.md + WORKFLOW.md + lessons, per design.md §3.2 step 3) — this module owns only appending CI/review feedback for retries, not the initial assembly. */
+  /** The initial, already-assembled prompt (ticket + spec + AGENTS.md + WORKFLOW.md + lessons) — this module owns only appending CI/review feedback for retries, not the initial assembly. */
   readonly promptPath: string;
   readonly branch: string;
   readonly base: string;
@@ -217,7 +217,7 @@ function adapterCallOpts(opts: RunUntilMergedOptions) {
  * Appends a feedback section to the original prompt for a retry and writes it
  * as `attempts/<unit>/<attemptNo>/prompt.md`, a sibling of the first attempt's
  * directory: the retry's transcript and provenance land next to it, never over
- * the earlier attempt's (design.md §7.5).
+ * the earlier attempt's.
  */
 /**
  * The next attempt's prompt: the ticket's whole prompt and the feedback for a
@@ -382,7 +382,7 @@ export async function runUnitUntilMerged(opts: RunUntilMergedOptions): Promise<R
   if (entryState === "queued") registry.transitionUnit(unitId, "planned", writer);
   if (entryState !== "building") registry.transitionUnit(unitId, "building", writer);
 
-  // The attempt is the agent's work; state changes stay the scheduler's (design.md §8.3 actor kinds).
+  // The attempt is the agent's work; state changes stay the scheduler's.
   // The builder can change mid-unit when its account hits a usage limit and another agent takes over.
   let harness = opts.harness;
   let agent = opts.agent;

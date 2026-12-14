@@ -358,7 +358,7 @@ properties:
       criteria_skill: { type: string, minLength: 1 }
       checks_skill: { type: string, minLength: 1 }
       narrative_skill: { type: string, minLength: 1 }
-      wip_limits:                                    # W3; PRD §7.2 — exceeding a limit queues, never bypasses
+      wip_limits:                                    # W3 — exceeding a limit queues, never bypasses
         type: object
         additionalProperties: false
         properties:

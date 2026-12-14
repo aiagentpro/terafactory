@@ -1,4 +1,4 @@
-// Floor identity (W7-AUTH-001, design.md §13.1-§13.2, FR-PERSONA-02).
+// Floor identity (W7-AUTH-001, FR-PERSONA-02).
 // Three providers: OIDC and GitHub for any shared deployment, and
 // a clearly labelled local provider for development on localhost. Sessions live in server
 // memory behind an HttpOnly cookie; roles come from membership and are
@@ -147,7 +147,7 @@ export interface IdentityConfig {
   };
 }
 
-/** One person in static membership: roles, the names trackers know them by, and the checks they own (design.md §13.3). */
+/** One person in static membership: roles, the names trackers know them by, and the checks they own. */
 export interface MemberRow {
   readonly id: string;
   readonly roles: readonly Role[];
@@ -244,7 +244,7 @@ function checkRoles(cfg: IdentityConfig): void {
 /**
  * Refuses to serve beyond this machine without real identity and transport
  * security: a non-loopback bind needs OIDC, and TLS or an explicit reverse
- * proxy that terminates it (design.md §13.1).
+ * proxy that terminates it.
  */
 export function assertBindAllowed(opts: { readonly host: string; readonly provider: IdentityProvider; readonly tls: boolean; readonly behindProxy: boolean; readonly setupCode?: boolean }): void {
   if (LOOPBACK.has(opts.host)) return;

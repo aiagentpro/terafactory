@@ -1,6 +1,6 @@
 # Validates the shape of factory/schema/authz-matrix.yaml, the
-# capability x persona decision matrix (PRD §9.5). Frozen contract
-# (W1-CONTRACT-009). Design: docs/design.md §13.3 (NFR-SECURITY-02).
+# capability x persona decision matrix. Frozen contract
+# (W1-CONTRACT-009). (NFR-SECURITY-02).
 # Membership is evaluated before role, and role before this matrix
 # (§13.3) — a row here is the role decision only, never the full
 # authorization outcome by itself.

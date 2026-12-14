@@ -1,5 +1,5 @@
-// Canonical certificate and in-toto statement (W2-CERT-008, FR-CERT-03,
-// design.md §9.5). Every field is a function of the certification inputs —
+// Canonical certificate and in-toto statement (W2-CERT-008, FR-CERT-03).
+// Every field is a function of the certification inputs —
 // including certificate_id — so two producers given the same inputs emit
 // byte-identical RFC 8785 serializations.
 
@@ -18,7 +18,7 @@ import type { CertifySubject, Evaluation, GateResult } from "./certifier.ts";
 import { merkleRoot } from "./sign.ts";
 import { extensions } from "../extension/registry.ts";
 
-/** Protocol v0 (design.md §9.5); becomes 1.0.0 after conformance. */
+/** Protocol v0; becomes 1.0.0 after conformance. */
 export const CERTIFICATE_PROTOCOL_VERSION = "0.1.0";
 /** A certificate carrying an equivalence section: a verifier must recompute it, so one that cannot refuses it. */
 export const EQUIVALENCE_PROTOCOL_VERSION = "0.2.0";

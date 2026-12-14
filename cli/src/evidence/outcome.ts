@@ -1,4 +1,4 @@
-// The four gate outcomes (W2-CERT-003, FR-VERIFY-03, design.md §9.1).
+// The four gate outcomes (W2-CERT-003, FR-VERIFY-03).
 // Anything a gate or host reports is narrowed here; there is no fifth
 // value to fall back to, and `CONDITIONAL_PASS`/`SKIP` are not accepted.
 

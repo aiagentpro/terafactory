@@ -1,4 +1,4 @@
-// The container runner (FR-RUNNER-01..02, ADR-057, design.md §11.7).
+// The container runner (FR-RUNNER-01..02, ADR-057).
 // The unit's worktree is prepared as for the local runner; the agent session
 // and the unit's gates then run in a container from an image pinned by
 // digest. The worktree (at its own absolute path) is the only host mount, so

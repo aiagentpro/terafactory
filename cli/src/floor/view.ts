@@ -1,4 +1,4 @@
-// The floor board's view of the read model for one viewer (design.md
+// The floor board's view of the read model for one viewer (
 // §13.3-§13.4, §13.7). A redaction of FactoryState, so it still satisfies
 // the contract: only runs the viewer may see, gate outcomes only at the
 // summary level a role allows, no evidence ids (those belong

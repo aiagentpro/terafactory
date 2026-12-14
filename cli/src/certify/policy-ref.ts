@@ -1,4 +1,4 @@
-// Trusted-policy resolver (W2-CERT-005, FR-CERT-01, design.md §9.4 step 1).
+// Trusted-policy resolver (W2-CERT-005, FR-CERT-01).
 // The certifier reads policy only from a git ref it trusts — by default the
 // remote's default branch — never from the working tree or the revision
 // under test, so a change can never certify itself under its own policy.

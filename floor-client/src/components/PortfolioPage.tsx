@@ -1,4 +1,4 @@
-// Team and portfolio scopes (docs/design.md §13.3, FR-FLOOR-06): the
+// Team and portfolio scopes (FR-FLOOR-06): the
 // viewer's teams' repositories, one row each, totals per team and across
 // them. Numbers only; totals are the sums of the rows shown.
 

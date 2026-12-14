@@ -1,4 +1,4 @@
-// W2-CERT-005, FR-CERT-01, design.md §9.4 step 1 — policy comes
+// W2-CERT-005, FR-CERT-01 — policy comes
 // from a trusted ref, never from the revision under test. Real git
 // repositories: a bare "origin" whose default branch holds the trusted
 // policy, and a clone whose PR branch rewrites that policy.

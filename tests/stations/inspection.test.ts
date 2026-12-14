@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, FR-EXEC-03, FR-REVIEW-01, ADR-065, design.md
+// (FR-INSPECT-01, FR-EXEC-03, FR-REVIEW-01, ADR-065
 // §9.12): an inspector session writes holdout acceptance tests from the
 // ticket alone, in its own worktree on the base revision; the
 // holdout.acceptance gate runs them on a copy of each attempt's commit; a
