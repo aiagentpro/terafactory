@@ -136,6 +136,10 @@ describe("recovering", () => {
     assert.equal(await refusalAsync(() => recoverNow(root, "KT-203", "resume", OP, deps())), "control.not_halted");
   });
 
+  it("says what to do next when the unit is still in progress rather than stopped", async () => {
+    await assert.rejects(() => recoverNow(root, "KT-203", "resume", OP, deps()), /KT-203 is \w+, not stopped: it is still in progress, and a recovery applies once it stops, or after you stop it \(terafactory stop KT-203\)/);
+  });
+
   it("change_policy: refused while the policy digest is unchanged, re-verifies once it changed", async () => {
     assert.equal(await refusalAsync(() => recoverNow(root, "KT-201", "change_policy", OP, deps())), "recovery_no_relevant_change");
     assert.equal(state(root).units["KT-201"]!.state, "halted", "a refused recovery changes nothing");

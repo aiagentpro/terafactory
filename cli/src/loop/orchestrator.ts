@@ -1526,6 +1526,8 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
       const firstChange = mergeHere && config.certify.required_gates.length === 0 && onNewProject(repoRoot);
       return halted("not_certified", firstChange ? firstChangeDetail(run.runDir, unitId) : notCertifiedDetail(run.runDir, unitId, certification, ctx.trusted instanceof PolicyResolutionError ? [] : ctx.trusted.config.packs ?? [], config.project.git_host, repoRoot), firstChange, mergeHere);
     }
+  // Certification did not run on what an agent built: no pass is working on it, so it stops now, as the next pass would stop it (strandedHalt), instead of reading as verifying until then.
+  if (verification && "failure_mode" in certification) return halted("stalled", `${unitId} was left verifying with no certification (${certification.failure_mode}: ${certification.detail}); resume it to certify it again`);
   return done({ identifier: unitId, runId: run.runId, kind: "verifying", attempts: unitOutcome?.attempts ?? 0, certification });
 }
 

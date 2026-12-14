@@ -270,7 +270,7 @@ export async function recoverNow(consumerRoot: string, unitId: string, action: R
     const p = merged.payload as { merged_by?: string | null; pr_number?: number };
     throw new ControlError(`${unitId} is already merged${p.pr_number ? ` (pull request #${p.pr_number}` : " ("}${p.merged_by ? `, by ${p.merged_by}` : ""}); there is nothing to recover`, "control.already_merged");
   }
-  if (at.state !== "halted" || !at.halt) throw new ControlError(`${unitId} is ${at.state}, not stopped`, "control.not_halted");
+  if (at.state !== "halted" || !at.halt) throw new ControlError(`${unitId} is ${at.state}, not stopped${STOPPABLE.has(at.state) ? `: it is still in progress, and a recovery applies once it stops, or after you stop it (terafactory stop ${unitId})` : ""}`, "control.not_halted");
   if (!namedRecovery(at.halt.halt_code, at.halt.recovery_actions).includes(action)) {
     throw new ControlError(`${unitId}'s HALT (${at.halt.halt_code}) names ${at.halt.recovery_actions.join(" or ")}, not ${action}`, "control.recovery_not_named");
   }
