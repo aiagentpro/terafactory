@@ -1,0 +1,7 @@
+rules:
+  - id: csharp-binary-formatter
+    languages: [csharp]
+    severity: ERROR
+    message: 'BinaryFormatter can build any object from its input and is obsolete; use System.Text.Json.'
+    metadata: { category: security, cwe: "CWE-502", tera_severity: high }
+    pattern: new BinaryFormatter()

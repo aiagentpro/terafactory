@@ -1,0 +1,62 @@
+# The routing.decided event payload — one per `harness: auto` choice.
+# Frozen contract (W1-CONTRACT-012). Design: docs/design.md §11.8
+# (FR-ROUTE-01..02, ADR-059). Replayable from the same telemetry
+# window (NFR-DETERMINISM-01): given the same candidates, scores and
+# window, `choice` must be reproducible.
+#
+# Migration history: v1 — initial schema. v1 additive — exploration and
+# samples_needed. v1 additive — a candidate may be an agent with
+# its model and effort (agent@model:effort), and `candidate` names the
+# chosen one; `choice` stays its agent.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/routing-decision.schema.yaml
+title: Routing decision
+type: object
+additionalProperties: false
+required: [ticket, class, candidates, scores, choice, telemetry_window]
+properties:
+  ticket: { type: string, minLength: 1 }
+  class:
+    type: string
+    minLength: 1
+    description: Ticket class from labels, size and predicted files (plan output); project-configurable.
+  candidates:
+    type: array
+    items: { type: string, pattern: "^(codex|claude-code|cline|opencode|kimi-code|dsh)(@[A-Za-z0-9][A-Za-z0-9._:/\\[\\]-]{0,99})?(:[a-z][a-z0-9_-]{0,31})?$" }
+    minItems: 1
+  scores:
+    type: object
+    description: Keyed by candidate as policy writes it; every candidate must have a score.
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [pass_rate, mean_attempts, cost_per_certified_usd, recency_days, score]
+      properties:
+        pass_rate: { type: number, minimum: 0, maximum: 1 }
+        mean_attempts: { type: number, minimum: 0 }
+        cost_per_certified_usd: { type: number, minimum: 0 }
+        recency_days: { type: number, minimum: 0 }
+        score: { type: number }
+  # The chosen candidate's agent.
+  choice: { $ref: "vocabulary.schema.yaml#/$defs/agent_id" }
+  # The chosen candidate when it names a model or effort, e.g. claude-code@sonnet.
+  candidate: { type: string, minLength: 1 }
+  tie_broken_by_policy_order:
+    type: boolean
+    default: false
+  # The choice explored: some candidate had fewer than routing.min_samples units of the
+  # class, so the class's tickets rotate over those candidates in policy order until each has them.
+  exploration:
+    type: boolean
+    default: false
+  # While exploring: per candidate, the units of the class it still needs before routing reads its record.
+  samples_needed:
+    type: object
+    additionalProperties: { type: integer, minimum: 0 }
+  telemetry_window:
+    type: object
+    additionalProperties: false
+    required: [since, until]
+    properties:
+      since: { type: string, format: date-time }
+      until: { type: string, format: date-time }

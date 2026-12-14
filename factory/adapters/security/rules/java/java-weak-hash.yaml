@@ -1,0 +1,10 @@
+rules:
+  - id: java-weak-hash
+    languages: [java]
+    severity: WARNING
+    message: 'MD5 and SHA-1 are broken for security use; use SHA-256 or better.'
+    metadata: { category: security, cwe: "CWE-328", tera_severity: medium }
+    pattern-either:
+      - pattern: java.security.MessageDigest.getInstance("MD5")
+      - pattern: java.security.MessageDigest.getInstance("SHA-1")
+      - pattern: java.security.MessageDigest.getInstance("SHA1")

@@ -1,0 +1,28 @@
+# A person clarified the ticket from the floor: the text is read
+# into the ticket's section of every later prompt, after the ticket's own
+# text, and shown on the ticket in the tracker (a comment; on kanban.md a
+# line under the card, which the loop reads from the card itself). A
+# clarification is a change to the ticket for correct_input. The tracker's
+# own text is never rewritten.
+#
+# Migration history: v1 — initial schema. v1 additive (ADR-093):
+# `questions`, present when the text answers a builder's stop: the questions
+# it answers, which the prompt shows beside the answer. v1 additive
+#: `via` and `comment_id`, present when the answer was a reply on
+# the tracker read by the loop: the comment it was, so it is taken once.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/intake-clarified.schema.yaml
+title: "payload: intake.clarified"
+type: object
+additionalProperties: false
+required: [ticket, by, text]
+properties:
+  ticket: { type: string, minLength: 1 }
+  by: { type: string, minLength: 1 }
+  # Redacted before it is recorded.
+  text: { type: string, minLength: 1, maxLength: 2000 }
+  questions: { type: array, minItems: 1, items: { type: string, minLength: 1, maxLength: 500 } }
+  # Where the person said it: on the floor (absent, for records before ) or in a reply on the tracker.
+  via: { type: string, enum: [floor, tracker] }
+  # The tracker comment a reply was, so the same reply is never taken twice.
+  comment_id: { type: string, minLength: 1 }

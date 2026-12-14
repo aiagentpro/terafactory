@@ -1,0 +1,13 @@
+rules:
+  - id: ruby-command-interpolation
+    languages: [ruby]
+    severity: ERROR
+    message: 'A shell command with a value interpolated into it runs whatever the value says; pass arguments separately to system.'
+    metadata: { category: security, cwe: "CWE-78", tera_severity: high }
+    pattern-either:
+      - pattern: system("...#{...}...")
+      - pattern: exec("...#{...}...")
+      - pattern: |
+          `...#{...}...`
+      - pattern: IO.popen("...#{...}...", ...)
+      - pattern: Open3.capture2("...#{...}...", ...)

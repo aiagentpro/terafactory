@@ -1,0 +1,12 @@
+# Payload of bootstrap.host_execution (BOOT.6, docs/bootstrap-loop.md §12): no container sandbox is configured, so the project's commands run on this machine.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-host-execution.schema.yaml
+title: "payload: bootstrap.host_execution"
+type: object
+additionalProperties: false
+required: [detail]
+properties:
+  detail: { type: string, maxLength: 500 }

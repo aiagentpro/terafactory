@@ -1,0 +1,19 @@
+[
+  { "case": "bare network wildcard permission (FR-PACK-02)", "schema": "pack", "doc": {
+    "schema_version": 1, "id": "bad-pack", "version": "0.1.0",
+    "engine": { "min": "0.2.0" }, "permissions": ["network:*"]
+  } },
+  { "case": "oracle gate_id not namespaced under pack.<id>.* (§12.3)", "schema": "pack", "doc": {
+    "schema_version": 1, "id": "bad-pack", "version": "0.1.0",
+    "engine": { "min": "0.2.0" }, "permissions": ["read_repo"],
+    "oracles": [ { "id": "x", "gate_id": "ci.unit_tests", "entry": "e.sh", "inputs": [], "evidence_schema": "s.yaml", "required_by_default": true } ]
+  } },
+  { "case": "registry entry with an unpinned digest", "schema": "pack-registry", "doc": {
+    "schema_version": 1,
+    "entries": [ { "id": "bad", "version": "0.1.0", "source": "npm:bad", "digest": "sha256:not-hex", "engine": { "min": "0.1.0" } } ],
+    "signature": { "key_id": "k", "sig": "s" }
+  } },
+  { "case": "registry with no signature", "schema": "pack-registry", "doc": {
+    "schema_version": 1, "entries": []
+  } }
+]

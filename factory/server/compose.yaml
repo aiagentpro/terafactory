@@ -1,0 +1,71 @@
+# The Team Server on one VM (docs/team-server.md):
+#
+#   TERA_DOMAIN=factory.example.com TERA_SERVER_REPO=https://github.com/acme/app.git \
+#   TERA_SERVER_IMAGE=ghcr.io/terafactory/team-server:<version> docker compose up -d
+#
+# The container can be replaced at any time: everything it keeps is on the
+# terafactory-data volume. Upgrade by changing TERA_SERVER_IMAGE's tag.
+name: terafactory
+services:
+  terafactory:
+    image: ${TERA_SERVER_IMAGE:?set TERA_SERVER_IMAGE to the Team Server image and tag}
+    # A fixed hostname: the line and floor records on the volume name the host they run on.
+    hostname: terafactory
+    restart: unless-stopped
+    # The line ends its pass and the floor closes before the container is killed.
+    stop_grace_period: 30s
+    environment:
+      TERA_SERVER_REPO: ${TERA_SERVER_REPO:-}
+      TERA_PUBLIC_URL: https://${TERA_DOMAIN:?set TERA_DOMAIN to the floor's domain}
+      # The data volume's name on the host, so sandboxes mount their folder of it.
+      TERA_DOCKER_VOLUME: terafactory-data
+      # Encrypts the agents' credentials saved on Connections; kept off the volume so a volume backup alone holds none of them.
+      TERA_CREDENTIALS_KEY: ${TERA_CREDENTIALS_KEY:?set TERA_CREDENTIALS_KEY (openssl rand -base64 32) and keep it outside the VM's disk backups}
+      # Sign in with GitHub: the OAuth app's client secret, named by floor.identity.github.client_secret_env.
+      TERA_GITHUB_OAUTH_SECRET: ${TERA_GITHUB_OAUTH_SECRET:-}
+      # The GitHub App the server works as; or save them on Connections after the first start.
+      GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+      GITHUB_APP_INSTALLATION_ID: ${GITHUB_APP_INSTALLATION_ID:-}
+      GITHUB_APP_PRIVATE_KEY_PATH: ${GITHUB_APP_PRIVATE_KEY_PATH:-}
+      # Notifications to each person: a Slack bot for direct messages, and SMTP for email.
+      SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN:-}
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      # Scheduled backups go to a host folder, not the data volume, so losing one does not lose the other.
+      TERA_BACKUP_DIR: /backups
+    volumes:
+      - terafactory-data:/data
+      - ${TERA_BACKUP_HOST_DIR:-./backups}:/backups
+      # Sandboxes per ticket: sessions and their services run as sibling containers on the host's Docker,
+      # each mounting only its own folder of the data volume. The group must be the socket's (stat -c %g /var/run/docker.sock).
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - ${DOCKER_GID:-999}
+    expose:
+      - "7433"
+    # Every log line is JSON, rotated here; to ship it out, set another driver (syslog, fluentd, awslogs, gcplogs) and its own options.
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+  proxy:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    environment:
+      TERA_DOMAIN: ${TERA_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - terafactory
+volumes:
+  terafactory-data:
+    # A fixed name: sandboxes mount subpaths of it by this name (TERA_DOCKER_VOLUME).
+    name: terafactory-data
+  caddy-data:

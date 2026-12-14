@@ -1,0 +1,211 @@
+# Identity provider configuration (`identity:` top-level block, still
+# draft overall since the floor server itself is draft — §17.6).
+# Frozen contract for the block's own shape (W1-CONTRACT-009).
+# Design: docs/design.md §13.2. `local` is localhost-only (no remote
+# session can authenticate against it).
+#
+# Migration history: v1 — initial schema. v1.1 — optional membership
+# `aliases` and `owns_checks` (W7-AUTH-005), additive. v1.2 — optional
+# `teams` (W6-FLOOR-006), additive. v1.3 — optional `signs_for`,
+# additive. v1.4 — provider `github` with its `github` block, membership
+# `teams` mapping GitHub organization teams to roles (source
+# git_host_teams), and `session_hours`, additive. v1.5 —
+# membership `custom_roles` (named bundles of capabilities copied from a
+# built-in role), a role id that names one, a team row's `project` and a
+# static row's `project_roles` for roles on one project, additive.
+# v1.6 — `oidc.preset` (google, entra, okta), `oidc.groups_claim`,
+# `oidc.email_domains`, membership source `idp_groups` with `groups` rows,
+# and `additional_provider` so GitHub and one OIDC provider sign in side by
+# side, additive. v1.7 — `idle_hours` and `step_up_minutes`, and
+# `session_hours` becomes the absolute cap with a month as its default and
+# 90 days as its limit (ADR-089).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/identity.schema.yaml
+title: Identity provider configuration
+type: object
+additionalProperties: false
+required: [provider]
+properties:
+  provider:
+    type: string
+    enum: [local, oidc, github]
+  additional_provider:
+    type: string
+    enum: [oidc, github]
+    description: A second way to sign in beside `provider` (GitHub and one OIDC provider); its block (oidc or github) must be set. With both, a person's id is their verified email, so either sign-in is the same person.
+  session_hours:
+    type: number
+    minimum: 1
+    maximum: 2160
+    description: The most a floor session lasts from sign-in, however it is used, before the person signs in again; 720 (a month) when absent.
+  idle_hours:
+    type: number
+    minimum: 1
+    maximum: 2160
+    description: How long a floor session may go unused before it ends; each request within this renews it. 168 (a week) when absent, and never more than session_hours.
+  step_up_minutes:
+    type: number
+    minimum: 1
+    maximum: 1440
+    description: How recently a person must have signed in to change policy, people, secrets or connections, sign a control, grant an exception or stop the line; 1440 (a day) when absent. Older, the action is refused with floor.step_up_required until they sign in again.
+  github:
+    type: object
+    additionalProperties: false
+    required: [client_id, client_secret_env, organizations]
+    description: Sign in with GitHub (an OAuth app), restricted to members of these organizations.
+    properties:
+      client_id: { type: string, minLength: 1 }
+      client_secret_env:
+        type: string
+        minLength: 1
+        description: Env var name only, per principle B — never the secret value.
+      organizations:
+        type: array
+        minItems: 1
+        items: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9-]*$" }
+      api_url: { type: string, format: uri, description: "GitHub Enterprise's API; https://api.github.com when absent" }
+      web_url: { type: string, format: uri, description: "GitHub Enterprise's web address; https://github.com when absent" }
+  oidc:
+    type: object
+    additionalProperties: false
+    required: [issuer, client_id, client_secret_env]
+    properties:
+      issuer: { type: string, format: uri }
+      client_id: { type: string, minLength: 1 }
+      client_secret_env:
+        type: string
+        minLength: 1
+        description: Env var name only, per principle B — never the secret value.
+      scopes:
+        type: array
+        items: { type: string }
+        default: [openid, profile, email, groups]
+      preset:
+        type: string
+        enum: [google, entra, okta]
+        description: The identity provider this is, for its sign-in button, where its groups come from, and the setup guide; any other OIDC provider when absent.
+      groups_claim:
+        type: string
+        minLength: 1
+        description: The ID token claim listing the person's groups; groups when absent. Google's come from its Cloud Identity API instead.
+      email_domains:
+        type: array
+        description: Only people whose verified email is in one of these domains sign in through this provider; any when absent.
+        items: { type: string, pattern: "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$" }
+  membership:
+    type: object
+    additionalProperties: false
+    required: [source]
+    properties:
+      source:
+        type: string
+        enum: [static, git_host_teams, idp_groups]
+        description: static lists each person; git_host_teams and idp_groups map GitHub teams (`teams`) and identity-provider groups (`groups`) to roles, each list applying to sign-ins through its provider.
+      custom_roles:
+        type: array
+        description: Roles a company names itself (a Tech Lead, a Release Manager), each a copy of a built-in role's capabilities with some changed; built-in roles are never edited.
+        items:
+          type: object
+          additionalProperties: false
+          required: [id, name, from]
+          properties:
+            id: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+            name: { type: string, minLength: 1, maxLength: 60 }
+            from: { $ref: "vocabulary.schema.yaml#/$defs/persona" }
+            capabilities:
+              type: object
+              description: Capability id to decision word, overriding the role it copies.
+              additionalProperties: { type: string, enum: [yes, no, read, assigned, relevant, aggregate, historical, summary, full, own, revision, none, except_change_policy] }
+      teams:
+        type: array
+        description: With source git_host_teams, the roles (and the floor teams whose projects they see) each GitHub team grants; a person gets the union of their teams' rows.
+        items:
+          type: object
+          additionalProperties: false
+          required: [team, roles]
+          properties:
+            team: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*$", description: "org/team-slug" }
+            roles:
+              type: array
+              items: { $ref: "#/$defs/role_id" }
+              minItems: 1
+            project: { type: string, minLength: 1, description: "The one Team Server project these roles apply on; every project when absent." }
+            projects:
+              type: array
+              description: Floor teams (floor.projects[].team) whose projects this team's members see.
+              items: { type: string, minLength: 1 }
+            owns_checks:
+              type: array
+              items: { type: string, minLength: 1 }
+            signs_for:
+              type: array
+              items: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+      groups:
+        type: array
+        description: Identity-provider groups and the roles they grant; a person signed in through OIDC gets the union of their groups' rows, recomputed at each sign-in and each re-check.
+        items:
+          type: object
+          additionalProperties: false
+          required: [group, roles]
+          properties:
+            group: { type: string, minLength: 1, maxLength: 256, description: "As the provider names it: a group's email (Google), object id (Entra ID) or name (Okta)." }
+            roles:
+              type: array
+              items: { $ref: "#/$defs/role_id" }
+              minItems: 1
+            project: { type: string, minLength: 1, description: "The one Team Server project these roles apply on; every project when absent." }
+            projects:
+              type: array
+              items: { type: string, minLength: 1 }
+            owns_checks:
+              type: array
+              items: { type: string, minLength: 1 }
+            signs_for:
+              type: array
+              items: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+      static:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [id, roles]
+          properties:
+            id: { type: string, minLength: 1 }
+            roles:
+              type: array
+              description: Roles on every project; may be empty when project_roles gives the person roles on some projects only.
+              items: { $ref: "#/$defs/role_id" }
+            project_roles:
+              type: object
+              description: Roles on one Team Server project each, beside the roles above.
+              additionalProperties:
+                type: array
+                items: { $ref: "#/$defs/role_id" }
+            aliases:
+              type: array
+              description: The names trackers record for this person (email, login, account id); a requester or assignee matching one is this identity.
+              items: { type: string, minLength: 1 }
+            teams:
+              type: array
+              description: The teams this person belongs to; team and portfolio scopes show only these teams' projects.
+              items: { type: string, minLength: 1 }
+            owns_checks:
+              type: array
+              description: Gate ids this QA or validation lead owns, making units with those gates relevant to them; "*" makes every unit relevant.
+              items: { type: string, minLength: 1 }
+            signs_for:
+              type: array
+              description: The sign-off roles a pack control may name that this person holds (e.g. compliance_officer); only they may attest its rules (ADR-040).
+              items: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+# provider github requires the github block: checked where the floor parses it (cli/src/floor/auth.ts), so the generated type stays exact.
+if:
+  properties: { provider: { const: oidc } }
+  required: [provider]
+then:
+  properties: { oidc: true }
+  required: [oidc]
+$defs:
+  role_id:
+    description: A built-in role (vocabulary persona), or a custom role's id defined in custom_roles.
+    type: string
+    pattern: "^[a-z][a-z0-9_]*$"

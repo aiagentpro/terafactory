@@ -1,0 +1,22 @@
+[
+  { "case": "missing trace_id", "event": {
+    "schema_version": 1, "event_id": "01J9E9990001", "ts": "2026-09-25T10:00:00Z",
+    "run_id": "01J9RUN00001", "actor": {"kind": "system", "id": "intake"},
+    "type": "run.created", "payload": {"source_key": "x"}
+  }},
+  { "case": "missing actor entirely", "event": {
+    "schema_version": 1, "event_id": "01J9E9990002", "ts": "2026-09-25T10:00:00Z",
+    "trace_id": "t", "run_id": "01J9RUN00001",
+    "type": "run.created", "payload": {"source_key": "x"}
+  }},
+  { "case": "type does not match family.name pattern", "event": {
+    "schema_version": 1, "event_id": "01J9E9990003", "ts": "2026-09-25T10:00:00Z",
+    "trace_id": "t", "run_id": "01J9RUN00001", "actor": {"kind": "system", "id": "intake"},
+    "type": "RunCreated", "payload": {}
+  }},
+  { "case": "unknown actor.kind", "event": {
+    "schema_version": 1, "event_id": "01J9E9990004", "ts": "2026-09-25T10:00:00Z",
+    "trace_id": "t", "run_id": "01J9RUN00001", "actor": {"kind": "robot", "id": "x"},
+    "type": "run.created", "payload": {"source_key": "x"}
+  }}
+]

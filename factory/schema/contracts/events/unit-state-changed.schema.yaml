@@ -1,0 +1,10 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-state-changed.schema.yaml
+title: "payload: unit.state_changed"
+type: object
+additionalProperties: false
+required: [from, to]
+properties:
+  from: { $ref: "../vocabulary.schema.yaml#/$defs/unit_state" }
+  to: { $ref: "../vocabulary.schema.yaml#/$defs/unit_state" }
+  station: { $ref: "../vocabulary.schema.yaml#/$defs/station" }

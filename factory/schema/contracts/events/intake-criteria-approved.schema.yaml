@@ -1,0 +1,49 @@
+# The acceptance criteria a ticket is built and certified against were
+# approved (FR-PLAN-02, design.md §13.5) before it entered the
+# factory: drafted from the ticket by the project's agent and approved as
+# drafted once they carry every criterion the ticket states, or edited or
+# typed by a person. The loop holds the unit to them; they replace any the ticket maps.
+# Part of saying what to build (operator input 1), never an approval inside
+# the loop.
+#
+# Migration history: v1 — initial schema. v2 — optional `approval` (additive).
+# v3 — optional `set_aside` (additive).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/intake-criteria-approved.schema.yaml
+title: "payload: intake.criteria_approved"
+type: object
+additionalProperties: false
+required: [ticket, approved_by, drafted_by, criteria]
+properties:
+  ticket: { type: string, minLength: 1 }
+  # The person who sent the ticket to the factory, and who approved the criteria when `approval` is person.
+  approved_by: { type: string, minLength: 1 }
+  # automatic: taken as drafted, every criterion the ticket states carried; person: edited or typed by approved_by. Absent (v1) is person.
+  approval: { enum: [person, automatic] }
+  # The agent that drafted them, or null when a person wrote them.
+  drafted_by: { type: ["string", "null"] }
+  # Up to control.ts MAX_CRITERIA (v3 additive widening, ADR-097: 20 left a ticket that states more uncovered).
+  criteria:
+    type: array
+    minItems: 1
+    maxItems: 50
+    items:
+      type: object
+      additionalProperties: false
+      required: [ac_id, line]
+      properties:
+        ac_id: { type: string, minLength: 1 }
+        # The criterion exactly as the loop reads it: `<ac_id>: given …, when …, then … (check: <gate>[::<test>]).`
+        line: { type: string, minLength: 1, maxLength: 2000 }
+  # Lines read as the ticket's own criteria that the drafter set aside as not criteria (a heading, a link, a note), with why.
+  set_aside:
+    type: array
+    maxItems: 20
+    items:
+      type: object
+      additionalProperties: false
+      required: [line, text, why]
+      properties:
+        line: { type: integer, minimum: 1 }
+        text: { type: string, minLength: 1, maxLength: 2000 }
+        why: { type: string, minLength: 1, maxLength: 500 }

@@ -1,0 +1,38 @@
+# The opt-in aggregate telemetry export (`telemetry.share: true`).
+# Frozen contract (W1-CONTRACT-012). Design: docs/design.md §11.8.
+# Outcome statistics keyed by ticket class and agent only — never
+# code, prompts, transcripts, repository names or any other
+# identifier. additionalProperties: false at every level is the
+# enforcement mechanism: a field this schema doesn't name cannot ship.
+#
+# Migration history: v1 — initial schema; v1 (additive) —
+# cost_per_certified_usd may be null for an agent that certified nothing
+# in the window, rather than that record being left out.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/telemetry.schema.yaml
+title: Aggregate telemetry export
+type: object
+additionalProperties: false
+required: [schema_version, window, statistics]
+properties:
+  schema_version: { type: integer, const: 1 }
+  window:
+    type: object
+    additionalProperties: false
+    required: [since, until]
+    properties:
+      since: { type: string, format: date-time }
+      until: { type: string, format: date-time }
+  statistics:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [ticket_class, agent, sample_size, pass_rate, mean_attempts, cost_per_certified_usd]
+      properties:
+        ticket_class: { type: string, minLength: 1 }
+        agent: { $ref: "vocabulary.schema.yaml#/$defs/agent_id" }
+        sample_size: { type: integer, minimum: 1 }
+        pass_rate: { type: number, minimum: 0, maximum: 1 }
+        mean_attempts: { type: number, minimum: 0 }
+        cost_per_certified_usd: { type: [number, "null"], minimum: 0 }

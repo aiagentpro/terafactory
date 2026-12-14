@@ -1,0 +1,19 @@
+# How long one phase of a unit took that no other event times (
+# ADR-092): preparing its workspace (the runner, including building the
+# project's toolchain image), drafting its acceptance criteria before it
+# was taken in, publishing an attempt (push and pull request through the
+# git adapter), and certification (the certifier's decision, signing and
+# publishing the certificate). Measured on a monotonic clock and recorded
+# as the phase ends; a phase run more than once records once per run. The
+# floor sums them into "Where the time went"; the unit's state is unchanged.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-phase-timed.schema.yaml
+title: "payload: unit.phase_timed"
+type: object
+additionalProperties: false
+required: [phase, duration_ms]
+properties:
+  phase: { type: string, enum: [workspace, criteria, publish, certify] }
+  duration_ms: { type: integer, minimum: 0 }

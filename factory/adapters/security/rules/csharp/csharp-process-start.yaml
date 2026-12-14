@@ -1,0 +1,9 @@
+rules:
+  - id: csharp-process-start
+    languages: [csharp]
+    severity: ERROR
+    message: 'A process started from a value runs whatever the value says; fix the program and pass arguments separately.'
+    metadata: { category: security, cwe: "CWE-78", tera_severity: high }
+    patterns:
+      - pattern: Process.Start($X, ...)
+      - pattern-not: Process.Start("...", ...)

@@ -1,0 +1,26 @@
+# Payload of bootstrap.unconverged (BOOT.6, docs/bootstrap-loop.md §12): the loop stopped short of a proven environment, why, and what only a person can supply.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-unconverged.schema.yaml
+title: "payload: bootstrap.unconverged"
+type: object
+additionalProperties: false
+required: [outcome, iterations, reasons, blockers]
+properties:
+  outcome: { $ref: "../vocabulary.schema.yaml#/$defs/bootstrap_outcome" }
+  iterations: { type: integer, minimum: 0 }
+  failure_mode: { type: string, pattern: "^bootstrap\\.[a-z_]+$" }
+  detail: { type: string, maxLength: 500 }
+  reasons: { type: array, maxItems: 200, items: { type: string, maxLength: 1000 } }
+  blockers:
+    type: array
+    maxItems: 50
+    items:
+      type: object
+      additionalProperties: false
+      required: [name, why]
+      properties:
+        name: { type: string }
+        why: { type: string, maxLength: 500 }

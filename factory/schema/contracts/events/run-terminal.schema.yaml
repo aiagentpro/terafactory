@@ -1,0 +1,13 @@
+# payload: run.terminal — design.md §7.5 ("events.jsonl <- factory-level
+# index: run.created / run.terminal only"). Added under W3-CORE-008 as
+# its producer (the run registry) is implemented, per envelope.schema.yaml's
+# own convention: "additional types follow the same $id convention when
+# their producer is implemented."
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/run-terminal.schema.yaml
+title: "payload: run.terminal"
+type: object
+additionalProperties: false
+required: [terminal_state]
+properties:
+  terminal_state: { $ref: "../vocabulary.schema.yaml#/$defs/run_terminal_state" }

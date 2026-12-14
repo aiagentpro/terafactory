@@ -1,0 +1,16 @@
+[
+  { "case": "unit state outside the frozen vocabulary", "schema": "factory-state", "doc": {
+    "runs": {}, "units": { "u1": { "run_id": "r1", "state": "in_review", "station": "Building", "blocked_by": [] } },
+    "frontier": [], "wip": {}, "throughput": { "certified_per_day": 0, "released_per_day": 0, "cost_per_certified_change_usd": 0 },
+    "projection": { "last_event_id": "e1", "age_ms": 0 }
+  } },
+  { "case": "export sidecar missing content_hash", "schema": "export", "doc": {
+    "schema_version": 1, "export_id": "x1", "run_id": "r1", "audience": "auditor",
+    "generated_at": "2026-09-25T10:00:00Z", "redaction_applied": false, "evidence_digests": []
+  } },
+  { "case": "export sidecar with an unknown audience persona", "schema": "export", "doc": {
+    "schema_version": 1, "export_id": "x1", "run_id": "r1", "audience": "ceo",
+    "generated_at": "2026-09-25T10:00:00Z", "redaction_applied": false, "evidence_digests": [],
+    "content_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  } }
+]

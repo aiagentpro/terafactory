@@ -1,0 +1,9 @@
+rules:
+  - id: php-eval
+    languages: [php]
+    severity: ERROR
+    message: 'eval runs a string as code; a value in it runs whatever the value says.'
+    metadata: { category: security, cwe: "CWE-95", tera_severity: high }
+    patterns:
+      - pattern: eval($X);
+      - pattern-not: eval("...");

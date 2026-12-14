@@ -1,0 +1,14 @@
+project: { name: demo }
+floor:
+  identity:
+    provider: github
+    github: { client_id: Iv1.test, client_secret_env: TERA_GH_SECRET, organizations: [acme] }
+    membership:
+      source: git_host_teams
+      teams:
+        - { team: acme/platform, roles: [admin, engineering_lead, engineer] }
+        - { team: acme/product, roles: [stakeholder] }
+      static:
+        - { id: priya, roles: [admin, engineering_lead, executive] }
+        - { id: qa-lead, roles: [qa], owns_checks: ["*"] }
+        - { id: ana, roles: [auditor, reviewer] }

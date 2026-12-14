@@ -1,0 +1,9 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/run-created.schema.yaml
+title: "payload: run.created"
+type: object
+additionalProperties: false
+required: [source_key]
+properties:
+  source_key: { type: string, minLength: 1 }
+  policy_digest: { type: string }

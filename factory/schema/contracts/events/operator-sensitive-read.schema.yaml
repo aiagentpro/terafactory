@@ -1,0 +1,22 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/operator-sensitive-read.schema.yaml
+title: "payload: operator.sensitive_read"
+# A person read a sensitive field class (design.md §13.4, FR-PERSONA-03).
+# Written to the run's own chained log before the data is sent, so an
+# audit that cannot be written means nothing was read; only granted reads
+# are recorded, since a withheld field was never read. The envelope's
+# actor is the person; unit_id is set when the read was of one unit.
+type: object
+additionalProperties: false
+required: [view, field_class, roles]
+properties:
+  # The route or floor view that served the read, e.g. /api/runs/{run_id}/stream.
+  view: { type: string, minLength: 1 }
+  # source: source lines read through an extension's graph, kept in that extension's own log.
+  # code: the repository's code downloaded from the Git page (ADR-114), kept in the repository's own log.
+  field_class: { type: string, enum: [transcript, evidence_full, policy, source, code] }
+  # The reader's roles when the read was granted (effective permission set).
+  roles:
+    type: array
+    items: { $ref: "../vocabulary.schema.yaml#/$defs/persona_recorded" }
+  target: { type: ["string", "null"] }

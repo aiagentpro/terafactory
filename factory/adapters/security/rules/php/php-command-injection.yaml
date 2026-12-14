@@ -1,0 +1,15 @@
+rules:
+  - id: php-command-injection
+    languages: [php]
+    severity: ERROR
+    message: 'A command built from request input runs whatever the request says; use escapeshellarg or avoid the shell.'
+    metadata: { category: security, cwe: "CWE-78", tera_severity: critical }
+    patterns:
+      - pattern-either:
+          - pattern: $F(<... $_GET ...>, ...)
+          - pattern: $F(<... $_POST ...>, ...)
+          - pattern: $F(<... $_REQUEST ...>, ...)
+          - pattern: $F(<... $_COOKIE ...>, ...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(system|exec|shell_exec|passthru|popen|proc_open)$

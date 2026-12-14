@@ -1,0 +1,19 @@
+rules:
+  - id: js-sql-string-concat
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "SQL built from strings with a value in it can be injected; use the driver's placeholders."
+    metadata: { category: security, cwe: "CWE-89", tera_severity: high }
+    # Taint mode, so a query built into a variable and run later is followed too.
+    mode: taint
+    pattern-sources:
+      - pattern: '`...${$X}...`'
+      - pattern: '"..." + $X'
+      - pattern: '$X + "..."'
+    pattern-sinks:
+      - patterns:
+          - pattern: $DB.$M($Q, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(query|execute|raw|exec)$
+          - focus-metavariable: $Q

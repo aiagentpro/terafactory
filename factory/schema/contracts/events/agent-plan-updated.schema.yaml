@@ -1,0 +1,22 @@
+# The builder's own plan changed (design.md §11.1): the steps the
+# agent set itself and where each stands, as Codex (turn/plan/updated) or an
+# ACP agent (plan) reported them, redacted. Agent text, so read at the
+# transcript level; the card shows only the step counts. The envelope's
+# attempt_no is the attempt whose plan it is. Shown, never approved.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/agent-plan-updated.schema.yaml
+title: "payload: agent.plan_updated"
+type: object
+additionalProperties: false
+required: [station, entries]
+properties:
+  station: { type: string, pattern: "^[a-z][a-z0-9_-]{0,31}$" }
+  entries:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [step, status]
+      properties:
+        step: { type: string, minLength: 1, maxLength: 300 }
+        status: { type: string, enum: [pending, in_progress, completed] }

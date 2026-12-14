@@ -1,0 +1,14 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/merge-merged.schema.yaml
+title: "payload: merge.merged"
+type: object
+additionalProperties: false
+required: [commit]
+properties:
+  # The certified rebased revision the host merged (FR-EXEC-05); the host
+  # refused any other PR head (--match-head-commit).
+  commit: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+  # The sha that landed on the base (differs from `commit` for squash or
+  # merge strategies), when the git host reports it.
+  merge_commit: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+  pr_number: { type: integer, minimum: 1 }

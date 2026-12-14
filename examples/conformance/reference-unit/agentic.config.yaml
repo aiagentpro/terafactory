@@ -1,0 +1,17 @@
+# Harness conformance reference unit (W3-RUNNER-011, PRD §10.6 item 3).
+# Account-free; the conformance suite sets factory.harness per agent.
+project:
+  name: conformance
+  languages: [javascript]
+  default_base: main
+  tracker: none
+  git_host: none
+  commands:
+    # The reference unit's own three tests: red on main until the agent does the work, so certification judges it.
+    test_unit: "node --test"
+factory:
+  harness: none
+  autonomy: medium
+  max_attempts: 2
+certify:
+  required_gates: [command.test_unit]

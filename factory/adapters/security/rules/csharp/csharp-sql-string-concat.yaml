@@ -1,0 +1,19 @@
+rules:
+  - id: csharp-sql-string-concat
+    languages: [csharp]
+    severity: ERROR
+    message: 'SQL built from strings with a value in it can be injected; use SqlParameter.'
+    metadata: { category: security, cwe: "CWE-89", tera_severity: high }
+    # Taint mode, so a query built into a variable and run later is followed too.
+    mode: taint
+    pattern-sources:
+      - pattern: '"..." + $X'
+      - pattern: '$X + "..."'
+      - pattern: $"..."
+      - pattern: String.Format(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: new SqlCommand($Q, ...)
+              - pattern: (SqlCommand $C).CommandText = $Q
+          - focus-metavariable: $Q

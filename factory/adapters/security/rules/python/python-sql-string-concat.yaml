@@ -1,0 +1,21 @@
+rules:
+  - id: python-sql-string-concat
+    languages: [python]
+    severity: ERROR
+    message: "SQL built from strings with a value in it can be injected; pass the value as a query parameter."
+    metadata: { category: security, cwe: "CWE-89", tera_severity: high }
+    # Bandit's B608 rates this medium, under the default fail_at; this rule rates it high.
+    mode: taint
+    pattern-sources:
+      - pattern: 'f"...{$X}..."'
+      - pattern: '"..." + $X'
+      - pattern: '$X + "..."'
+      - pattern: '"..." % $X'
+      - pattern: '"...".format(...)'
+    pattern-sinks:
+      - patterns:
+          - pattern: $C.$M($Q, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(execute|executemany|executescript|raw|read_sql|read_sql_query)$
+          - focus-metavariable: $Q

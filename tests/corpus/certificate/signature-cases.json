@@ -1,0 +1,17 @@
+{
+  "description": "NFR-TRUST-02 signature corpus. Each case signs a fixed certificate with a freshly generated key named signature_key_id (the signing keyring's current key), applies signature_tamper if any, and verifies against a keyring holding known_keys (valid from key_valid_from, default 2026-01-01) plus revoked_keys marked revoked. tests/certify/signature-corpus.test.ts runs these and the signing cases of negative-cases.json; expected_verify is \"verified\" or the exact fail-closed reason.",
+  "cases": [
+    { "case": "valid signature by a current key", "signature_key_id": "factory-key-1", "known_keys": ["factory-key-1"], "expected_verify": "verified" },
+    { "case": "valid signature by a rotated-out but unrevoked key", "signature_key_id": "factory-key-0", "known_keys": ["factory-key-0", "factory-key-1"], "expected_verify": "verified" },
+    { "case": "tampered verdict", "signature_key_id": "factory-key-1", "known_keys": ["factory-key-1"], "signature_tamper": "verdict", "expected_verify": "signature_invalid" },
+    { "case": "tampered verifier mode", "signature_key_id": "factory-key-1", "known_keys": ["factory-key-1"], "signature_tamper": "verifier_mode", "expected_verify": "signature_invalid" },
+    { "case": "tampered evidence digest", "signature_key_id": "factory-key-1", "known_keys": ["factory-key-1"], "signature_tamper": "evidence_digest", "expected_verify": "evidence_root_mismatch" },
+    { "case": "tampered evidence root", "signature_key_id": "factory-key-1", "known_keys": ["factory-key-1"], "signature_tamper": "evidence_root", "expected_verify": "evidence_root_mismatch" },
+    { "case": "signature stripped", "signature_key_id": "factory-key-1", "known_keys": ["factory-key-1"], "signature_tamper": "strip", "expected_verify": "unsigned" },
+    { "case": "evidence-root signature stripped", "signature_key_id": "factory-key-1", "known_keys": ["factory-key-1"], "signature_tamper": "strip_root", "expected_verify": "unsigned" },
+    { "case": "signed by another key under a trusted key id", "signature_key_id": "factory-key-1", "known_keys": ["factory-key-1"], "signature_tamper": "wrong_signer", "expected_verify": "signature_invalid" },
+    { "case": "unknown signing key", "signature_key_id": "rogue-key", "known_keys": ["factory-key-1"], "expected_verify": "unknown_key" },
+    { "case": "revoked signing key", "signature_key_id": "factory-key-0", "revoked_keys": ["factory-key-0"], "expected_verify": "revoked_key" },
+    { "case": "key not yet valid when the certificate was issued", "signature_key_id": "factory-key-2", "known_keys": ["factory-key-2"], "key_valid_from": "2027-01-01T00:00:00Z", "expected_verify": "key_not_valid_at_signing" }
+  ]
+}

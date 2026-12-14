@@ -1,0 +1,17 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/intake-relationship-changed.schema.yaml
+title: "payload: intake.relationship_changed"
+# A later delivery of the same source reports a different requester or
+# assignees (a ticket reassigned in the tracker). Replaces the recorded
+# relationship; the floor's own/assigned grants read the latest (design.md §13.3).
+type: object
+additionalProperties: false
+required: [requester, assignees]
+properties:
+  requester: { type: ["string", "null"] }
+  assignees: { type: array, items: { type: string, minLength: 1 } }
+  # Present when the delivery reported blockers; replaces the recorded list.
+  blocked_by: { type: array, items: { type: string, minLength: 1 } }
+  # Additive (FR-FLOOR-01): the ticket's link, recorded when a poll first reports it for a run
+  # taken in before links were recorded, or when the tracker moves the ticket.
+  url: { type: string, pattern: "^https?://" }

@@ -1,0 +1,8 @@
+[
+  { "case": "ok:true is not an error envelope", "doc": { "ok": true, "failure_mode": "timeout", "trace_id": "t1" } },
+  { "case": "failure_mode with an uppercase segment", "doc": { "ok": false, "failure_mode": "Budget_Exceeded", "trace_id": "t1" } },
+  { "case": "failure_mode with three dot segments", "doc": { "ok": false, "failure_mode": "a.b.c", "trace_id": "t1" } },
+  { "case": "missing trace_id", "doc": { "ok": false, "failure_mode": "timeout" } },
+  { "case": "recovery_actions with a value outside the vocabulary", "doc": { "ok": false, "failure_mode": "timeout", "trace_id": "t1", "recovery_actions": ["retry_forever"] } },
+  { "case": "unknown top-level field (bare Error-shaped object)", "doc": { "ok": false, "failure_mode": "timeout", "trace_id": "t1", "message": "Timeout: agent did not respond" } }
+]

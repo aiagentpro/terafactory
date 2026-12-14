@@ -1,0 +1,40 @@
+# Pack registry index (`index.json`). Frozen contract (W1-CONTRACT-007).
+# Design: docs/design.md §12.5 (FR-PACK-03). A signed static index
+# reachable over HTTPS or git — no hosted registry service required.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/pack-registry.schema.yaml
+title: Pack registry index
+type: object
+additionalProperties: false
+required: [schema_version, entries, signature]
+properties:
+  schema_version: { type: integer, const: 1 }
+  entries:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, version, source, digest, engine]
+      properties:
+        id: { type: string, pattern: "^[a-z][a-z0-9-]*$" }
+        version: { type: string, pattern: "^\\d+\\.\\d+\\.\\d+" }
+        source:
+          type: string
+          pattern: "^(npm:|git:|path:).+"
+        digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+        engine:
+          type: object
+          additionalProperties: false
+          required: [min]
+          properties:
+            min: { type: string, minLength: 1 }
+            max: { type: string, minLength: 1 }
+  signature:
+    type: object
+    additionalProperties: false
+    required: [key_id, sig]
+    properties:
+      key_id: { type: string, minLength: 1 }
+      sig: { type: string, minLength: 1 }

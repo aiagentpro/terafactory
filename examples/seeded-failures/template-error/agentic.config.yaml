@@ -1,0 +1,9 @@
+# Seeded-failure fixture (examples/seeded-failures/README.md). Account-free.
+project:
+  name: seeded
+  languages: [typescript]
+  default_base: main
+  tracker: none
+  git_host: none
+factory:
+  harness: none

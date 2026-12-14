@@ -1,0 +1,8 @@
+{
+  "name": "shopkit",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A shop library: money, carts, orders, promotions, shipping, inventory, catalog and CSV exports.",
+  "scripts": { "test": "node --test test/*.test.js" }
+}

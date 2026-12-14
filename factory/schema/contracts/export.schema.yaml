@@ -1,0 +1,42 @@
+# JSON sidecar accompanying `terafactory export`'s self-contained HTML
+# file. Frozen contract (W1-CONTRACT-008). Design: docs/design.md
+# §13.5 (FR-FLOOR-05). Carries evidence digests and the certificate so
+# an auditor can verify the export offline, and the audience/redaction
+# that was applied so a reviewer can tell what was withheld and why.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/export.schema.yaml
+title: Export sidecar
+type: object
+additionalProperties: false
+required: [schema_version, export_id, run_id, audience, generated_at, redaction_applied, evidence_digests, content_hash]
+properties:
+  schema_version: { type: integer, const: 1 }
+  export_id: { type: string, minLength: 1 }
+  run_id: { type: string, minLength: 1 }
+  unit_id: { type: string }
+  audience: { $ref: "vocabulary.schema.yaml#/$defs/persona" }
+  generated_at: { type: string, format: date-time }
+  redaction_applied:
+    type: boolean
+    description: True whenever the audience's role redacted at least one field (§13.4).
+  certificate:
+    type: ["object", "null"]
+    additionalProperties: false
+    required: [certificate_id, verdict, digest]
+    properties:
+      certificate_id: { type: string, minLength: 1 }
+      verdict: { $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }
+      digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  evidence_digests:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [gate_id, evidence_id, digest]
+      properties:
+        gate_id: { type: string, minLength: 1 }
+        evidence_id: { type: string, minLength: 1 }
+        digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  content_hash: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }

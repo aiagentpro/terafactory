@@ -1,0 +1,77 @@
+# terafactory's GitHub Actions runner (FR-RUNNER-01..02, design.md
+# §11.7). Copy to .github/workflows/terafactory-session.yml on the default
+# branch. The loop dispatches one run per agent session (mode: session) and
+# one per gate (mode: exec): the job checks out the unit's branch and either
+# runs `terafactory session` with the pinned CLI, uploading the agent's
+# result, transcript and patch, or runs the gate's command, uploading its
+# exit code and output. Its token can read the
+# repository and nothing else; the loop applies the patch and pushes the
+# unit's branch itself. Agent credentials come only from repository secrets
+# by name, never from the loop.
+name: terafactory-session
+run-name: terafactory ${{ inputs.request }}
+on:
+  workflow_dispatch:
+    inputs:
+      request: { description: "correlation id the loop waits on", required: true }
+      unit: { required: true }
+      branch: { description: "the unit's own branch, tera/<unit>", required: true }
+      mode: { description: "session or exec", required: true }
+      agent: { required: false, default: "" }
+      cli: { description: "the pinned terafactory CLI (npm spec or file: path in the checkout)", required: false, default: "" }
+      policy_digest: { required: false, default: "" }
+      prompt: { description: "the attempt's prompt, gzip + base64", required: false, default: "" }
+      command: { description: "exec: the gate's command", required: false, default: "" }
+      files: { description: "exec: files the gate needs beyond the branch (holdout tests), tar + gzip + base64", required: false, default: "" }
+permissions:
+  contents: read
+concurrency:
+  group: terafactory-${{ inputs.branch }}
+  cancel-in-progress: false
+jobs:
+  session:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Prompt
+        if: inputs.mode == 'session'
+        env:
+          PROMPT: ${{ inputs.prompt }}
+        run: printf '%s' "$PROMPT" | base64 -d | gunzip > "$RUNNER_TEMP/prompt.md"
+      - name: Session
+        if: inputs.mode == 'session'
+        env:
+          CLI: ${{ inputs.cli }}
+          UNIT: ${{ inputs.unit }}
+          AGENT: ${{ inputs.agent }}
+          POLICY_DIGEST: ${{ inputs.policy_digest }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          git config user.name terafactory && git config user.email terafactory@users.noreply.github.com
+          npm exec --yes --package="$CLI" -- terafactory session --unit "$UNIT" --agent "$AGENT" \
+            --prompt "$RUNNER_TEMP/prompt.md" --out "$RUNNER_TEMP/out" --policy-digest "$POLICY_DIGEST"
+      - name: Gate
+        if: inputs.mode == 'exec'
+        env:
+          COMMAND: ${{ inputs.command }}
+          FILES: ${{ inputs.files }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ -n "$FILES" ]; then printf '%s' "$FILES" | base64 -d | tar -xzf -; fi
+          set +e
+          bash -c "$COMMAND" > "$RUNNER_TEMP/out/output" 2>&1
+          echo $? > "$RUNNER_TEMP/out/exit_code"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tera-session-${{ inputs.request }}
+          path: ${{ runner.temp }}/out
+          retention-days: 1

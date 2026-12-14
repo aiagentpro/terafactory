@@ -1,0 +1,14 @@
+packs:
+  eu-ai-act:
+    version: 0.2.0
+    source: terafactory:eu-ai-act
+    settings:
+      risk_management: { document: docs/ai/risk.md, covers: ["model/**"] }
+      event_logging: { command: "npm run test:logging" }
+    state: setting_up
+  eu-cra:
+    version: 0.1.0
+    source: terafactory:eu-cra
+  own-pack:
+    version: 0.1.0
+    source: path:packs/own-pack

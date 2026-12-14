@@ -1,0 +1,7 @@
+rules:
+  - id: java-object-deserialization
+    languages: [java]
+    severity: ERROR
+    message: 'Deserializing untrusted bytes with ObjectInputStream can run attacker code; use a data format such as JSON.'
+    metadata: { category: security, cwe: "CWE-502", tera_severity: high }
+    pattern: (java.io.ObjectInputStream $O).readObject()

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites errors="1" failures="0" skipped="1" tests="1" time="0.098592">
+  <testsuite name="schemathesis" hostname="fixture" errors="1" failures="0" skipped="1" tests="1" time="0.098592">
+    <testcase name="GET /items" time="0.098592">
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <error type="error">Network Error
+
+Connection failed
+
+    Failed to establish a new connection: [Errno 111] Connection refused
+
+Tip: Check that the API is running and reachable at `http://127.0.0.1:8009`.</error>
+      <skipped type="skipped">No examples in schema</skipped>
+    </testcase>
+  </testsuite>
+</testsuites>

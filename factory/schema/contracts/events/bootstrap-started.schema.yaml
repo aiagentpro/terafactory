@@ -1,0 +1,25 @@
+# Payload of bootstrap.started (BOOT.6, docs/bootstrap-loop.md §12): the loop began, on which revision, where its commands run and within which budget.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema; test_smoke_minutes added, optional; remembered added, optional; test_soft_cut_minutes added, optional.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-started.schema.yaml
+title: "payload: bootstrap.started"
+type: object
+additionalProperties: false
+required: [base_revision, workspaces, derived_by, execution, repair, max_iterations, max_wall_minutes]
+properties:
+  base_revision: { type: string, minLength: 1 }
+  workspaces: { type: integer, minimum: 0 }
+  derived_by: { type: string, enum: [seed, start] }
+  execution: { type: string, enum: [container, host] }
+  # Whether an agent may repair the recipe in this run.
+  repair: { type: boolean }
+  max_iterations: { type: integer, minimum: 0 }
+  max_wall_minutes: { type: integer, minimum: 0 }
+  # A test step without a limit of its own is cut here and said to be a sample; 0 when tests run to the step limit.
+  test_smoke_minutes: { type: integer, minimum: 0 }
+  # Within the sample, tests end after this long once files are seen finishing, because the repository's CI was read; 0: no soft cut.
+  test_soft_cut_minutes: { type: integer, minimum: 0 }
+  # What the proof carried over from the last proof of this repository: its whole recipe (the seed was unchanged), or only its system packages.
+  remembered: { type: string, enum: [recipe, packages] }

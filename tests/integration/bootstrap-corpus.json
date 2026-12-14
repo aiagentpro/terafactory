@@ -1,0 +1,194 @@
+{
+  "_comment": "Pinned public repositories the bootstrap is measured on (BOOT.5). Each is fetched at its sha and run in the container sandbox; the harness is scripts/bootstrap-corpus.ts. Add a repository by id, url, the commit it is pinned to, its language and what kind of project it is.",
+  "entries": [
+    {
+      "id": "is",
+      "repo": "https://github.com/sindresorhus/is.git",
+      "sha": "e9c026c611c1160eaad50da00be4e676b626018f",
+      "language": "typescript",
+      "kind": "library"
+    },
+    {
+      "id": "chalk",
+      "repo": "https://github.com/chalk/chalk.git",
+      "sha": "47fc05abd46171b235e24174cd2dba83d25bf037",
+      "language": "typescript",
+      "kind": "library"
+    },
+    {
+      "id": "express",
+      "repo": "https://github.com/expressjs/express.git",
+      "sha": "a419aa7350389a275ab45fde2e849ed1f02449ef",
+      "language": "javascript",
+      "kind": "library"
+    },
+    {
+      "id": "click",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+      "language": "python",
+      "kind": "library"
+    },
+    {
+      "id": "pluggy",
+      "repo": "https://github.com/pytest-dev/pluggy.git",
+      "sha": "87f130aa18d8fdf9c92585e72423eca7f3de727d",
+      "language": "python",
+      "kind": "library"
+    },
+    {
+      "id": "rich",
+      "repo": "https://github.com/Textualize/rich.git",
+      "sha": "9d8f9a372cc5916fd4781fec207ced7ddac2f08f",
+      "language": "python",
+      "kind": "library"
+    },
+    {
+      "id": "cobra",
+      "repo": "https://github.com/spf13/cobra.git",
+      "sha": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+      "language": "go",
+      "kind": "library"
+    },
+    {
+      "id": "uuid",
+      "repo": "https://github.com/google/uuid.git",
+      "sha": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d",
+      "language": "go",
+      "kind": "library"
+    },
+    {
+      "id": "anyhow",
+      "repo": "https://github.com/dtolnay/anyhow.git",
+      "sha": "2cbb4e1bcbf8e7015f8d8b04a291c4c0597030b4",
+      "language": "rust",
+      "kind": "library"
+    },
+    {
+      "id": "semver",
+      "repo": "https://github.com/dtolnay/semver.git",
+      "sha": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
+      "language": "rust",
+      "kind": "library"
+    },
+    {
+      "id": "gson",
+      "repo": "https://github.com/google/gson.git",
+      "sha": "845664ba1c307e6c1910d07cfed2f622e0ad8df1",
+      "language": "java",
+      "kind": "library"
+    },
+    {
+      "id": "commons-lang",
+      "repo": "https://github.com/apache/commons-lang.git",
+      "sha": "32dc4c501e3acba29d53a466eebd611bb2f093a5",
+      "language": "java",
+      "kind": "library"
+    },
+    {
+      "id": "sinatra",
+      "repo": "https://github.com/sinatra/sinatra.git",
+      "sha": "cb22afd7902b566b6eaba6c4ea89739494a65d12",
+      "language": "ruby",
+      "kind": "library"
+    },
+    {
+      "id": "monolog",
+      "repo": "https://github.com/Seldaek/monolog.git",
+      "sha": "3bed304b1905fed5c30d172872f4d890cbb03c6a",
+      "language": "php",
+      "kind": "library"
+    },
+    {
+      "id": "cjson",
+      "repo": "https://github.com/DaveGamble/cJSON.git",
+      "sha": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+      "language": "c",
+      "kind": "library"
+    },
+    {
+      "id": "argument-parser",
+      "repo": "https://github.com/apple/swift-argument-parser.git",
+      "sha": "efd239f0055b3d6b6cc122a786c46a0ea8d0235b",
+      "language": "swift",
+      "kind": "library"
+    },
+    {
+      "id": "path",
+      "repo": "https://github.com/dart-lang/path.git",
+      "sha": "7e3d5d87220133ad9cc99f82e85a826011a62859",
+      "language": "dart",
+      "kind": "library"
+    },
+    {
+      "id": "nimble-parsec",
+      "repo": "https://github.com/dashbitco/nimble_parsec.git",
+      "sha": "6f00961cfc4875cbbdf03edfdf2e9210c4f4e1e7",
+      "language": "elixir",
+      "kind": "library"
+    },
+    {
+      "id": "serilog",
+      "repo": "https://github.com/serilog/serilog.git",
+      "sha": "bebc7719004f76187ae72e64ce138ec2540f2070",
+      "language": "csharp",
+      "kind": "library"
+    },
+    {
+      "id": "fastapi-fullstack",
+      "repo": "https://github.com/fastapi/full-stack-fastapi-template.git",
+      "sha": "7257e606cb94eada1dca40173e2b7f99dd549bc6",
+      "language": "python",
+      "kind": "monorepo",
+      "note": "backend (uv, pytest, needs PostgreSQL) and frontend (npm, Playwright) in one repository, with compose files"
+    },
+    {
+      "id": "n8n",
+      "repo": "https://github.com/n8n-io/n8n.git",
+      "sha": "7424f0ca0452f9dc9fe4cf6627ecbf0b315ed1e3",
+      "language": "typescript",
+      "kind": "monorepo",
+      "note": "pnpm + Turbo, ~40 packages: the root's orchestrator runs them; members are not probed one by one"
+    },
+    {
+      "id": "cal-com",
+      "repo": "https://github.com/calcom/cal.com.git",
+      "sha": "54343aa685ae8f33159d2f485ec4a57bad5c574a",
+      "language": "typescript",
+      "kind": "monorepo",
+      "note": "Turbo, Prisma and PostgreSQL, 200+ environment names, a codegen step before tests"
+    },
+    {
+      "id": "mastodon",
+      "repo": "https://github.com/mastodon/mastodon.git",
+      "sha": "9e3fab2708b2f8ee2b513d3c816aac7e2e6786e7",
+      "language": "ruby",
+      "kind": "service",
+      "note": "Rails and Node in one repository; rspec needs PostgreSQL and Redis from compose (published no ports)"
+    },
+    {
+      "id": "eshop",
+      "repo": "https://github.com/dotnet/eShop.git",
+      "sha": "dc7ea499cd356924fb6689b3702964a5869dbae9",
+      "language": "csharp",
+      "kind": "monorepo",
+      "note": "a .NET Aspire solution in the .slnx format, ~30 projects, a Playwright e2e that is not the unit baseline"
+    },
+    {
+      "id": "spring-petclinic",
+      "repo": "https://github.com/spring-projects/spring-petclinic.git",
+      "sha": "500158f732419217507c7656904b8e6aa1bcc0d6",
+      "language": "java",
+      "kind": "service",
+      "note": "built with Maven and with Gradle: one project, run with the Maven wrapper"
+    },
+    {
+      "id": "microservices-demo",
+      "repo": "https://github.com/GoogleCloudPlatform/microservices-demo.git",
+      "sha": "38e7348eb289eb5b87c0c6e8cb19ced0449dc389",
+      "language": "go",
+      "kind": "monorepo",
+      "note": "eleven services in Go, .NET, Node, Python and Java, each with its own toolchain"
+    }
+  ]
+}

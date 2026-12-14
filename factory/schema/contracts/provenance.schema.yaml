@@ -1,0 +1,161 @@
+# Session provenance record — one per attempt, bound into the
+# certificate's `provenance` block. Frozen contract (W1-CONTRACT-012).
+# Design: docs/design.md §9.10 (FR-PROV-01..02, ADR-058).
+#
+# Migration history: v1 — initial schema; v1 (additive) — a
+# partial or unknown record (a PR made outside the loop) need not state
+# tool calls or cost, which cannot be recovered; a complete record still must;
+# v1 (additive) — inputs.ticket_class; v1 (additive) — station
+# and session_id, from which the certifier recomputes inspection independence;
+# v1 (additive) — model_asked, the model policy asked the agent for;
+# v1 (additive) — execution.cost.usd_source.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/provenance.schema.yaml
+title: Session provenance record
+type: object
+additionalProperties: false
+required: [schema_version, provenance_id, unit_id, attempt_no, run_id, trace_id, completeness, execution]
+# What the loop recorded is never partial: a complete record states its tool calls and cost.
+if: { properties: { completeness: { const: complete } } }
+then: { properties: { execution: { type: object, properties: { tool_calls: true, cost: true }, required: [tool_calls, cost] } } }
+properties:
+  schema_version: { type: integer, const: 1 }
+  provenance_id: { type: string, minLength: 1 }
+  unit_id: { type: string, minLength: 1 }
+  attempt_no: { type: integer, minimum: 1 }
+  run_id: { type: string, minLength: 1 }
+  trace_id: { type: string, minLength: 1 }
+  # The station whose session this was (ADR-065); builder when there is only one.
+  station: { type: string, pattern: "^[a-z][a-z0-9_-]{0,31}$" }
+  # The agent's own session id, as its client reported it.
+  session_id: { type: string, minLength: 1 }
+  completeness:
+    type: string
+    enum: [complete, partial, unknown]
+    description: complete = ran through the loop; partial/unknown = capture.ts reconstructed this from a PR not made through the loop.
+  agent:
+    type: object
+    additionalProperties: false
+    properties:
+      id: { $ref: "vocabulary.schema.yaml#/$defs/agent_id" }
+      version: { type: string }
+      protocol: { $ref: "vocabulary.schema.yaml#/$defs/agent_protocol" }
+  model:
+    type: object
+    additionalProperties: false
+    properties:
+      provider: { type: string }
+      name: { type: string }
+      reasoning_effort: { type: string }
+  # Additive: the model and reasoning effort policy asked the agent to run with (factory.models); absent when it asked none, so the agent's own default ran.
+  model_asked:
+    type: object
+    additionalProperties: false
+    properties:
+      name: { type: string, }
+      reasoning_effort: { type: string, }
+  runner:
+    type: object
+    additionalProperties: false
+    properties:
+      kind: { $ref: "vocabulary.schema.yaml#/$defs/runner_kind" }
+      # Additive (ADR-092): the isolation level the session ran under, derived from the runner and its container runtime.
+      isolation: { $ref: "vocabulary.schema.yaml#/$defs/isolation_level" }
+      image_digest: { type: string }
+      environment_id: { type: string }
+  inputs:
+    type: object
+    additionalProperties: false
+    properties:
+      prompt_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+      workflow_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+      policy_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+      # Additive: the settings the agent session ran with: isolated from the operator's personal agent settings, or the operator's own.
+      # Additive (ADR-092): repository, the project's own agent settings in a sandbox the runner enforces.
+      agent_settings: { type: string, enum: [isolated, operator, repository] }
+      # Additive: the permission tier the session ran under (factory.autonomy or the station's own).
+      permission_tier: { type: string, enum: [low, medium, high] }
+      # Additive: what else the session was held to, as it ran: the command allowlist (empty: the tier alone decides) and the write scope.
+      allowed_commands:
+        type: array
+        items: { type: string, minLength: 1 }
+      write_scope:
+        type: array
+        items: { type: string, minLength: 1 }
+      # Additive: the ticket's class at dispatch (routing.ticket_classes), which outcome telemetry groups by.
+      ticket_class: { type: string, pattern: "^[a-z0-9][a-z0-9_-]{0,63}$" }
+      # Additive: the headings of the lessons (AGENTS.memory.md) the attempt's instructions carried, newest first.
+      lessons:
+        type: array
+        items: { type: string, minLength: 1 }
+      context_providers:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [id]
+          properties:
+            id: { type: string }
+            version: { type: string }
+  execution:
+    type: object
+    additionalProperties: false
+    required: [files_written, commits]
+    properties:
+      transcript_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+      tool_calls:
+        type: object
+        additionalProperties: false
+        required: [count, blocked_by_policy]
+        properties:
+          count: { type: integer, minimum: 0 }
+          by_kind:
+            type: object
+            additionalProperties: { type: integer, minimum: 0 }
+          blocked_by_policy: { type: integer, minimum: 0 }
+      files_written:
+        type: array
+        items: { type: string }
+      commits:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [sha, message_digest]
+          properties:
+            sha: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+            message_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+      cost:
+        type: object
+        additionalProperties: false
+        required: [tokens_in, tokens_out, usd, duration_ms]
+        properties:
+          tokens_in: { type: integer, minimum: 0 }
+          tokens_out: { type: integer, minimum: 0 }
+          usd: { type: number, minimum: 0 }
+          # rate_card: usd is the session's tokens priced from policy, not the agent's report; absent: no dollars known.
+          usd_source: { $ref: "vocabulary.schema.yaml#/$defs/usd_source" }
+          duration_ms: { type: integer, minimum: 0 }
+  interventions:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [actor, action, ts]
+      properties:
+        actor:
+          type: object
+          additionalProperties: false
+          required: [kind, id]
+          properties:
+            kind: { $ref: "vocabulary.schema.yaml#/$defs/actor_kind" }
+            id: { type: string }
+        action: { type: string, minLength: 1 }
+        ts: { type: string, format: date-time }
+  signature:
+    type: object
+    additionalProperties: false
+    required: [key_id, sig]
+    properties:
+      key_id: { type: string, minLength: 1 }
+      sig: { type: string, minLength: 1 }

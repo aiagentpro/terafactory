@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Stand-in for curl in notify adapter tests: records the request, replays a
+# canned response. Driven by FAKE_CURL_* env vars; never touches the network.
+set -euo pipefail
+url="" data="" writeout=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --data) data="$2"; shift 2 ;;
+    --write-out) writeout="$2"; shift 2 ;;
+    --max-time) printf '%s\n' "$2" > "${FAKE_CURL_LOG}.max_time"; shift 2 ;;
+    --header|--request) shift 2 ;;
+    --silent|--show-error) shift ;;
+    *) url="$1"; shift ;;
+  esac
+done
+printf '%s\n%s\n' "$url" "$data" > "$FAKE_CURL_LOG"
+if [ -n "${FAKE_CURL_EXIT:-}" ]; then
+  echo "curl: (${FAKE_CURL_EXIT}) simulated failure" >&2
+  exit "$FAKE_CURL_EXIT"
+fi
+printf '%s' "${FAKE_CURL_BODY:-}"
+if [ -n "$writeout" ]; then printf '\n__HTTP_STATUS__%s' "${FAKE_CURL_STATUS:-200}"; fi

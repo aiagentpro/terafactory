@@ -1,0 +1,82 @@
+[
+  {
+    "schema_version": 1,
+    "unit_id": "KT-101",
+    "run_id": "01J9ZZZZZZZZZZZZZZZZZZZZZZ",
+    "state": "queued",
+    "blocked_by": [],
+    "attempts": [],
+    "revision": null,
+    "predicted_files": [],
+    "depends_on": [],
+    "cost": { "tokens_in": 0, "tokens_out": 0, "usd": 0 },
+    "gates": {},
+    "certificate_id": null,
+    "pr": null,
+    "worktree_path": null,
+    "created_at": "2026-09-25T10:00:00Z",
+    "updated_at": "2026-09-25T10:00:00Z"
+  },
+  {
+    "schema_version": 1,
+    "unit_id": "KT-102",
+    "run_id": "01J9ZZZZZZZZZZZZZZZZZZZZZZ",
+    "state": "building",
+    "blocked_by": [],
+    "attempts": [
+      { "attempt_no": 1, "status": "running", "exit_code": null, "started_at": "2026-09-25T10:05:00Z", "finished_at": null }
+    ],
+    "revision": null,
+    "predicted_files": ["cli/src/loop/dispatch.ts"],
+    "depends_on": [],
+    "cost": { "tokens_in": 1200, "tokens_out": 400, "usd": 0.03 },
+    "gates": {},
+    "certificate_id": null,
+    "pr": null,
+    "worktree_path": ".terafactory/runtime/worktrees/KT-102",
+    "created_at": "2026-09-25T10:00:00Z",
+    "updated_at": "2026-09-25T10:05:00Z"
+  },
+  {
+    "schema_version": 1,
+    "unit_id": "KT-103",
+    "run_id": "01J9ZZZZZZZZZZZZZZZZZZZZZZ",
+    "state": "halted",
+    "halted_from": "building",
+    "blocked_by": [],
+    "attempts": [
+      { "attempt_no": 1, "status": "finished", "exit_code": 1, "started_at": "2026-09-25T09:00:00Z", "finished_at": "2026-09-25T09:20:00Z" },
+      { "attempt_no": 2, "status": "finished", "exit_code": 1, "started_at": "2026-09-25T09:25:00Z", "finished_at": "2026-09-25T09:40:00Z" },
+      { "attempt_no": 3, "status": "finished", "exit_code": 1, "started_at": "2026-09-25T09:45:00Z", "finished_at": "2026-09-25T10:00:00Z" }
+    ],
+    "revision": { "commit": "a1b2c3d", "tree": "d4e5f6a", "base": "0000000" },
+    "predicted_files": ["cli/src/loop/dispatch.ts"],
+    "depends_on": [],
+    "cost": { "tokens_in": 9000, "tokens_out": 2200, "usd": 0.41 },
+    "gates": {},
+    "certificate_id": null,
+    "pr": { "url": "https://github.com/terafactory/terafactory/pull/1", "number": 1 },
+    "worktree_path": ".terafactory/runtime/worktrees/KT-103",
+    "created_at": "2026-09-25T08:55:00Z",
+    "updated_at": "2026-09-25T10:00:00Z"
+  },
+  {
+    "schema_version": 1,
+    "unit_id": "KT-104",
+    "run_id": "01J9ZZZZZZZZZZZZZZZZZZZZZZ",
+    "state": "released",
+    "attempts": [
+      { "attempt_no": 1, "status": "finished", "exit_code": 0, "started_at": "2026-09-25T07:00:00Z", "finished_at": "2026-09-25T07:15:00Z" }
+    ],
+    "revision": { "commit": "b2c3d4e", "tree": "e5f6a7b", "base": "0000000" },
+    "predicted_files": ["README.md"],
+    "depends_on": [],
+    "cost": { "tokens_in": 3000, "tokens_out": 900, "usd": 0.09 },
+    "gates": { "ci.unit_tests": { "outcome": "PASS", "evidence_id": "01J9EVID0001" } },
+    "certificate_id": "01J9CERT0001",
+    "pr": { "url": "https://github.com/terafactory/terafactory/pull/2", "number": 2 },
+    "worktree_path": null,
+    "created_at": "2026-09-25T06:55:00Z",
+    "updated_at": "2026-09-25T07:20:00Z"
+  }
+]

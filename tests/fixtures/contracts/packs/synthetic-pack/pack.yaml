@@ -1,0 +1,34 @@
+# A synthetic, boundary-safe pack used by the pack contract test suite
+# and by the sandbox-negative tests (FR-PACK-02) — never a real domain
+# pack. Deliberately exercises every manifest section at least once.
+schema_version: 1
+id: synthetic-widget
+version: "0.1.0"
+engine:
+  min: "0.2.0"
+  max: "<1.0.0"
+tools:
+  - name: widget-cli
+    min_version: "1.0.0"
+  - name: widget-linter
+    optional: true
+permissions:
+  - read_repo
+  - run_declared_tools
+  - "network:*.widget-vendor.example.com"
+oracles:
+  - id: widget_parity
+    gate_id: pack.synthetic-widget.widget_parity
+    entry: adapters/oracles/widget-parity.sh
+    inputs: [widget_manifest, previous_revision, candidate_revision]
+    evidence_schema: schema/widget-parity.schema.yaml
+    required_by_default: true
+playbooks:
+  - playbooks/widget-review.md
+policy_defaults: policy.defaults.yaml
+adapters:
+  - adapters/widget/duckdb.sh
+panels:
+  - panels/widget-lineage.json
+migrations: []
+conformance: conformance/

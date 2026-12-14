@@ -1,0 +1,108 @@
+# Exported index of certificates and audit chains across repositories
+# (FR-AUDIT-01, FR-CERT-04, design.md §9.13). Written by
+# `terafactory index --export`; checked offline by `terafactory index
+# verify <file>`. It embeds each certificate, the provenance record its
+# digest names, each repository's trusted public keyring and its raw
+# audit chains, so every signature, digest and chain link can be
+# recomputed with no repository at hand. content_hash is sha256 over the
+# RFC 8785 canonical JSON of every other field.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/certificate-index.schema.yaml
+title: Certificate index
+type: object
+additionalProperties: false
+required: [schema_version, index_id, generated_at, filters, repositories, certificates, content_hash]
+properties:
+  schema_version: { type: integer, const: 1 }
+  index_id: { type: string, minLength: 1 }
+  generated_at: { type: string, format: date-time }
+  # The search the export was made with; an empty object lists everything.
+  filters:
+    type: object
+    additionalProperties: false
+    properties:
+      ticket: { type: string, minLength: 1 }
+      commit: { type: string, pattern: "^[0-9a-f]{1,40}$" }
+      agent: { type: string, minLength: 1 }
+      verdict: { $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }
+  repositories:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [name, signing, runs, halt_log]
+      properties:
+        name: { type: string, minLength: 1 }
+        # The trusted policy the certificates were verified against and its public keyring (keyring null: none at
+        # that ref); null when the trusted policy could not be read, so none of the repository's certificates verify.
+        signing:
+          oneOf:
+            - { type: "null" }
+            - type: object
+              additionalProperties: false
+              required: [provider, policy_ref, policy_digest, keyring]
+              properties:
+                provider: { type: string, minLength: 1 }
+                policy_ref: { type: string, minLength: 1 }
+                policy_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+                keyring:
+                  oneOf:
+                    - { type: "null" }
+                    - { $ref: "signing-keyring.schema.yaml" }
+        # Each run's event chain as written: events.jsonl and its head anchor, verbatim.
+        runs:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [run_id, events_jsonl, head]
+            properties:
+              # A plain name: the offline check lays each run out as a directory.
+              run_id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$" }
+              events_jsonl: { type: string }
+              head: { type: ["string", "null"] }
+        # The halt-log chain's entries, file name and text verbatim, in chain order.
+        halt_log:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [file, text]
+            properties:
+              file: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._:+-]*\\.yaml$" }
+              text: { type: string }
+  certificates:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [repository, path, ticket, commit, agent, verdict, certificate_id, verified, detail, certificate, provenance]
+      properties:
+        repository: { type: string, minLength: 1 }
+        # Repository-relative path of the certificate file.
+        path: { type: string, minLength: 1 }
+        # The unit the loop ran; null when the change was made outside the loop or no record names it.
+        ticket: { type: ["string", "null"] }
+        commit: { type: ["string", "null"] }
+        agent: { type: ["string", "null"] }
+        verdict:
+          oneOf:
+            - { type: "null" }
+            - { $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }
+        certificate_id: { type: ["string", "null"] }
+        # Whether `certify verify` held in the repository when the index was built: signatures, trusted keyring, evidence on disk.
+        verified: { type: boolean }
+        detail: { type: string }
+        # Null only when the file could not be read as a certificate.
+        certificate:
+          oneOf:
+            - { type: "null" }
+            - { $ref: "certificate.schema.yaml" }
+        # The record the certificate's provenance.record_digest names, when the repository holds it.
+        provenance:
+          oneOf:
+            - { type: "null" }
+            - { $ref: "provenance.schema.yaml" }
+  content_hash: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }

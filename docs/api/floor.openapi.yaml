@@ -1,0 +1,563 @@
+# Floor server API surface (v0). Frozen contract (W1-CONTRACT-008).
+# Design: docs/design.md §8.6, §13.1-§13.5. Authorization is evaluated
+# in cli/src/floor/authz.ts before every projection is built (§13.3);
+# responses are redacted server-side by role and view (§13.4) — the
+# client never receives a field it must not show.
+openapi: 3.1.0
+info:
+  title: terafactory floor API
+  version: "0"
+  description: >
+    Read-only projections of the event-sourced read model (§8.4) plus
+    the four mutating application services (§8.5). All routes are
+    stable deep-link targets (UX-DR15).
+servers:
+  - url: "{base}"
+    variables:
+      base:
+        default: "http://127.0.0.1:7433"
+security:
+  - sessionCookie: []
+paths:
+  /api/floor:
+    get:
+      operationId: getFloor
+      summary: >
+        The viewer's floor: the read model redacted to the runs they may
+        see, gate outcomes at their strictest role's summary level, no
+        evidence ids, agent telemetry only with routing_telemetry.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "../../factory/schema/contracts/factory-state.schema.yaml" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/floor/stream:
+    get:
+      operationId: streamFloor
+      summary: Server-Sent Events of the viewer's floor, a new `floor` event within 250 ms of any run changing.
+      responses:
+        "200":
+          description: text/event-stream; each `floor` event's data is the same shape as GET /api/floor.
+          content:
+            text/event-stream: {}
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/runs:
+    get:
+      operationId: listRuns
+      summary: List runs (index stream).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: Runs in factory-index order, each with its id (the run summary itself carries none).
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [run_id, run]
+                  properties:
+                    run_id: { type: string }
+                    run: { $ref: "../../factory/schema/contracts/factory-state.schema.yaml#/$defs/run_summary" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/runs/{run_id}:
+    get:
+      operationId: getRun
+      summary: Run projection.
+      parameters: [ { $ref: "#/components/parameters/RunId" } ]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "../../factory/schema/contracts/factory-state.schema.yaml#/$defs/run_summary" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/runs/{run_id}/events:
+    get:
+      operationId: replayRunEvents
+      summary: Cursor replay of the run's event stream.
+      parameters:
+        - { $ref: "#/components/parameters/RunId" }
+        - name: after
+          in: query
+          schema: { type: string }
+          description: Opaque cursor (last-seen event_id); omit to start from the beginning.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "../../factory/schema/contracts/events/envelope.schema.yaml" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/runs/{run_id}/stream:
+    get:
+      operationId: streamRunEvents
+      summary: Server-Sent Events from a cursor.
+      description: >
+        Resumes after the `after` query parameter or the Last-Event-ID
+        header (the query wins). Each event is sent with `id:` set to its
+        event_id, so a browser EventSource resumes on its own. A cursor
+        naming no event in the run is 409 floor.unknown_cursor.
+      parameters:
+        - { $ref: "#/components/parameters/RunId" }
+        - name: after
+          in: query
+          schema: { type: string }
+        - name: Last-Event-ID
+          in: header
+          schema: { type: string }
+      responses:
+        "200":
+          description: text/event-stream of envelope.schema.yaml-shaped events.
+          content:
+            text/event-stream: {}
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/units/{unit_id}:
+    get:
+      operationId: getUnit
+      summary: Unit detail with its eight sections, each available, withheld for the role, or not recorded (§13.4, §13.7).
+      parameters: [ { $ref: "#/components/parameters/UnitId" } ]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "../../factory/schema/contracts/unit-detail.schema.yaml" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/units/{unit_id}/evidence/{evidence_id}:
+    get:
+      operationId: getUnitEvidence
+      summary: >
+        Evidence record and blob, per role. A caller without the
+        evidence_full field class gets the record with sensitive
+        fields stripped, never the raw blob (§13.4); this read emits
+        operator.sensitive_read for the roles that can see it in full.
+      parameters:
+        - { $ref: "#/components/parameters/UnitId" }
+        - name: evidence_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "../../factory/schema/contracts/evidence-record.schema.yaml" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/certificates/{certificate_id}:
+    get:
+      operationId: getCertificate
+      summary: Certificate.
+      parameters:
+        - name: certificate_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "../../factory/schema/contracts/certificate.schema.yaml" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/actions/intake:
+    post:
+      operationId: addWork
+      summary: Add a card to kanban.md under the first active state (enter_work, §8.5).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, description: One line; brackets and line breaks are collapsed to spaces. }
+      responses:
+        "202": { $ref: "#/components/responses/ActionAccepted" }
+        "400": { $ref: "#/components/responses/ActionBadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ActionRefused" }
+        "415": { $ref: "#/components/responses/ActionBadRequest" }
+        "503": { $ref: "#/components/responses/ControlsOff" }
+  /api/actions/stop:
+    post:
+      operationId: stop
+      summary: Stop one unit (stop_own_unit) or, with scope line, every unit in progress (stop_factory).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                unit_id: { type: string }
+                scope: { type: string, enum: [line] }
+                reason: { type: string }
+      responses:
+        "202": { $ref: "#/components/responses/ActionAccepted" }
+        "400": { $ref: "#/components/responses/ActionBadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ActionRefused" }
+        "415": { $ref: "#/components/responses/ActionBadRequest" }
+        "503": { $ref: "#/components/responses/ControlsOff" }
+  /api/actions/recover:
+    post:
+      operationId: recover
+      summary: Take a recovery the unit's HALT names (typed_recovery, ADR-042), or with scope line resume every unit a person stopped (stop_factory).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                unit_id: { type: string }
+                action: { type: string, enum: [resume, repair_environment, correct_input, change_policy, supersede_revision] }
+                commit: { type: string, pattern: "^[0-9a-f]{7,64}$", description: The new revision, for supersede_revision. }
+                scope: { type: string, enum: [line] }
+      responses:
+        "202": { $ref: "#/components/responses/ActionAccepted" }
+        "400": { $ref: "#/components/responses/ActionBadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ActionRefused" }
+        "415": { $ref: "#/components/responses/ActionBadRequest" }
+        "503": { $ref: "#/components/responses/ControlsOff" }
+  /api/actions/export:
+    post:
+      operationId: exportRun
+      summary: Render a self-contained HTML export plus its JSON sidecar for an audience (§13.5); needs evidence_export, records operator_action and an evidence read.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [run_id, audience]
+              properties:
+                run_id: { type: string }
+                unit_id: { type: string }
+                audience: { $ref: "../../factory/schema/contracts/vocabulary.schema.yaml#/$defs/persona" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [file_name, html, sidecar]
+                properties:
+                  file_name: { type: string }
+                  html: { type: string, description: "The self-contained report." }
+                  sidecar: { $ref: "../../factory/schema/contracts/export.schema.yaml" }
+        "400": { $ref: "#/components/responses/ActionBadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/ActionBadRequest" }
+  /api/shell:
+    get:
+      operationId: getShell
+      summary: Project, trackers, WORKFLOW.md digest, the git chip and whether the policy certification reads is the one set here (`policy`), for any viewer who sees the floor (§13.7).
+      responses:
+        "200":
+          description: OK. Fields read null when the floor was started without project context or git cannot read the repository.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [project, workflow_digest, git]
+                properties:
+                  project:
+                    type: ["object", "null"]
+                    properties:
+                      name: { type: string }
+                      default_branch: { type: string }
+                      trackers: { type: array, items: { type: string } }
+                  workflow_digest: { type: ["string", "null"] }
+                  git:
+                    type: ["object", "null"]
+                    properties:
+                      branch: { type: string }
+                      head: { type: ["string", "null"] }
+                      sync: { type: ["object", "null"], properties: { ahead: { type: integer }, behind: { type: integer }, upstream: { type: string } } }
+                      worktrees: { type: integer }
+                  portfolio: { type: boolean, description: "Whether floor.projects rolls other repositories up by team." }
+                  line:
+                    type: object
+                    required: [running, stops]
+                    description: The continuous loop and the floor-wide stop count every role's sidebar shows; the count names no unit.
+                    properties:
+                      running: { type: boolean }
+                      state: { type: string, enum: [running, waiting, backing_off, paused] }
+                      next_pass_at: { type: ["string", "null"], format: date-time }
+                      interval_ms: { type: integer }
+                      stops: { type: integer, minimum: 0 }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/git:
+    get:
+      operationId: getGit
+      summary: Branches, merge queue and commits with their proof, filtered per role (§13.7 Git). Read-only.
+      responses:
+        "200": { description: "OK. cli/src/floor/git-view.ts GitView." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/git/commits/{sha}:
+    get:
+      operationId: getCommit
+      summary: One commit's provenance line, proof and read-only diff; the diff follows diff_and_files (§13.3).
+      parameters:
+        - { name: sha, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{7,64}$" } }
+      responses:
+        "200": { description: "OK. cli/src/floor/git-view.ts CommitDetail." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/history:
+    get:
+      operationId: getHistory
+      summary: Signed records the viewer may read (signed_history), newest first, each with its chain and certificate integrity (§13.7).
+      responses:
+        "200": { description: "OK. cli/src/floor/history.ts HistoryView." }
+  /api/records/{record_id}:
+    get:
+      operationId: getRecord
+      summary: One signed record with provenance, checks, signature, evidence root, its evidence re-checked on disk, in-toto status and neighbours; evidence ids are an audited read.
+      parameters:
+        - { name: record_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "OK. cli/src/floor/history.ts RecordDetail." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/records/{record_id}/tamper-check:
+    get:
+      operationId: getRecordTamperCheck
+      summary: "See what tampering does: the verifier and the evidence check run on copies of the certificate and one evidence record changed in memory, then on the original. Read-only; nothing on disk changes. Any role that may read the record."
+      parameters:
+        - { name: record_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "OK. cli/src/floor/tamper.ts TamperCheck." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { description: "floor.tamper_unavailable: the record is not signed, does not verify, or has no certificate in this repository." }
+  /api/search:
+    get:
+      operationId: search
+      summary: Finds units, commits, agents and signed records among what the viewer may read (§13.7 Search). Read-only.
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 200 } }
+      responses:
+        "200": { description: "OK. cli/src/floor/search.ts SearchResult; an empty query returns no groups." }
+  /api/portfolio:
+    get:
+      operationId: getPortfolio
+      summary: Aggregates of the viewer's teams' projects, per project, team and across them (FR-FLOOR-06). Numbers only.
+      responses:
+        "200": { description: "OK. cli/src/floor/portfolio.ts PortfolioView." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/views/qa:
+    get:
+      operationId: getQaView
+      summary: Requirement to check to evidence for the units the viewer may see, with a computed sign-off state; evidence ids are an audited read (PRD §8.4 view 5).
+      responses:
+        "200": { description: "OK. cli/src/floor/persona.ts QaView." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/views/agents:
+    get:
+      operationId: getAgentsView
+      summary: Outcome telemetry per agent and kind of work over routing.window_days, where routing sends each kind now, cost per certified change by day with the day harness auto began, and the routing decisions on runs the viewer may see. The telemetry equals `terafactory telemetry --json --until <window.until>`.
+      responses:
+        "200": { description: "OK. cli/src/floor/agents.ts AgentsView." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/views/auditor:
+    get:
+      operationId: getAuditorView
+      summary: Ended runs only; chain verification, the policy in force at each release and a timeline of typed decisions (PRD §8.4 view 7).
+      responses:
+        "200": { description: "OK. cli/src/floor/persona.ts AuditorView." }
+  /api/views/team:
+    get:
+      operationId: getTeamView
+      summary: Per requester and per declared team, tickets, built, first-pass rate, cost per certified change and halts by class, and test-integrity findings that recur across tickets with those tickets (team_view; ).
+      responses:
+        "200": { description: "OK. cli/src/floor/team.ts TeamView." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/policy:
+    get:
+      operationId: getPolicy
+      summary: The factory policy for the newest run whose policy the viewer may read, full or summary per the policy row; audited as a policy read (§13.4, §13.7).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    required: [status]
+                    properties: { status: { const: not_recorded } }
+                  - type: object
+                    required: [status, run_id, run_digest, current_digest, level, document]
+                    properties:
+                      status: { const: available }
+                      run_id: { type: string }
+                      run_digest: { type: ["string", "null"] }
+                      current_digest: { type: string }
+                      level: { type: string, enum: [full, summary] }
+                      document: { type: object }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/sessions:
+    get:
+      operationId: listSessions
+      summary: The signed-in person's own live sessions, this one marked, and how recently they must have signed in for a guarded action (ADR-089).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [sessions, step_up_minutes]
+                properties:
+                  step_up_minutes: { type: number }
+                  sessions:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [ref, via, started_at, last_seen_at, current]
+                      properties:
+                        ref: { type: string, description: "The first 16 hex characters of the session's digest; never the token." }
+                        via: { type: string }
+                        started_at: { type: string, format: date-time }
+                        last_seen_at: { type: string, format: date-time }
+                        current: { type: boolean }
+  /api/sessions/revoke:
+    post:
+      operationId: revokeSession
+      summary: End one of the signed-in person's own sessions by its ref; ending the current one signs this browser out.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ref]
+              properties:
+                ref: { type: string }
+      responses:
+        "200": { description: The session ended. }
+        "400": { $ref: "#/components/responses/ActionBadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/me:
+    get:
+      operationId: getIdentity
+      summary: Identity, roles and memberships for the current session.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, roles, provider]
+                properties:
+                  id: { type: string }
+                  display_name: { type: string }
+                  step_up_minutes: { type: number, description: "How recently a person must have signed in for a guarded action; older, the action is refused with 403 floor.step_up_required until they sign in again at /auth/login?step_up=1 (ADR-089)." }
+                  provider: { type: string, enum: [local, oidc] }
+                  banner:
+                    type: string
+                    description: Present only under the local provider; every view shows it (FR-PERSONA-02).
+                  roles:
+                    type: array
+                    items: { $ref: "../../factory/schema/contracts/vocabulary.schema.yaml#/$defs/persona" }
+                  actions:
+                    type: object
+                    description: Which of the closed action set the page may offer; every action route authorizes on its own. All false on a floor started without controls.
+                    required: [stop_unit, stop_line, recover, add_work]
+                    properties:
+                      stop_unit: { type: boolean }
+                      stop_line: { type: boolean }
+                      recover: { type: boolean }
+                      add_work: { type: boolean }
+                  views:
+                    type: object
+                    description: Views beyond the persona views the page may offer; each route authorizes on its own.
+                    required: [team]
+                    properties:
+                      team: { type: boolean }
+                  work_entry:
+                    type: string
+                    enum: [kanban, tracker]
+                    description: Where new work enters; `tracker` means by assignment in the networked tracker.
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: tera_floor_session
+  parameters:
+    RunId:
+      name: run_id
+      in: path
+      required: true
+      schema: { type: string }
+    UnitId:
+      name: unit_id
+      in: path
+      required: true
+      schema: { type: string }
+  responses:
+    Forbidden:
+      description: >
+        The authenticated identity's role/membership union does not
+        grant this action (authz-matrix.yaml, §13.3). Body is the
+        standard error envelope with failure_mode `authz.denied`,
+        naming each role's decision.
+      content:
+        application/json:
+          schema: { $ref: "../../factory/schema/contracts/error.schema.yaml" }
+    NotFound:
+      description: No such run, unit, or evidence record.
+      content:
+        application/json:
+          schema: { $ref: "../../factory/schema/contracts/error.schema.yaml" }
+    ActionAccepted:
+      description: Done. The body names the outcome (stopped, resumed, a recovery effect, added) and the units it touched.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ok, outcome, units]
+            properties:
+              ok: { type: boolean, const: true }
+              outcome: { type: string }
+              units: { type: array, items: { type: string } }
+    ActionBadRequest:
+      description: "floor.bad_request: a required field is missing or not one of the closed set (400), or the body is not a JSON object of at most 16 KiB (415)."
+      content:
+        application/json:
+          schema: { $ref: "../../factory/schema/contracts/error.schema.yaml" }
+    ActionRefused:
+      description: The service refused, with its typed code (control.*, recovery_no_relevant_change) and the reason in words.
+      content:
+        application/json:
+          schema: { $ref: "../../factory/schema/contracts/error.schema.yaml" }
+    ControlsOff:
+      description: The floor was started without its controls (no WORKFLOW.md).
+      content:
+        application/json:
+          schema: { $ref: "../../factory/schema/contracts/error.schema.yaml" }

@@ -1,0 +1,63 @@
+# Result shape returned by HarnessClient.run() / .resume(). Frozen
+# contract (W1-CONTRACT-005). Design: docs/design.md §11.1, §16.9;
+# interface: cli/src/harness/CONTRACT.md.
+#
+# Implementation-defined (docs/symphony-conformance.md): design.md §16.9
+# lists `cost` and `tokens` as two separate result fields with no further
+# shape given for either; this schema collapses them into the one `cost`
+# object already used by the `attempt.finished` event payload
+# (events/attempt-finished.schema.yaml), so a session's token/dollar cost
+# has exactly one shape across the codebase.
+#
+# Migration history: v1 — initial schema; v1 (additive) — cost.usd_source.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/harness-result.schema.yaml
+title: Harness client result
+type: object
+additionalProperties: false
+required: [exit_code, terminal_state, session_id, cost, duration_ms, files_written]
+properties:
+  exit_code: { type: ["integer", "null"] }
+  terminal_state: { type: string, minLength: 1 }
+  session_id: { type: string, minLength: 1 }
+  transcript_path: { type: string }
+  final_message: { type: string }
+  # The agent refused to work at all: its account hit a usage limit or is not signed in. Absent otherwise.
+  failure_kind: { type: string, enum: [usage_limit, unauthorized] }
+  agent: { $ref: "vocabulary.schema.yaml#/$defs/agent_id" }
+  protocol: { $ref: "vocabulary.schema.yaml#/$defs/agent_protocol" }
+  # What the agent reported about itself at the protocol handshake, for the provenance record (FR-PROV-01); absent when it reports nothing.
+  agent_version: { type: string, minLength: 1 }
+  model:
+    type: object
+    additionalProperties: false
+    properties:
+      provider: { type: string, minLength: 1 }
+      name: { type: string, minLength: 1 }
+      reasoning_effort: { type: string, minLength: 1 }
+  # Additive: the model and reasoning effort policy asked the agent to run with (factory.models); absent when it asked none, so the agent's own default ran.
+  model_asked:
+    type: object
+    additionalProperties: false
+    properties:
+      name: { type: string, minLength: 1 }
+      reasoning_effort: { type: string, minLength: 1 }
+  # Additive: whether the session ran without the operator's personal agent settings (hooks, notify programs, MCP servers, allow rules); "operator" when a custom command could not be isolated.
+  # Additive (ADR-092): repository, the project's own agent settings in a sandbox the runner enforces.
+  agent_settings: { type: string, enum: [isolated, operator, repository] }
+  cost:
+    type: object
+    additionalProperties: false
+    required: [tokens_in, tokens_out, usd]
+    properties:
+      tokens_in: { type: integer, minimum: 0 }
+      tokens_out: { type: integer, minimum: 0 }
+      usd: { type: number, minimum: 0 }
+      # Additive: false when the agent reported no dollar cost, so 0 reads as "not reported", not "free".
+      usd_reported: { type: boolean }
+      # Additive: set once the loop has read the cost; rate_card when its tokens were priced from policy, never presented as reported.
+      usd_source: { $ref: "vocabulary.schema.yaml#/$defs/usd_source" }
+  duration_ms: { type: integer, minimum: 0 }
+  files_written:
+    type: array
+    items: { type: string }

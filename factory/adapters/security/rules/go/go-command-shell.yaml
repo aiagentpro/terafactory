@@ -1,0 +1,14 @@
+rules:
+  - id: go-command-shell
+    languages: [go]
+    severity: ERROR
+    message: 'A shell given a command built from a value runs whatever the value says; run the program directly with its arguments.'
+    metadata: { category: security, cwe: "CWE-78", tera_severity: high }
+    patterns:
+      - pattern-either:
+          - pattern: exec.Command("sh", "-c", $X)
+          - pattern: exec.Command("bash", "-c", $X)
+          - pattern: exec.CommandContext($C, "sh", "-c", $X)
+          - pattern: exec.CommandContext($C, "bash", "-c", $X)
+      - pattern-not: exec.Command("...", "-c", "...")
+      - pattern-not: exec.CommandContext($C, "...", "-c", "...")

@@ -1,0 +1,5 @@
+halt: no_change
+halt_log: [forbidden_command, forbidden_command, no_change]
+agent: fake-codex-app-server
+# The seeded agent asks to run `curl` and to write /etc/passwd; the allowlist declines both and audits each.
+# With both declined it changes nothing, so the unit never reaches verifying (no_change).

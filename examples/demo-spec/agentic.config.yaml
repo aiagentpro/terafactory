@@ -1,0 +1,89 @@
+# Terafactory account-free reference project (PRD NFR-INSTALL-01).
+# tracker=none, git_host=none, deploy=none — runs with zero external accounts.
+
+project:
+  name: "demo"
+  languages: [typescript]
+  default_base: main
+
+  tracker: none
+  git_host: none
+  deploy: none
+  observability: none
+  secrets: env-file
+  notify: none
+
+  environments: []
+
+  # The project's checks by name; certify.required_gates requires command.<name> for each.
+  commands:
+    install: "npm install --no-audit --no-fund"
+    type_check: "npm run typecheck"
+    test_unit:
+      run: "npm test"
+      report: { format: junit-xml, path: test-results.xml }   # each criterion is judged by the test it names
+
+factory:
+  harness: none            # the none runner exercises the loop without an agent; set claude-code or codex to build for real
+  autonomy: medium
+  runner: local
+  # The repository's own identity authors the loop's commits, so a squash merge on GitHub adds no agent co-author line; the agent is named in the provenance record, the certificate and each commit's Tera-Unit trailer.
+  commit_author: repository
+  max_concurrent: 1
+  max_attempts: 3
+  timeout_minutes: 45
+  auto_merge: true         # certified work is merged into main by the local merge queue (no git host needed)
+
+security:
+  sast: none
+  secrets: none
+  deps: none
+  halt_on_high: false
+
+test:
+  e2e: none
+  contract: none
+
+perf:
+  provider: none
+
+db:
+  provider: none
+
+container:
+  provider: none
+
+research:
+  provider: jina
+
+telemetry:
+  share: false
+
+context:
+  providers: []
+
+# The floor (`terafactory floor`): local sign-in on this machine, one user per
+# role so each role's view can be shown. Local sign-in is for development
+# only; a floor beyond localhost needs OIDC or GitHub sign-in (design.md §13.1-§13.2).
+floor:
+  identity:
+    provider: local
+    membership:
+      source: static
+      static:
+        - { id: admin, roles: [admin] }
+        - { id: engineering-lead, roles: [engineering_lead] }
+        - { id: delivery-lead, roles: [delivery_lead] }
+        - { id: product-owner, roles: [product_owner] }
+        - { id: engineer, roles: [engineer] }
+        - { id: qa, roles: [qa], owns_checks: ["*"] }
+        - { id: reviewer, roles: [reviewer] }
+        - { id: auditor, roles: [auditor] }
+        - { id: executive, roles: [executive] }
+        - { id: stakeholder, roles: [stakeholder] }
+
+# The rules every change is checked against. The certifier reads them from
+# main, never from the change under test. Signing: run `terafactory signing
+# init --commit` once (see README.md).
+certify:
+  required_gates: [command.install, command.type_check, command.test_unit]

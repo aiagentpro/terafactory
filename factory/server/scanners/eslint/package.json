@@ -1,0 +1,11 @@
+{
+  "name": "tera-eslint",
+  "private": true,
+  "description": "ESLint with eslint-plugin-security and the TypeScript parser, for terafactory's static analysis (ADR-117); installed with npm ci into /opt/tera-eslint.",
+  "dependencies": {
+    "@typescript-eslint/parser": "8.72.1",
+    "eslint": "10.14.0",
+    "eslint-plugin-security": "4.2.1",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,301 @@
+# Canonical certificate. Frozen contract (W1-CONTRACT-003). Design:
+# docs/design.md §9.5, §9.4 (PRD certificate protocol). Canonical
+# serialization is RFC 8785 (JCS) over this shape so two independent
+# producers reach byte-identical output for the same inputs.
+#
+# Migration history: v1 — initial schema, protocol version "0.x". v1 additive —
+# evidence_root and signature key_provider/rotation (W2-CERT-010, design.md §9.7). v1 additive —
+# inspection; exceptions; controls (FR-REG-01, design.md §12.7);
+# check_result scope; check_result security. Protocol 0.2.0 — equivalence (FR-LEGACY-10..11): carried only by a
+# certificate whose evidence holds a layer of equivalence, recomputed from that evidence by a verifier.
+# Protocol 0.3.0 — measurements (FR-LEGACY-12): carried only by a certificate whose evidence holds a
+# measurement on the legacy platform, recomputed from that evidence by a verifier. Additive to equivalence: the
+# online layer, replayed CICS transactions.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/certificate.schema.yaml
+title: Certificate
+type: object
+additionalProperties: false
+required: [schema_version, certificate_id, subject, policy, checks, producer, verifier, inputs_digest, timestamps, verdict]
+properties:
+  schema_version:
+    type: string
+    pattern: "^(0\\.[0-9]+\\.[0-9]+|1\\.0\\.0)$"
+  certificate_id: { type: string, minLength: 1 }
+  subject:
+    type: object
+    additionalProperties: false
+    required: [commit, tree, base, repository]
+    properties:
+      commit: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+      tree: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+      base: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+      repository: { type: string }
+  policy:
+    type: object
+    additionalProperties: false
+    required: [ref, digest]
+    properties:
+      ref: { type: string }
+      digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  checks:
+    type: object
+    additionalProperties: false
+    required: [required, optional]
+    properties:
+      required: { type: array, items: { $ref: "#/$defs/check_result" } }
+      optional: { type: array, items: { $ref: "#/$defs/check_result" } }
+  acceptance_criteria:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [ac_id, check, outcome]
+      properties:
+        ac_id: { type: string }
+        check: { type: string }
+        # The test the criterion names in the check's results, and whether the outcome is that test's or the whole check's.
+        check_ref: { type: string }
+        # kept: a rule held before and after the change; it guards, it does not prove the change.
+        basis: { type: string, enum: [test, gate, kept] }
+        outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+        # The criterion's hidden test was shown to the builder after it failed the same way twice and the inspector kept it
+        # (ADR-097): its outcome stands, but it no longer proves the change independently.
+        revealed: { type: boolean, const: true }
+  producer:
+    type: object
+    additionalProperties: false
+    required: [tool, version, environment_id]
+    properties:
+      tool: { type: string, const: "terafactory" }
+      version: { type: string }
+      environment_id: { type: string }
+  verifier:
+    type: object
+    additionalProperties: false
+    required: [identity, mode]
+    properties:
+      identity: { type: string }
+      mode: { $ref: "vocabulary.schema.yaml#/$defs/verifier_mode" }
+  provenance:
+    description: FR-PROV-01 binding — see provenance.schema.yaml.
+    type: object
+    additionalProperties: false
+    required: [completeness, record_digest]
+    properties:
+      completeness: { type: string, enum: [complete, partial, unknown] }
+      record_digest: { type: string }
+  # Additive (FR-INSPECT-01, ADR-065): whether a different agent session inspected the change, recomputed
+  # by the certifier from the builder's and inspector's provenance records and the holdout.acceptance evidence.
+  inspection:
+    type: object
+    additionalProperties: false
+    required: [independence, holdout_outcome]
+    properties:
+      independence: { type: string, enum: [different_vendor, different_session, none] }
+      holdout_outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+      builder: { $ref: "#/$defs/session_identity" }
+      inspector: { $ref: "#/$defs/session_identity" }
+  # Additive (ADR-069 D3): baseline exceptions in effect for the subject. Never changes the verdict:
+  # a person may merge past these failing checks, which fail the same way on the base, while their fix is open.
+  exceptions:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [exception_id, gate_id, fix, granted_by, digest]
+      properties:
+        exception_id: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+        gate_id: { type: string }
+        fix: { type: string }
+        granted_by: { type: array, minItems: 1, items: { type: string } }
+        digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  # Per-control coverage from the policy's packs: evidence for a control, never a claim of compliance.
+  controls:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [control_id, framework, coverage, evidence, attestations]
+      properties:
+        control_id: { type: string }
+        framework: { type: string }
+        # NOT_APPLICABLE (additive, ADR-075): a scoped control the change does not touch.
+        coverage: { type: string, enum: [PROVEN, NOT_PROVEN, NOT_ASSESSED, NOT_APPLICABLE] }
+        # A scoped control (ADR-075): its path globs and the changed files they matched, sealed so verify recomputes coverage.
+        scope:
+          type: object
+          additionalProperties: false
+          required: [paths, touched]
+          properties:
+            paths: { type: array, minItems: 1, items: { type: string, minLength: 1 } }
+            touched: { type: array, items: { type: string, minLength: 1 } }
+        evidence:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [gate_id, outcome]
+            properties:
+              gate_id: { type: string }
+              outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+              evidence_id: { type: string }
+        attestations:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [rule_id, role]
+            properties:
+              rule_id: { type: string }
+              role: { type: string }
+              attestation_id: { type: string }
+              by: { type: string }
+  # A legacy slice's proof of behaving as the legacy code did, derived from the evidence it names.
+  equivalence:
+    type: object
+    additionalProperties: false
+    required: [layers, runs, rules_applied, coverage]
+    properties:
+      layers:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [layer, gate_id, outcome, evidence_id]
+          properties:
+            layer: { type: string, enum: [parity, scenarios, golden, tables, online] }
+            gate_id: { type: string }
+            outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+            evidence_id: { type: string }
+      # Each captured run compared, and what its outputs were compared against.
+      runs:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [run, baseline_origin]
+          properties:
+            run: { type: string }
+            baseline_origin: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+      # Reviewed equivalence rules that excused a difference, and how many.
+      rules_applied:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [rule, approver, differences]
+          properties:
+            rule: { type: string }
+            approver: { type: string }
+            differences: { type: integer, minimum: 0 }
+      coverage:
+        type: object
+        additionalProperties: false
+        required: [measured, unexercised]
+        properties:
+          measured: { type: boolean }
+          # Confirmed rules and changed paragraphs (file#paragraph) no captured run reached.
+          unexercised: { type: array, items: { type: string } }
+  # What the change was measured to cost on the legacy platform, derived from the evidence it names: each
+  # side's median over its runs; null figures when fewer runs completed than policy required.
+  measurements:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [gate_id, evidence_id, outcome, job, metric, runs, required_runs, before, after]
+      properties:
+        gate_id: { type: string }
+        evidence_id: { type: string }
+        outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+        job: { type: string }
+        metric: { type: string, enum: [cpu_s, elapsed_s] }
+        runs: { type: integer, minimum: 0 }
+        required_runs: { type: integer, minimum: 1 }
+        before: { type: [number, "null"] }
+        after: { type: [number, "null"] }
+  inputs_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  timestamps:
+    type: object
+    additionalProperties: false
+    required: [verified_at, certified_at]
+    properties:
+      verified_at: { type: string, format: date-time }
+      certified_at: { type: string, format: date-time }
+      freshness_until: { type: string, format: date-time }
+  eligibility_ref: { type: ["string", "null"] }
+  verdict: { $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }
+  evidence_root:
+    description: Merkle root over the content hashes of the evidence the verdict rests on (design.md §9.7).
+    type: object
+    additionalProperties: false
+    required: [digest]
+    properties:
+      digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+      signature: { $ref: "#/$defs/signature" }
+  signature: { $ref: "#/$defs/signature" }
+$defs:
+  session_identity:
+    type: object
+    additionalProperties: false
+    required: [agent]
+    properties:
+      agent: { type: string, minLength: 1 }
+      provider: { type: string }
+      session_id: { type: string }
+  signature:
+    type: object
+    additionalProperties: false
+    required: [key_id, sig]
+    properties:
+      key_id: { type: string }
+      sig: { type: string }
+      key_provider: { type: string }
+      rotation:
+        type: object
+        additionalProperties: false
+        required: [valid_from]
+        properties:
+          valid_from: { type: string, format: date-time }
+          valid_until: { type: string, format: date-time }
+  check_result:
+    type: object
+    additionalProperties: false
+    required: [gate_id, outcome, evidence_id, evidence_digest]
+    properties:
+      gate_id: { type: string }
+      outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+      evidence_id: { type: string }
+      evidence_digest: { type: string }
+      # Additive: the scope of the run the outcome rests on, when its record states one; always full, as a narrow run never certifies.
+      scope: { $ref: "vocabulary.schema.yaml#/$defs/check_scope" }
+      # Additive: a security gate's scan, judged against the base (ADR-117): the tool, the vulnerability database it read,
+      # what the change introduced, what the base already had, what it fixed, and each finding a person let stand.
+      # Additive: each scanner that ran with the version it reported of itself ("unknown" when it would not say).
+      security:
+        type: object
+        additionalProperties: false
+        required: [tool, introduced, preexisting, fixed]
+        properties:
+          tool: { type: string }
+          versions:
+            type: object
+            additionalProperties: { type: string }
+          db_updated_at: { type: string }
+          introduced: { type: integer, minimum: 0 }
+          preexisting: { type: integer, minimum: 0 }
+          fixed: { type: integer, minimum: 0 }
+          excepted:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [rule, file, by, reason]
+              properties:
+                rule: { type: string }
+                file: { type: string }
+                by: { type: string }
+                reason: { type: string }

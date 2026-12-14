@@ -1,0 +1,19 @@
+# notify.sent (W12-AUDIT-003, FR-AUDIT-03, design.md §8.3): a terminal,
+# HALT, release or rollback notification was handed to the notify adapter.
+#
+# Migration history: v1 — initial schema. v1.1 — notification `person` and
+# `to`, a message to one person by their own channel, additive.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/notify-sent.schema.yaml
+title: "payload: notify.sent"
+type: object
+additionalProperties: false
+required: [notification, adapter, subject]
+properties:
+  # Additive: agent_limit, an agent set aside at its account's limit and who took its work.
+  notification: { type: string, enum: [terminal, halt, release, rollback, person, agent_limit] }
+  # The person a `person` notification was for (their sign-in id), never their address.
+  to: { type: string, minLength: 1 }
+  adapter: { type: string, minLength: 1 }
+  # Redacted, like everything in the event log.
+  subject: { type: string, minLength: 1 }

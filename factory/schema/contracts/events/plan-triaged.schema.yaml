@@ -1,0 +1,35 @@
+# A product plan found no software to build in its description (ADR-109):
+# the planning agent's reading, recorded on the planning unit, which is
+# superseded with no stories raised. The board shows it beside the
+# description for the person to edit, or to plan the words as they are.
+#
+# Migration history: v1 — initial schema; `assumptions` added, additive.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/plan-triaged.schema.yaml
+title: "payload: plan.triaged"
+type: object
+additionalProperties: false
+required: [kind, reason]
+properties:
+  kind: { enum: [research, unclear] }
+  reason: { type: string, minLength: 1, maxLength: 1000 }
+  # The description as the person wrote it, offered back to plan as it is.
+  description: { type: string, maxLength: 20000 }
+  suggested_description: { type: string, minLength: 40, maxLength: 4000 }
+  questions:
+    type: array
+    minItems: 1
+    maxItems: 5
+    items: { type: string, minLength: 1, maxLength: 300 }
+  # For unclear: one per question, the answer the suggested description assumed, for the person to check.
+  assumptions:
+    type: array
+    minItems: 1
+    maxItems: 5
+    items:
+      type: object
+      additionalProperties: false
+      required: [question, answer]
+      properties:
+        question: { type: string, minLength: 1, maxLength: 300 }
+        answer: { type: string, minLength: 1, maxLength: 500 }

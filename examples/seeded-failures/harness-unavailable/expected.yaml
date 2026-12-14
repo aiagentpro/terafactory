@@ -1,0 +1,3 @@
+halt: harness_unavailable
+halt_log: [harness_unavailable]
+# The configured agent binary does not exist.

@@ -1,0 +1,49 @@
+# The typed status record terafactory writes back to a unit's source
+# ticket (W8-INTAKE-003, FR-INTAKE-03, design.md §7.2). It carries the
+# same identifiers as the event log — unit, run, trace and the event it
+# reflects — so the tracker and the log can be joined; it is rendered
+# into one status comment the tracker adapter upserts (never a new
+# comment per change, never a request for approval).
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/tracker-status.schema.yaml
+title: Tracker status record
+type: object
+additionalProperties: false
+required: [schema_version, unit_id, run_id, trace_id, event_id, state, station, halt, revision, certificate_url, terminal_state]
+properties:
+  schema_version: { type: integer, const: 1 }
+  unit_id: { type: string, minLength: 1 }
+  run_id: { type: string, minLength: 1 }
+  trace_id: { type: string, minLength: 1 }
+  # The last event in the run's log when this record was written.
+  event_id: { type: string, minLength: 1 }
+  state: { $ref: "vocabulary.schema.yaml#/$defs/unit_state" }
+  # The floor station for `state`; for a halted unit, the station it halted at; null once superseded.
+  station:
+    oneOf:
+      - { $ref: "vocabulary.schema.yaml#/$defs/station" }
+      - { type: "null" }
+  halt:
+    oneOf:
+      - type: object
+        additionalProperties: false
+        required: [code]
+        properties:
+          # A guardrails.md §3 HALT code.
+          code: { type: string, pattern: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)?$" }
+      - { type: "null" }
+  revision:
+    type: object
+    additionalProperties: false
+    required: [branch, pr_url, commit]
+    properties:
+      branch: { type: ["string", "null"] }
+      pr_url: { type: ["string", "null"] }
+      commit: { type: ["string", "null"], pattern: "^[0-9a-f]{7,40}$" }
+  certificate_url: { type: ["string", "null"] }
+  terminal_state:
+    oneOf:
+      - { $ref: "vocabulary.schema.yaml#/$defs/run_terminal_state" }
+      - { type: "null" }

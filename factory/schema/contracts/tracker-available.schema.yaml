@@ -1,0 +1,23 @@
+# Output of `tera_tracker_list_available <project_key> <states_csv>
+# <exclude_assignee>` (FR-INTAKE-02, design.md §7.2): open tickets
+# in the given states that terafactory's account does not hold yet — what
+# the floor's Backlog offers for intake. Issues use the same normalized
+# shape as tracker-assigned.schema.yaml.
+#
+# Migration history: v1 — initial schema; `truncated` added, optional.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/tracker-available.schema.yaml
+title: Tracker available issues
+type: object
+additionalProperties: false
+required: [ok, operation, states, issues]
+properties:
+  ok: { type: boolean, const: true }
+  operation: { type: string, const: list_available }
+  # The states asked for, as the tracker names them (GitHub: ["open"]).
+  states: { type: array, items: { type: string, minLength: 1 } }
+  issues:
+    type: array
+    items: { $ref: "tracker-assigned.schema.yaml#/$defs/issue" }
+  # The tracker held more waiting tickets than were read (Jira: 1,000, ten pages of a hundred); present only when true.
+  truncated: { type: boolean, const: true }

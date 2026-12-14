@@ -1,0 +1,171 @@
+{
+ "_note": "Hidden-test failures the builder was shown on QA, 2026-10-09..16, distinct and with ticket ids, org paths and repository names replaced. Each is labelled with whose failure it was: the change's, or the environment's and why.",
+ "cases": [
+  {
+   "id": "qa-00",
+   "observed": "AssertionError: expected false to be true // Object.is equality\n- Expected",
+   "expect": "change"
+  },
+  {
+   "id": "qa-01",
+   "observed": "[WARN  tini (2)] Tini is not running as PID 1 and isn't registered as a child subreaper.\nZombie processes will not be re-parented to Tini, so zombie reaping won't work.\nTo fix the problem, use the -s option or set the environment variable TINI_SUBREAPER to register Tini as a child subreaper, or run Tini as PID 1.\nsh: 1: poetry: not found",
+   "expect": "not_this_classifier",
+   "note": "tool_missing"
+  },
+  {
+   "id": "qa-02",
+   "observed": "E       assert False",
+   "expect": "change"
+  },
+  {
+   "id": "qa-03",
+   "observed": "E       AssertionError: assert {'report_outcome'} <= {'book', 'can...ferings', ...}",
+   "expect": "change"
+  },
+  {
+   "id": "qa-04",
+   "observed": "+ Exception Group Traceback (most recent call last):\n| ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  |     raise exception\n  |     teardown.throw(exception)\n  |     teardown.throw(exception)\n  |     teardown.throw(exception)\n  |     teardown.throw(exception)\n  |     raise exception\n  |     teardown.throw(exception)\nDuring handling of the above exception, another exception occurred:\nDuring handling of the above exception, another exception occurred:\n        - tools/list: return all validated schemas as MCP tools\n        - tools/call: return execution_hints for a specific tool (requires auth)\n      except Exception:\n              content=_jsonrpc_error(_PARSE_ERROR, \"Parse error: request body must be valid JSON\"),",
+   "expect": "change"
+  },
+  {
+   "id": "qa-05",
+   "observed": "collected 1 item\n=================================== FAILURES ===================================\n_____________ test_agent_card_advertises_only_live_contract_verbs ______________\n              ^^^^^^^^^^^^^^^^^^^^^^^^\nE       KeyError: 'verbs'\n=============================== warnings summary ===============================\n../../../../../../../../../tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474\n/tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474: PytestConfigWarning: Unknown config option: asyncio_default_test_loop_scope\n  self._warn_or_fail_if_strict(f\"Unknown config option: {key}\\n\")\n../../../../../../../../../tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/passlib/utils/__init__.py:854\n/tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13\n  from crypt import crypt as _crypt\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\n======================== 1 failed, 2 warnings in 3.27s =========================",
+   "expect": "change"
+  },
+  {
+   "id": "qa-06",
+   "observed": "An assertion failed: the connector verification document must be published in docs/\n\nE       AssertionError: the connector verification document must be published in docs/\nE       assert False",
+   "expect": "change"
+  },
+  {
+   "id": "qa-07",
+   "observed": "An assertion failed: the draft state table must map pending, accepted, and cancellation states\n\nE       AssertionError: the draft state table must map pending, accepted, and cancellation states\nE       assert False",
+   "expect": "change"
+  },
+  {
+   "id": "qa-08",
+   "observed": "AssertionError: TKT-1-AC1: `npx tsc -p frontend/tsconfig.testing.json --noEmit --listFiles` run from frontend/ must list more than 20 files under testing/ (the SIT guard asserts a healthy floor so a green gate that compiles nothing cannot pass silently), but it listed only 7. Files listed under testing/:\n/data/orgs/ORG/repos/demo/.terafactory/runtime/holdout-worktrees/TKT-1-change/frontend/testing/e2e/security/user-roles-privilege-escalation.spec.ts: expected 7 to be greater than 20",
+   "expect": "change"
+  },
+  {
+   "id": "qa-09",
+   "observed": "AssertionError: TKT-1-AC3: the E2E Full suite cannot finish with 0 failed while the SIT type-check guard is red. `npx tsc -p frontend/tsconfig.testing.json --noEmit --listFiles` run from frontend/ must exit 0, report no type errors, and list more than 20 files under testing/ (the guard asserts exactly this). Found: exit 0, 0 type errors, 7 testing files. First errors:\n: expected false to be true // Object.is equality\n- Expected",
+   "expect": "change"
+  },
+  {
+   "id": "qa-10",
+   "observed": "../testing/assessment-flow.spec.ts(26,52): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(68,42): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(76,37): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(81,41): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(88,43): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(94,60): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(102,50): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment/eb1a-flow.spec.ts(6,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/auth/attorney-signup.spec.ts(7,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/auth/login.spec.ts(20,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.: expected 2 to be +0 // Object.is equality\n- Expected",
+   "expect": "dependency_missing",
+   "names": "@playwright/test",
+   "manifests": {
+    "testing/package.json": "{\n  \"devDependencies\": {\n    \"@playwright/test\": \"1.48.0\"\n  }\n}\n"
+   }
+  },
+  {
+   "id": "qa-11",
+   "observed": "AssertionError: TKT-1-AC3: the E2E Full suite cannot finish with 0 failed while the SIT type-check guard is red. `npx tsc -p tsconfig.testing.json (repo root) --noEmit --listFiles` run from frontend/ must exit 0, report no type errors, and list more than 20 files under testing/ (the guard asserts exactly this). Found: exit 2, 108 type errors, 211 testing files. First errors:\n../testing/assessment-flow.spec.ts(26,52): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(68,42): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(76,37): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(81,41): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(88,43): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(94,60): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment-flow.spec.ts(102,50): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/assessment/eb1a-flow.spec.ts(6,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.\n../testing/auth/at",
+   "expect": "change"
+  },
+  {
+   "id": "qa-12",
+   "observed": "AssertionError: No project-ref guard found: expected a module under frontend/scripts, frontend/src, frontend/testing, frontend root configs or testing/ that reads the QA project ref from docs/ENV_CONTRACT.yaml (environments.qa.supabase.project_id) and exports a function that, given a Supabase project URL (or VITE_SUPABASE_URL set to it), accepts the QA project and rejects every non-QA project (returning false / { ok: false } / throwing counts as rejection). Search log:\n- frontend/scripts/cleanup-sit-otp-orphans.ts: skipped \u2014 invokes main() unguarded, importing it would run the script\n- frontend/src/lib/sitOrphanUsers.ts#projectRefFromSupabaseUrl: accepts the dev project URL \u2014 not a fail-closed project-ref guard\n- frontend/src/lib/sitOrphanUsers.ts#parseQaProjectRef: rejects the dev project URL but also rejects the QA project URL \u2014 not the ticket's guard\n- frontend/src/lib/sitOrphanUsers.ts#assertQaTier: rejects the dev project URL but also rejects the QA project URL \u2014 not the ticket's guard\n- testing/e2e-fixture-seed.ts#requiredConsentVersion: accepts the dev project URL \u2014 not a fail-closed project-ref guard\n- testing/e2e-fixture-seed.ts#resolveServiceRoleKey: rejects the dev project URL but also rejects the QA project URL \u2014 not the ticket's guard\n- testing/support/helpers/env.ts#requireEnv: rejects the dev project URL but also rejects the QA project URL \u2014 not the ticket's guard\n- testing/support/helpers/env.ts#requireSupabaseUrl: accepts the dev",
+   "expect": "change"
+  },
+  {
+   "id": "qa-13",
+   "observed": "An assertion failed: expected a date 5.2 seconds after now to return the whole seconds rounded up (6), got 5 for 'Mon, 12 Oct 2026 12:00:05 GMT'\n\nE       AssertionError: expected a date 5.2 seconds after now to return the whole seconds rounded up (6), got 5 for 'Mon, 12 Oct 2026 12:00:05 GMT'\nE       assert 5 == 6",
+   "expect": "change"
+  },
+  {
+   "id": "qa-14",
+   "observed": "asyncio: mode=Mode.AUTO, default_loop_scope=session\ncollected 1 item\n=================================== FAILURES ===================================\n_____________ test_each_fixture_url_is_recognized_as_its_provider ______________\n      try:\n          )\n          )\nE           Failed: platforms/ holds no module for provider(s) cleangenie, shopify; platforms/ contains: acuity, base, booksy, calendly, fresha, mindbody, opentable, resy, sevenrooms, square, tock, vagaro\n=============================== warnings summary ===============================\n../../../../../../../../../tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474\n/tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474: PytestConfigWarning: Unknown config option: asyncio_default_test_loop_scope\n  self._warn_or_fail_if_strict(f\"Unknown config option: {key}\\n\")\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\n========================= 1 failed, 1 warning in 0.24s =========================",
+   "expect": "change"
+  },
+  {
+   "id": "qa-15",
+   "observed": "It raised AttributeError: <function test_tests_pass_with_network_blocked.<locals>._blocked at 0x7f6212c87380> has no attribute 'connect'\nIn the project's code: tests/test_platforms/test_url_signatures.py:24\n\n______ ERROR at setup of test_every_provider_has_signatures_and_fixtures _______\n          raise AssertionError(\"network access attempted in a URL-parsing test\")\n_ ERROR at setup of test_fixture_recognized_as_named_provider[https://app.acuityscheduling.com/schedule.php?owner=123456] _\n          raise AssertionError(\"network access attempted in a URL-parsing test\")\n_ ERROR at setup of test_fixture_recognized_as_named_provider[https://booksy.com/en-us/dl/12345_example-salon] _\n          raise AssertionError(\"network access attempted in a URL-parsing test\")\n_ ERROR at setup of test_fixture_recognized_as_named_provider[https://calendly.com/example-user/30min] _\n          raise AssertionError(\"network access attempted in a URL-parsing test\")\n_ ERROR at setup of test_fixture_recognized_as_named_provider[https://www.fresha.com/example-salon/booking] _\n          raise AssertionError(\"network access attempted in a URL-parsing test\")\n_ ERROR at setup of test_fixture_recognized_as_named_provider[https://widget.fresha.com/apps/business-portal/book?businessId=abc123] _\n          raise AssertionError(\"network access attempted in a URL-parsing test\")\n_ ERROR at setup of test_fixture_recognized_as_named_provider[https://widgets.mindbodyonline.com/widgets/schedules?studioid=12",
+   "expect": "change"
+  },
+  {
+   "id": "qa-16",
+   "observed": "=================================== FAILURES ===================================\n_____________ test_each_fixture_url_is_recognized_as_its_provider ______________\n      try:\n          )\n          )\n      ]\n              )\nE               Failed: platforms/opentable holds no fixture URL: looked for a module-level http(s) URL constant or a list named like fixture/example/sample/url/case/test containing concrete http(s) URLs (without {placeholders})\n=============================== warnings summary ===============================\n../../../../../../../../../tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474\n/tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474: PytestConfigWarning: Unknown config option: asyncio_default_test_loop_scope\n  self._warn_or_fail_if_strict(f\"Unknown config option: {key}\\n\")\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\n========================= 1 failed, 1 warning in 0.65s =========================",
+   "expect": "change"
+  },
+  {
+   "id": "qa-17",
+   "observed": "collected 1 item\n=================================== FAILURES ===================================\n_____________ test_every_pattern_is_marked_recognized_or_verified ______________\n      try:\n          )\n              )\n                  )\nE                   Failed: platforms/calendly (pattern 'example-user/30min' in EXPECTED_IDS) carries no recognized/verified marking: every URL-signature pattern must be marked as recognized or as verified coverage (looked for a marker key among verified/provenance/status/recognition/coverage/recognized on the entry, or a container name containing 'verified' or 'recognized')\n=============================== warnings summary ===============================\n../../../../../../../../../tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474\n/tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474: PytestConfigWarning: Unknown config option: asyncio_default_test_loop_scope\n  self._warn_or_fail_if_strict(f\"Unknown config option: {key}\\n\")\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\n========================= 1 failed, 1 warning in 0.72s =========================",
+   "expect": "change"
+  },
+  {
+   "id": "qa-18",
+   "observed": "_____________ test_each_fixture_url_is_recognized_as_its_provider ______________\n      try:\n          )\n          )\n      ]\n              )\n                  )\nE                   Failed: fixture URL 'https://www.opentable.com/widget/reservation/loader?rid=38848&type=standard' (platforms/opentable.FIXTURE_URLS) is not recognized as provider 'opentable': no URL-signature resolver in platforms/ returned 'opentable' for it (tried: platforms.recognize) and none of platforms/opentable's own URL-signature patterns match it\n=============================== warnings summary ===============================\n../../../../../../../../../tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474\n/tera-cache/poetry/virtualenvs/demo-0000-py3.12/lib/python3.12/site-packages/_pytest/config/__init__.py:1474: PytestConfigWarning: Unknown config option: asyncio_default_test_loop_scope\n  self._warn_or_fail_if_strict(f\"Unknown config option: {key}\\n\")\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\n========================= 1 failed, 1 warning in 0.72s =========================",
+   "expect": "change"
+  },
+  {
+   "id": "qa-19",
+   "observed": "Still found at:\napi/services/execution_client.py:8",
+   "expect": "change"
+  },
+  {
+   "id": "qa-20",
+   "observed": "Still found at:\ntests/conftest.py:96\ntests/conftest.py:133\ntests/test_api/test_agents.py:424\ntests/test_api/test_agents_email_verification.py:70\ntests/test_api/test_antigaming.py:40\ntests/test_api/test_benchmark.py:47\ntests/test_api/test_business_verification_email.py:45\ntests/test_api/test_businesses.py:67\ntests/test_api/test_commission_lifecycle.py:42\ntests/test_api/test_commissions.py:55",
+   "expect": "change"
+  },
+  {
+   "id": "qa-21",
+   "observed": "Still found at:\ntests/test_api/test_no_crawl_pipeline.py:57\ntests/test_mcp/test_confidence_gate.py:2\ntests/test_mcp/test_confidence_gate.py:189\ntests/test_mcp/test_schema_dedup.py:2\ntests/test_mcp/test_schema_dedup.py:7\ntests/test_mcp/test_schema_dedup.py:139\ntests/test_mcp/test_schema_dedup.py:165\ntests/test_mcp/test_schema_dedup.py:200",
+   "expect": "change"
+  },
+  {
+   "id": "qa-22",
+   "observed": "An assertion failed: platforms/opentable.py exposes no URL signatures: expected an attribute whose name mentions 'signature'; module attributes are: PROVIDER, Provider, annotations, sig; platforms/opentable.py exposes no fixtures: expected an attribute whose name mentions 'fixture'; module attributes are: PROVIDER, Prov\n\nE       AssertionError: platforms/opentable.py exposes no URL signatures: expected an attribute whose name mentions 'signature'; module attributes are: PROVIDER, Provider, annotations, sig; platforms/opentable.py exposes no fixtures: expected an attribute whose name mentions 'fixture'; module attributes are: PROVIDER, Provider, annotations, sig; platforms/resy.py exposes no URL signatures: expected an attribute whose name mentions 'signature'; module attributes are: PROVIDER, Provider, annotations, sig; platforms/resy.py exposes no fixtures: expected an attribute whose name mentions 'fixture'; module attributes are: PROVIDER, Provider, annotations, sig; platforms/sevenrooms.py exposes no URL signatures: expected an attribute whose name mentions 'signature'; module attributes are: PROVIDER, Provider, annotations, sig; platforms/sevenrooms.py exposes no fixtures: expected an attribute whose name mentions 'fixture'; module attributes are: PROVIDER, Provider, annotations, sig; platforms/calendly.py exposes no URL signatures: expected an attribute whose name mentions 'signature'; module attributes are: PROVIDER, Provider, annotations, sig; platforms/calendly.py ex",
+   "expect": "change"
+  },
+  {
+   "id": "qa-23",
+   "observed": "An assertion failed: platforms/opentable.py states no verified coverage: expected a separate marking of which URL patterns have verified coverage (an attribute or key mentioning 'verified'); module attributes are: PROVIDER, Provider, annotations, sig; platforms/resy.py states no verified coverage: expected a separate ma\n\nE       AssertionError: platforms/opentable.py states no verified coverage: expected a separate marking of which URL patterns have verified coverage (an attribute or key mentioning 'verified'); module attributes are: PROVIDER, Provider, annotations, sig; platforms/resy.py states no verified coverage: expected a separate marking of which URL patterns have verified coverage (an attribute or key mentioning 'verified'); module attributes are: PROVIDER, Provider, annotations, sig; platforms/sevenrooms.py states no verified coverage: expected a separate marking of which URL patterns have verified coverage (an attribute or key mentioning 'verified'); module attributes are: PROVIDER, Provider, annotations, sig; platforms/calendly.py states no verified coverage: expected a separate marking of which URL patterns have verified coverage (an attribute or key mentioning 'verified'); module attributes are: PROVIDER, Provider, annotations, sig; platforms/mindbody.py states no verified coverage: expected a separate marking of which URL patterns have verified coverage (an attribute or key mentioning 'verified'); module attributes are: PROVIDER, Provider, annotations, sig; plat",
+   "expect": "change"
+  },
+  {
+   "id": "qa-24",
+   "observed": "Error: Cannot find module 'simple-card-validator'\n- /data/orgs/ORG/repos/demo/.terafactory/runtime/holdout-worktrees/2-change/src/paymentservice/charge.js",
+   "expect": "dependency_missing",
+   "names": "simple-card-validator",
+   "manifests": {
+    "src/paymentservice/package.json": "{\n  \"dependencies\": {\n    \"simple-card-validator\": \"^1.1.0\"\n  }\n}\n"
+   }
+  },
+  {
+   "id": "qa-25",
+   "observed": "An assertion failed: expected: true,\n\nAssertionError [ERR_ASSERTION]: expected npm test to report at least 1 passing test. Output:\n  actual: null,\n  expected: true,",
+   "expect": "change"
+  },
+  {
+   "id": "qa-26",
+   "observed": "An assertion failed: expected: 0,\n\nAssertionError [ERR_ASSERTION]: expected \"npm test\" in src/paymentservice to exit 0, but it exited with status null and output: \"\\n> paymentservice@0.0.1 test\\n> node --test\\n\\n{\\\"severity\\\":\\\"info\\\",\\\"time\\\":1792108797184,\\\"pid\\\":36,\\\"hostname\\\":\\\"c4b17b5f7a0f\\\",\\\"name\\\":\\\"paymentservice-charge\\\",\\\"message\\\":\\\"Transaction processed: visa ending 1111     Amount: USD10.0\\\"}\\n\u2714 charges a valid VISA card with a future expiry (8.445303ms)\\n\u2714 rejects a valid card that is neither VISA nor MasterCard (1.127164ms)\\n\u2714 rejects an expired VISA card (1.149924ms)\\n\u2714 rejects an invalid card number (0.887283ms)\\n\u2714 expired card message shows only the last four digits of a hyphenated number (0.557722ms)\\n{\\\"severity\\\":\\\"info\\\",\\\"time\\\":1792108797185,\\\"pid\\\":37,\\\"hostname\\\":\\\"c4b17b5f7a0f\\\",\\\"name\\\":\\\"paymentservice-charge\\\",\\\"message\\\":\\\"Transaction processed: visa ending 1111     Amount: USD1.0\\\"}\\n\u2714 2-AC1: a valid VISA card with a future expiry charges and returns a transaction_id (7.461078ms)\\n\u2714 2-AC2: a valid card of an unaccepted type throws a 400 error naming the card type (1.302414ms)\\n\u2714 2-AC3: a valid VISA card with a past expiry month throws a 400 error saying the card expired (4.140696ms)\\n\u2714 2-AC4: a number that is not a valid card number throws a 400 error (1.446796ms)\\n\u2714 2-AC5: for a hyphenated expired card, the error message shows only the last four digits (1.929777ms)\\nnpm warn Unknown env config \\\"store-dir\\\". This will stop working in the n",
+   "expect": "change"
+  },
+  {
+   "id": "qa-27",
+   "observed": "Exception in thread \"main\" java.net.UnknownHostException: services.gradle.org",
+   "expect": "host_unreachable",
+   "names": "services.gradle.org",
+   "manifests": {}
+  },
+  {
+   "id": "qa-28",
+   "observed": "Exception in thread \"main\" java.lang.NoClassDefFoundError: org/apache/logging/log4j/LogManager\nFAILURE: Build failed with an exception.",
+   "expect": "dependency_missing",
+   "names": "org/apache/logging/log4j/LogManager",
+   "manifests": {
+    "src/adservice/build.gradle": "dependencies {\n    implementation \"org.apache.logging.log4j:log4j-core:2.24.1\"\n}\n"
+   }
+  },
+  {
+   "id": "qa-29",
+   "observed": "Error Message:",
+   "expect": "not_this_classifier",
+   "note": "dotnet_message"
+  }
+ ]
+}

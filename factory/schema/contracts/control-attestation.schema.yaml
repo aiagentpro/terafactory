@@ -1,0 +1,31 @@
+# A named person's sign-off for a pack control's rule (ADR-040, design.md §12.7): bound to one revision (commit and tree), recorded by the floor after
+# it checks the person holds the role the control names, sealed by its
+# content_hash. The certifier reads it like evidence; a policy rule is
+# persistent, the attestation it requires is per change.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/control-attestation.schema.yaml
+title: Control attestation
+type: object
+additionalProperties: false
+required: [schema_version, attestation_id, rule_id, role, by, subject, at, content_hash]
+properties:
+  schema_version: { type: integer, const: 1 }
+  attestation_id: { type: string, pattern: "^[0-9A-HJKMNP-TV-Z]{26}$" }
+  rule_id: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+  role: { type: string, minLength: 1 }
+  # The signed-in person who attested, as the floor knows them.
+  by: { type: string, minLength: 1 }
+  subject:
+    type: object
+    additionalProperties: false
+    required: [commit, tree]
+    properties:
+      commit: { type: string, pattern: "^[0-9a-f]{40}$" }
+      tree: { type: string, pattern: "^[0-9a-f]{40}$" }
+  # What the person read before signing, in their own words.
+  note: { type: string, maxLength: 2000 }
+  at: { type: string, format: date-time }
+  # sha256 of the canonical document without this field.
+  content_hash: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }

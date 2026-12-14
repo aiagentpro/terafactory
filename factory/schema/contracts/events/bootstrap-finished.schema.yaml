@@ -1,0 +1,65 @@
+# Payload of bootstrap.finished (BOOT.6, docs/bootstrap-loop.md §12): the bootstrap ended, whatever happened: what it proved, what it wrote and raised, or why it failed.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema; cost_usd added (BOOT.12), optional; baseline.partial, first_pass and repairs added, optional; ci added, optional.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-finished.schema.yaml
+title: "payload: bootstrap.finished"
+type: object
+additionalProperties: false
+required: [state, duration_ms, write, raised, findings_open]
+properties:
+  state: { type: string, enum: [finished, failed] }
+  outcome: { $ref: "../vocabulary.schema.yaml#/$defs/bootstrap_outcome" }
+  duration_ms: { type: integer, minimum: 0 }
+  # Whether the proven recipe was asked to be written on the policy branch.
+  write: { type: boolean }
+  persisted:
+    type: object
+    additionalProperties: false
+    required: [committed, holdout_runners]
+    properties:
+      committed: { type: boolean }
+      holdout_runners: { type: array, items: { type: string } }
+  not_written: { type: string, maxLength: 500 }
+  raised:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id]
+      properties:
+        id: { type: string }
+        ticket: { type: string }
+  findings_open: { type: integer, minimum: 0 }
+  baseline:
+    type: object
+    additionalProperties: false
+    required: [tests_ran, total, failing, flaky]
+    properties:
+      tests_ran: { type: boolean }
+      total: { type: integer, minimum: 0 }
+      failing: { type: integer, minimum: 0 }
+      flaky: { type: integer, minimum: 0 }
+      # The tests were cut off at the sample limit: install and build passed and tests ran, but not the whole suite.
+      partial: { type: boolean }
+  # Whether the first probe of the recipe as seeded converged with no repair, and how many repairs were applied: the measure of "works first time".
+  first_pass: { type: boolean }
+  repairs: { type: integer, minimum: 0 }
+  # What the repository's own CI showed on its default branch, read after a proof that converged: the tests are
+  # sampled, so the whole suite's result is the CI's. `unavailable` says why it could not be read.
+  ci:
+    type: object
+    additionalProperties: false
+    required: [state]
+    properties:
+      state: { type: string, enum: [read, unavailable] }
+      commit: { type: string, minLength: 7 }
+      passing: { type: integer, minimum: 0 }
+      failing: { type: integer, minimum: 0 }
+      failing_names: { type: array, items: { type: string } }
+      reason: { type: string, maxLength: 300 }
+  failure_mode: { type: string }
+  # What the repair sessions cost on the project's (on the platform, the organization's) own model key (BOOT.12).
+  cost_usd: { type: number, minimum: 0 }
+  detail: { type: string, maxLength: 500 }

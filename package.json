@@ -1,0 +1,94 @@
+{
+  "name": "@terafactory/terafactory",
+  "version": "0.1.0-alpha.4",
+  "description": "Autonomous software factory you run yourself — installs into any repo via npx; plans, builds with your coding agents, verifies against typed gates, certifies with evidence, releases under policy.",
+  "keywords": [
+    "ai",
+    "agents",
+    "automation",
+    "autonomous",
+    "bmad",
+    "cli",
+    "sdlc",
+    "workflow"
+  ],
+  "homepage": "https://github.com/aiagentpro/terafactory",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiagentpro/terafactory.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aiagentpro/terafactory/issues"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "bin": {
+    "terafactory": "cli/bin/terafactory.mjs"
+  },
+  "files": [
+    "cli/bin/",
+    "cli/src/",
+    "factory/",
+    "packs/",
+    "!packs/*/conformance/",
+    "examples/demo-spec/",
+    "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md",
+    "docs/quickstart.md",
+    "docs/connect-a-tracker.md",
+    "docs/credentials.md",
+    "docs/troubleshooting.md",
+    "docs/concepts.md",
+    "docs/cli-reference.md"
+  ],
+  "scripts": {
+    "generate:types": "node scripts/generate-types.mjs",
+    "docs:credentials": "node --import tsx scripts/credentials-doc.mjs",
+    "bench:routing": "node --import tsx scripts/bench-routing-lift.ts",
+    "lint": "eslint cli tests floor-client scripts",
+    "lint:shell": "shellcheck $(find factory/adapters factory/skills -name '*.sh' 2>/dev/null) 2>/dev/null || true",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --import ./tests/support/no-real-agents.ts --test --test-concurrency=1 $(find tests -name '*.test.ts' -o -name '*.test.tsx')",
+    "test:integration": "TERA_INTEGRATION=1 node --import tsx --test --test-concurrency=1 $(find tests/integration -name '*.test.ts')",
+    "ci": "npm run typecheck && npm run lint && npm test",
+    "ci:quick": "bash scripts/quick-ci.sh",
+    "publish:dry-run": "npm pack --dry-run",
+    "build:floor:open": "node --import tsx scripts/build-floor.ts",
+    "notices": "node --import tsx scripts/third-party-notices.ts",
+    "try": "bash scripts/try-local.sh",
+    "try:proof": "bash scripts/check-proof.sh"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "openid-client": "6.8.8",
+    "pdfkit": "0.17.2",
+    "pg": "8.23.1",
+    "qrcode-svg": "1.1.0",
+    "tsx": "^4.19.2",
+    "unpdf": "1.8.1",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@types/jsdom": "21.1.7",
+    "@types/node": "^22.10.0",
+    "@types/pdfkit": "0.17.7",
+    "@types/pg": "8.23.1",
+    "@types/qrcode-svg": "1.1.5",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "axe-core": "4.13.0",
+    "esbuild": "0.28.2",
+    "eslint": "^9.17.0",
+    "geist": "1.7.2",
+    "jsdom": "26.1.0",
+    "json-schema-to-typescript": "^15.0.3",
+    "preact": "10.29.8",
+    "preact-render-to-string": "6.7.0",
+    "typescript": "^5.7.2"
+  }
+}

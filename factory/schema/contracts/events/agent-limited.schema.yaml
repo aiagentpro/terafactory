@@ -1,0 +1,17 @@
+# An agent's account hit a usage limit during one of the unit's sessions
+#: the agent is set aside until `until`, and the unit is handed to
+# `handed_to`, the next ready agent policy names (factory.fallback), or to
+# none when every one is limited, in which case it halts agent_limit.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/agent-limited.schema.yaml
+title: "payload: agent.limited"
+type: object
+additionalProperties: false
+required: [agent, station, until, handed_to]
+properties:
+  agent: { type: string, minLength: 1 }
+  station: { type: string, minLength: 1 }
+  until: { type: string, format: date-time }
+  handed_to: { type: ["string", "null"] }

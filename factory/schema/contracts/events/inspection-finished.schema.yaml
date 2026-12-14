@@ -1,0 +1,57 @@
+# The inspector station's session for a unit ended (FR-INSPECT-01,
+# ADR-065, design.md §9.12): which holdout tests it left under its write
+# scope, whether it drafted the criteria, and what it wrote outside the
+# scope (discarded). Names only; a holdout test's source is never in an event.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/inspection-finished.schema.yaml
+title: "payload: inspection.finished"
+type: object
+additionalProperties: false
+required: [station, result, tests, drafted_criteria, out_of_scope]
+properties:
+  station: { type: string, pattern: "^[a-z][a-z0-9_-]{0,31}$" }
+  # The agent that filled the station, when it names one (its badge on the card).
+  agent: { $ref: "../vocabulary.schema.yaml#/$defs/agent_id" }
+  result: { type: string, enum: [written, failed] }
+  # The criteria a holdout test was written for.
+  tests:
+    type: array
+    items: { type: string, minLength: 1 }
+  drafted_criteria: { type: boolean }
+  # Paths the inspector wrote outside its write scope; discarded, never used.
+  out_of_scope:
+    type: array
+    items: { type: string, minLength: 1 }
+  failure_mode: { type: string, minLength: 1 }
+  detail: { type: string, maxLength: 500 }
+  # Lines read as the ticket's own criteria that the inspector set aside as not criteria, with why.
+  set_aside:
+    type: array
+    maxItems: 20
+    items:
+      type: object
+      additionalProperties: false
+      required: [line, why]
+      properties:
+        line: { type: integer, minimum: 1 }
+        why: { type: string, minLength: 1, maxLength: 500 }
+  # What made the inspector look at its proofs again, when something did (291, 392, 394, 485): the builder
+  # declined them, they call an interface nobody named, the builder was stuck on them, they error before any assertion,
+  # or one failed the same way on two attempts with a change in between, or they could not run in a fresh copy (ADR-097).
+  # Additive: unsound, a second agent asked to correct proofs the first left proving nothing on the base.
+  objection: { type: string, enum: [builder, verification, stuck, test_error, repeated, environment, unsound] }
+  # The objection was put to the session that wrote the proofs, resumed, rather than to a fresh one (QA 2026-10-16).
+  resumed: { type: boolean }
+  # What the inspection's sessions cost together, its correction turns included, priced as a builder attempt is (QA 2026-10-16).
+  cost:
+    type: object
+    additionalProperties: false
+    required: [tokens_in, tokens_out, usd]
+    properties:
+      tokens_in: { type: integer, minimum: 0 }
+      tokens_out: { type: integer, minimum: 0 }
+      usd: { type: number, minimum: 0 }
+      # Absent when any session's dollars are unknown (the agent reports none and the rate card has no price), so 0 never reads as free.
+      usd_source: { $ref: "../vocabulary.schema.yaml#/$defs/usd_source" }
+  # How long the session and its checks took, for the unit's time per stage.
+  duration_ms: { type: integer, minimum: 0 }

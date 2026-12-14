@@ -1,0 +1,12 @@
+[
+  { "case": "oidc provider with no oidc block", "doc": { "provider": "oidc" } },
+  { "case": "unknown provider", "doc": { "provider": "saml" } },
+  { "case": "membership role that is no role id (a well-formed id no one defined is refused by the floor, KT-327)", "doc": {
+    "provider": "local",
+    "membership": { "source": "static", "static": [ { "id": "x", "roles": ["Super Admin!"] } ] }
+  } },
+  { "case": "custom role copying no built-in role", "doc": {
+    "provider": "local",
+    "membership": { "source": "static", "custom_roles": [ { "id": "tech_lead", "name": "Tech Lead", "from": "superadmin" } ], "static": [] }
+  } }
+]

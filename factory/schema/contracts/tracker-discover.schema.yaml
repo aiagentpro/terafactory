@@ -1,0 +1,42 @@
+# What a tracker's credentials can see (FR-INTAKE-01): the output
+# of tera_tracker_discover, from which the floor's Connections page fills in
+# the project, the assignee and the statuses a person would otherwise type.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/tracker-discover.schema.yaml
+title: Tracker discovery
+type: object
+additionalProperties: false
+required: [ok, operation, account, projects, project, statuses]
+properties:
+  ok: { const: true }
+  operation: { const: discover }
+  # The account the token belongs to: the factory's assignee.
+  account:
+    type: object
+    additionalProperties: false
+    required: [id, name]
+    properties:
+      id: { type: string, minLength: 1 }
+      name: { type: string }
+  projects:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [key, name]
+      properties:
+        key: { type: string, minLength: 1 }
+        name: { type: string }
+  # The project the statuses belong to: the one asked for, or the only one; null when there are several and none was asked for.
+  project: { type: ["string", "null"] }
+  statuses:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [name, category]
+      properties:
+        name: { type: string, minLength: 1 }
+        category: { type: string, enum: [new, indeterminate, done, undefined] }

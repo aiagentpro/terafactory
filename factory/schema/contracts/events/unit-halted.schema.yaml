@@ -1,0 +1,45 @@
+# A unit stopped with a typed HALT (factory/guardrails.md §3) and the
+# recoveries it names (ADR-042).
+#
+# Migration history: v1 — initial schema. v1 additive (ADR-093):
+# `question`, the category, questions and what was looked at of a builder's
+# cannot-build.yaml stop, redacted, so Needs a person shows them. v1 additive
+#: `limit`, which limit a budget_exceeded stop hit and how far it got. v1 additive (ADR-097):
+# `factory_build`, the digest of the factory's shipped source that made the stop, so a release since is a change
+# Repair environment can act on.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-halted.schema.yaml
+title: "payload: unit.halted"
+type: object
+additionalProperties: false
+required: [halt_code, gate, loop_count, recovery_actions]
+properties:
+  halt_code:
+    type: string
+    pattern: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)?$"
+  gate: { type: ["string", "null"] }
+  loop_count: { type: integer, minimum: 0 }
+  recovery_actions:
+    type: array
+    minItems: 1
+    items: { $ref: "../vocabulary.schema.yaml#/$defs/recovery_action" }
+  question: { $ref: "#/$defs/question" }
+  limit: { type: string, minLength: 1, maxLength: 200 }
+  # Additive (ADR-110): a project's first change, held because no check existed yet, with no pull request to merge it from; a person merges it on the floor.
+  first_change: { type: boolean, const: true }
+  # Additive (ADR-112): a change not certified on a project with no git host, so no pull request to merge it from; a person may review and merge it on the floor.
+  merge_here: { type: boolean, const: true }
+  # Additive: not certified only because its checks could not run where it ran (a tool or install the sandbox lacked); the change was not shown wrong, and checking it again is the step.
+  checks_unrun: { type: boolean, const: true }
+  # Additive: not certified only because its compliance documents wait for a person (drafted, confirmed or written on the Compliance page); the change is built and checked, and checking it again after them is the step.
+  documents_pending: { type: boolean, const: true }
+  factory_build: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+$defs:
+  question:
+    type: object
+    additionalProperties: false
+    required: [category, questions, looked_at]
+    properties:
+      category: { $ref: "../vocabulary.schema.yaml#/$defs/question_category" }
+      questions: { type: array, minItems: 1, items: { type: string, minLength: 1, maxLength: 500 } }
+      looked_at: { type: array, minItems: 1, items: { type: string, minLength: 1, maxLength: 300 } }

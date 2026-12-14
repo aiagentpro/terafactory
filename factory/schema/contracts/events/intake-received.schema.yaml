@@ -1,0 +1,20 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/intake-received.schema.yaml
+title: "payload: intake.received"
+type: object
+additionalProperties: false
+required: [source_key]
+properties:
+  # '<kind>:<external id>' (design.md §7.2, FR-INTAKE-01).
+  source_key: { type: string, pattern: "^(tracker|spec|brief|event):.+$" }
+  # The delivery that created the run (webhook delivery id, poll tick), when known.
+  delivery_id: { type: string, minLength: 1 }
+  # Additive (W7-AUTH-005): the title, redacted, and who asked for and is assigned the work,
+  # as the tracker names them (or the floor identity that added it); membership maps them (design.md §13.3).
+  title: { type: string, minLength: 1 }
+  # Additive (FR-FLOOR-01): the ticket's link in its tracker, when the tracker reports one.
+  url: { type: string, pattern: "^https?://" }
+  requester: { type: ["string", "null"] }
+  assignees: { type: array, items: { type: string, minLength: 1 } }
+  # Keys of the tickets blocking this one (W6-FLOOR-003, the DAG and "Waits on").
+  blocked_by: { type: array, items: { type: string, minLength: 1 } }

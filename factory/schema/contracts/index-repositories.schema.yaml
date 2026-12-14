@@ -1,0 +1,28 @@
+# The repositories `terafactory index` reads (FR-AUDIT-01,
+# FR-CERT-04, design.md §9.13). A file the auditor passes with --repos;
+# each repository keeps its own certificates and audit trail, and the index
+# only reads them. Paths are relative to this file.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/index-repositories.schema.yaml
+title: Index repositories
+type: object
+additionalProperties: false
+required: [schema_version, repositories]
+properties:
+  schema_version: { type: integer, const: 1 }
+  repositories:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [path]
+      properties:
+        # A local clone; its own trusted policy ref decides which keys verify its certificates.
+        path: { type: string, minLength: 1 }
+        # How the index names it (default: the directory name); unique across the list.
+        name: { type: string, pattern: "^[A-Za-z0-9._-]{1,100}$" }
+        # The trusted policy ref, as `certify verify --policy-ref` takes it (default: the remote's default branch).
+        policy_ref: { type: string, minLength: 1 }

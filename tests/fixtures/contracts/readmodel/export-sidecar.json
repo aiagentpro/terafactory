@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "export_id": "01J9EXPT0001",
+  "run_id": "01J9RUN00001",
+  "unit_id": "KT-104",
+  "audience": "auditor",
+  "generated_at": "2026-09-25T10:20:00Z",
+  "redaction_applied": true,
+  "certificate": { "certificate_id": "01J9CERT0001", "verdict": "CERTIFIED", "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" },
+  "evidence_digests": [
+    { "gate_id": "ci.unit_tests", "evidence_id": "01J9EVID0001", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+  ],
+  "content_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

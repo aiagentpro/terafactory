@@ -1,0 +1,51 @@
+# JSON Schema for a Run — one intake through to a terminal outcome.
+# Frozen contract (W1-CONTRACT-001). Design: docs/design.md §7.1, §7.5.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/run.schema.yaml
+title: Run
+description: >
+  One intake source (ticket assignment, brief, spec, or policy event)
+  through to run.terminal. Owns a budget ledger and zero or more units.
+type: object
+additionalProperties: false
+required: [schema_version, run_id, source_key, status, created_at]
+properties:
+  schema_version:
+    type: integer
+    const: 1
+  run_id:
+    type: string
+    minLength: 1
+    description: ULID.
+  source_key:
+    type: string
+    minLength: 1
+    description: "'<kind>:<external id>' — enforced unique for idempotent intake (FR-INTAKE-01)."
+  policy_digest:
+    type: string
+    pattern: "^sha256:[0-9a-f]{64}$"
+  status:
+    type: string
+    enum: [in_progress, terminal]
+  terminal_state:
+    type: ["string", "null"]
+    enum: [released, halted, superseded, null]
+  budget:
+    type: object
+    additionalProperties: false
+    properties:
+      tokens_used: { type: integer, minimum: 0, default: 0 }
+      usd_used: { type: number, minimum: 0, default: 0 }
+      wall_clock_seconds: { type: integer, minimum: 0, default: 0 }
+  unit_ids:
+    type: array
+    items: { type: string }
+    default: []
+  created_at:
+    type: string
+    format: date-time
+  ended_at:
+    type: ["string", "null"]
+    format: date-time

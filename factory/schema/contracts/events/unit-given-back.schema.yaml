@@ -1,0 +1,16 @@
+# A person gave the unit's ticket back: the unit ended without
+# being built, its ticket was returned to the tracker's backlog, and its
+# pull request closed. The unit is superseded; sending the ticket again
+# starts a new run. `by` is the person, `reason` why, as they wrote it
+# (redacted).
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-given-back.schema.yaml
+title: "payload: unit.given_back"
+type: object
+additionalProperties: false
+required: [by, reason]
+properties:
+  by: { type: string, minLength: 1 }
+  reason: { type: string, minLength: 1, maxLength: 2000 }

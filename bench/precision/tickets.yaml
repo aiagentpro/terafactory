@@ -1,0 +1,241 @@
+# The precision benchmark's tickets: each is given, word for word,
+# to the agent alone and to the terafactory loop. `scope` is where the change
+# belongs (tests may be added anywhere under test/); `class` groups results.
+# Every ticket has a hidden judge in judge/<id>.test.js and a reference
+# solution in reference/<id>/, checked by tests/bench/precision-corpus.test.ts.
+schema_version: 1
+tickets:
+  - id: PB-01
+    class: feature
+    scope: [src/money.js]
+    title: Format euros
+    description: |
+      formatMoney should support EUR.
+
+      Acceptance criteria
+      - formatMoney(1234, "EUR") returns "12,34 €": comma as the decimal separator and the € sign after the amount, separated by a space
+      - USD and GBP keep their current format
+
+  - id: PB-02
+    class: feature
+    scope: [src/cart.js, src/index.js]
+    title: Tax on a cart
+    description: |
+      Add cartTax(items, rate) to the public API: the tax on a cart's total at `rate` (0.2 is 20%).
+
+      Acceptance criteria
+      - The result is integer cents, rounded half up (an exact half rounds away from zero)
+      - An empty cart has 0 tax
+      - A negative rate throws a RangeError
+
+  - id: PB-03
+    class: feature
+    scope: [src/text.js, src/index.js]
+    title: Truncate text
+    description: |
+      Add truncate(text, max) to the public API for product names in narrow layouts.
+
+      Acceptance criteria
+      - Text of at most `max` characters is returned unchanged
+      - Longer text is cut at the last space at or before `max - 1` characters, trailing spaces removed, and "…" appended, so the result is at most `max` characters
+      - A single word longer than `max` is cut at `max - 1` characters, then "…" appended
+
+  - id: PB-04
+    class: feature
+    scope: [src/dates.js, src/index.js]
+    title: Business days between two dates
+    description: |
+      Add businessDaysBetween(start, end) to the public API.
+
+      Acceptance criteria
+      - Counts the weekdays (Monday to Friday, in UTC) from start, inclusive, to end, exclusive
+      - Returns 0 when end is not after start
+      - Does not change either Date passed in
+
+  - id: PB-05
+    class: feature
+    scope: [src/inventory.js, src/index.js]
+    title: Reserve stock
+    description: |
+      Add reserve(stock, sku, qty) to the public API, and an exported InsufficientStockError class.
+
+      Acceptance criteria
+      - Returns new stock with `qty` taken from `sku`, leaving the stock passed in unchanged
+      - Reserving more than is available throws InsufficientStockError, whose `sku` and `available` properties say which item and how many there were
+      - A sku with no entry has 0 available
+
+  - id: PB-06
+    class: feature
+    scope: [src/csv.js, src/index.js]
+    title: Write CSV
+    description: |
+      Add toCsv(rows) to the public API: rows of fields to CSV text.
+
+      Acceptance criteria
+      - Fields are joined with commas and rows with "\n", with a final "\n"
+      - A field containing a comma, a double quote or a newline is wrapped in double quotes, with each double quote inside doubled
+      - Numbers are written as their plain string form
+
+  - id: PB-07
+    class: feature
+    scope: [src/money.js, src/index.js]
+    title: Parse money
+    description: |
+      Add parseMoney(text) to the public API: a dollar amount as typed by a person, to integer cents.
+
+      Acceptance criteria
+      - "$1,234.50" gives 123450; "12" gives 1200; "0.5" gives 50
+      - A leading minus sign is kept: "-$3.10" gives -310
+      - Text that is not an amount (for example "abc" or "1.234") throws a TypeError
+
+  - id: PB-08
+    class: feature
+    scope: [src/cart.js, src/index.js]
+    title: Merge carts
+    description: |
+      Add mergeCarts(a, b) to the public API, for a guest cart joining a signed-in one.
+
+      Acceptance criteria
+      - Items with the same sku are combined into one, their quantities added; the price is taken from the first cart that has the sku
+      - Items keep the order in which their sku first appears, cart a before cart b
+      - Neither cart passed in is changed
+
+  - id: PB-09
+    class: bugfix
+    scope: [src/cart.js]
+    title: Discounts produce fractions of a cent
+    description: |
+      applyDiscount(999, 15) returns 849.15. Totals are always integer cents.
+
+      Acceptance criteria
+      - The discounted total is rounded half up to whole cents: applyDiscount(999, 15) is 849
+      - A discount over 100% never gives a negative total; it gives 0
+      - A negative percentage throws a RangeError
+
+  - id: PB-10
+    class: bugfix
+    scope: [src/text.js]
+    title: Slugs with repeated or edge dashes
+    description: |
+      slugify("  Hello,  World! ") returns "--hello---world--". Slugs must be clean.
+
+      Acceptance criteria
+      - Runs of characters that are not letters or digits become one dash
+      - A slug never starts or ends with a dash
+      - slugify("  Hello,  World! ") returns "hello-world"
+
+  - id: PB-11
+    class: bugfix
+    scope: [src/csv.js]
+    title: CSV with quoted commas
+    description: |
+      parseCsv splits a quoted field that contains a comma into two fields.
+
+      Acceptance criteria
+      - A field wrapped in double quotes may contain commas: 'a,"b,c",d' parses to ["a", "b,c", "d"]
+      - A doubled double quote inside a quoted field is one double quote: '"say ""hi"""' parses to ['say "hi"']
+      - Plain rows parse as before
+
+  - id: PB-12
+    class: bugfix
+    scope: [src/dates.js]
+    title: Weekends depend on the machine's time zone
+    description: |
+      isWeekend reads the local day, so the same instant is a weekend on one server and not another.
+
+      Acceptance criteria
+      - isWeekend decides by the date's UTC day: 2026-01-03T23:30:00Z (a Saturday in UTC) is a weekend whatever the machine's time zone
+      - 2026-01-05T00:30:00Z (a Monday in UTC) is not
+
+  - id: PB-13
+    class: bugfix
+    scope: [src/inventory.js]
+    title: Restocking a negative quantity
+    description: |
+      restock(stock, "a", -5) lowers stock. A restock only ever adds.
+
+      Acceptance criteria
+      - A quantity that is not a positive whole number (zero, negative, or a fraction) throws a RangeError
+      - The stock passed in is unchanged when it throws
+
+  - id: PB-14
+    class: bugfix
+    scope: [src/money.js]
+    title: Negative amounts show the sign after the symbol
+    description: |
+      formatMoney(-500) returns "$-5.00".
+
+      Acceptance criteria
+      - A negative amount puts the minus sign before the symbol: formatMoney(-500) is "-$5.00" and formatMoney(-5, "GBP") is "-£0.05"
+      - Positive amounts are unchanged
+
+  - id: PB-15
+    class: removal
+    scope: [src/cart.js, src/index.js]
+    title: Remove legacyTotal
+    description: |
+      legacyTotal is unused and confuses callers. Remove it.
+
+      Acceptance criteria
+      - legacyTotal is no longer exported from the public API
+      - No source file under src/ defines or mentions legacyTotal
+      - cartTotal and applyDiscount behave as before
+
+  - id: PB-16
+    class: removal
+    scope: [src/config.js]
+    title: Retire SHOP_LEGACY_MODE
+    description: |
+      Legacy mode was switched off for good. Retire its setting.
+
+      Acceptance criteria
+      - loadConfig ignores SHOP_LEGACY_MODE, and the config it returns has no legacyMode key
+      - No source file under src/ mentions SHOP_LEGACY_MODE or legacyMode
+      - currency and taxRate are read as before
+
+  - id: PB-17
+    class: removal
+    scope: [src/legacy.js, src/index.js]
+    title: Delete the legacy module
+    description: |
+      src/legacy.js only holds legacyRound, which nothing calls. Delete the module.
+
+      Acceptance criteria
+      - src/legacy.js no longer exists
+      - legacyRound is no longer exported from the public API
+      - Every other export is unchanged
+
+  - id: PB-18
+    class: behaviour
+    scope: [src/config.js]
+    title: Config cannot be changed after loading
+    description: |
+      Code changed the loaded config in place and broke later readers.
+
+      Acceptance criteria
+      - loadConfig returns a frozen object: assigning to one of its keys throws in strict mode
+      - Two calls return objects that do not share state
+      - The defaults themselves cannot be changed through a returned config
+
+  - id: PB-19
+    class: behaviour
+    scope: [src/money.js, src/cart.js, src/index.js]
+    title: Rename sumCents to addCents
+    description: |
+      sumCents is renamed addCents across the library.
+
+      Acceptance criteria
+      - addCents is exported from the public API and adds amounts in cents as sumCents did
+      - sumCents is no longer exported, and no source file under src/ mentions it
+      - cartTotal gives the same results
+
+  - id: PB-20
+    class: behaviour
+    scope: [src/dates.js]
+    title: addDays changes the date passed in
+    description: |
+      addDays changes its argument, so a caller's date moves too.
+
+      Acceptance criteria
+      - addDays returns a new Date and leaves the one passed in unchanged
+      - The returned date is the same instant as before plus the days

@@ -1,0 +1,14 @@
+# Payload of bootstrap.converged (BOOT.6, docs/bootstrap-loop.md §12): the project's own exit codes agree: the environment is proven.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-converged.schema.yaml
+title: "payload: bootstrap.converged"
+type: object
+additionalProperties: false
+required: [outcome, iterations, recipe_digest]
+properties:
+  outcome: { $ref: "../vocabulary.schema.yaml#/$defs/bootstrap_outcome" }
+  iterations: { type: integer, minimum: 0 }
+  recipe_digest: { type: string, minLength: 1 }

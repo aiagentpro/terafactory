@@ -1,0 +1,389 @@
+# The read model — a pure fold of an event sequence. Frozen contract
+# (W1-CONTRACT-008). Design: docs/design.md §8.4. Every projection
+# (status, board, unit detail, timeline, cost, throughput, export) is
+# a pure function of (events, policy) that reads this shape; nothing
+# ever writes it directly (FR-FLOOR-04).
+#
+# Migration history: v1 — initial schema. v1.1 (additive, W5-EVT-002):
+# policy_digest and last_event_id may be null (a run before its policy
+# resolves; a floor with no events yet), and optional unit `halt`,
+# `autonomy` (with held_today), `agents`, `recent_certificates`, `merge_queue`
+# and `line`
+# projections for the floor (design.md §8.4, §13.7). v1.2 (additive,
+# W7-AUTH-005): run `title`, `requester` and `assignees` from intake, the
+# recorded facts the relationship grants read (§13.3). v1.3 (additive,
+# W6-FLOOR-003): `throughput.daily`, run `blocked_by`, unit `created_at`,
+# `halt.at`, attempt `ended_at` and `duration_ms`, for the andon inbox,
+# DAG, timeline and throughput views (§13.7). v1.4 (additive): `throughput.weekly`,
+# this week against last, for the header's and the manager's week-over-week change.
+# v1.5 (additive, FR-FLOOR-01): run `url`, the ticket's link in its tracker, so a
+# unit links to its ticket wherever the floor shows it, not only in Backlog.
+# v1.6 (additive, ADR-071): decision reasons criterion_not_independent and
+# criterion_passes_on_base.
+# v1.7 (additive): attempt cost `usd_source`, so priced dollars never read as reported.
+# v1.8 (additive): unit `halt.question`, what a builder's stop asks, for Needs a person.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/factory-state.schema.yaml
+title: FactoryState
+type: object
+additionalProperties: false
+required: [runs, units, frontier, wip, throughput, projection]
+properties:
+  runs:
+    type: object
+    description: Keyed by run_id.
+    additionalProperties: { $ref: "#/$defs/run_summary" }
+  units:
+    type: object
+    description: Keyed by unit_id.
+    additionalProperties: { $ref: "#/$defs/unit_summary" }
+  frontier:
+    type: array
+    description: Ordered ready units, from the unit graph and conflict edges (§11.3).
+    items: { type: string }
+  wip:
+    type: object
+    description: Keyed by station.
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [active, limit]
+      properties:
+        active: { type: integer, minimum: 0 }
+        limit: { type: ["integer", "null"], minimum: 0 }
+  throughput:
+    type: object
+    additionalProperties: false
+    required: [certified_per_day, released_per_day, cost_per_certified_change_usd]
+    properties:
+      certified_per_day: { type: number, minimum: 0 }
+      released_per_day: { type: number, minimum: 0 }
+      cost_per_certified_change_usd: { type: number, minimum: 0 }
+      certified_total:
+        type: integer
+        minimum: 0
+        description: Certified changes on record, all time; the anchor for the day's count.
+      daily:
+        type: array
+        description: The seven 24-hour windows before the projection clock, oldest first.
+        items:
+          type: object
+          additionalProperties: false
+          required: [ends_at, certified, released, held, usd]
+          properties:
+            ends_at: { type: string, format: date-time }
+            certified: { type: integer, minimum: 0 }
+            released: { type: integer, minimum: 0 }
+            held: { type: integer, minimum: 0 }
+            usd: { type: number, minimum: 0, description: "Agent cost of the attempts that finished in the window." }
+      weekly:
+        type: object
+        description: The 7 days before the projection clock and the 7 before those.
+        additionalProperties: false
+        required: [current, previous]
+        properties:
+          current: { $ref: "#/$defs/week" }
+          previous: { $ref: "#/$defs/week" }
+  projection:
+    type: object
+    additionalProperties: false
+    required: [last_event_id, age_ms]
+    properties:
+      last_event_id: { type: ["string", "null"], minLength: 1 }
+      age_ms: { type: integer, minimum: 0 }
+  autonomy:
+    type: object
+    description: How much the line needed people, for the floor header (design.md §13.7).
+    additionalProperties: false
+    required: [last_operator_action_at, operator_actions_today, certified_today, certified_unattended_today, held_today]
+    properties:
+      last_operator_action_at: { type: ["string", "null"], format: date-time }
+      operator_actions_today: { type: integer, minimum: 0 }
+      certified_today: { type: integer, minimum: 0 }
+      certified_unattended_today:
+        type: integer
+        minimum: 0
+        description: Units certified in the window with no operator_action on the unit.
+      held_today:
+        type: integer
+        minimum: 0
+        description: Units whose latest certify decision in the window was not CERTIFIED (held at the policy gate).
+  agents:
+    type: object
+    description: Keyed by agent id, every agent that has worked the line in any station (the harness actor on attempt.finished, or the agent on inspection.finished).
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [units_working, certified, first_pass_certified, cost_per_certified_change_usd, inspected]
+      properties:
+        units_working: { type: integer, minimum: 0 }
+        certified: { type: integer, minimum: 0 }
+        inspected:
+          type: integer
+          minimum: 0
+          description: Inspections this agent finished on other agents' work.
+        first_pass_certified:
+          type: integer
+          minimum: 0
+          description: Certified units that needed exactly one attempt.
+        cost_per_certified_change_usd: { type: number, minimum: 0 }
+  recent_certificates:
+    type: array
+    description: Newest certify.decided outcomes first, for the signed-history strip.
+    items:
+      type: object
+      additionalProperties: false
+      required: [unit_id, run_id, verdict, self_certified, certificate_id, agent, event_id, ts]
+      properties:
+        unit_id: { type: string, minLength: 1 }
+        run_id: { type: string, minLength: 1 }
+        verdict: { $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }
+        self_certified: { type: boolean }
+        certificate_id: { type: ["string", "null"] }
+        agent: { type: ["string", "null"] }
+        event_id: { type: string, minLength: 1 }
+        ts: { type: string, format: date-time }
+  line:
+    type: object
+    description: Whether a person stopped the whole line, from the latest line-level operator_action (stop_line, or recover with target line).
+    additionalProperties: false
+    required: [stopped, by, at]
+    properties:
+      stopped: { type: boolean }
+      by: { type: ["string", "null"] }
+      at: { type: ["string", "null"], format: date-time }
+  merge_queue:
+    type: array
+    description: Units queued to merge, in rank order.
+    items:
+      type: object
+      additionalProperties: false
+      required: [unit_id, rank, state]
+      properties:
+        unit_id: { type: string, minLength: 1 }
+        rank: { type: integer, minimum: 0 }
+        state: { type: string, enum: [queued, rebased] }
+$defs:
+  week:
+    type: object
+    additionalProperties: false
+    required: [certified, cost_per_certified_change_usd]
+    properties:
+      certified: { type: integer, minimum: 0 }
+      cost_per_certified_change_usd: { type: ["number", "null"], minimum: 0, description: "Mean agent cost of the changes certified in the week; null when none were." }
+  run_summary:
+    type: object
+    additionalProperties: false
+    required: [source, status, policy_digest, budget, started_at]
+    properties:
+      source: { type: string, minLength: 1 }
+      status: { type: string, enum: [in_progress, terminal] }
+      policy_digest: { type: ["string", "null"], pattern: "^sha256:[0-9a-f]{64}$" }
+      budget:
+        type: object
+        additionalProperties: false
+        properties:
+          tokens_used: { type: integer, minimum: 0 }
+          usd_used: { type: number, minimum: 0 }
+          wall_clock_seconds: { type: integer, minimum: 0 }
+      started_at: { type: string, format: date-time }
+      ended_at: { type: ["string", "null"], format: date-time }
+      title: { type: ["string", "null"], description: "The ticket, brief or spec title at intake, redacted." }
+      url: { type: string, pattern: "^https?://", description: "The ticket's link in its tracker, as the tracker reported it (intake.received, intake.relationship_changed); absent for briefs, specs and trackers without links." }
+      requester: { type: ["string", "null"], description: "Who asked for the work, as the tracker or floor named them (intake.received, intake.relationship_changed)." }
+      assignees:
+        type: array
+        description: People assigned besides terafactory's own account.
+        items: { type: string, minLength: 1 }
+      blocked_by:
+        type: array
+        description: Keys of the tickets the tracker says block this one, as last delivered.
+        items: { type: string, minLength: 1 }
+  unit_summary:
+    type: object
+    additionalProperties: false
+    required: [run_id, state, station]
+    properties:
+      run_id: { type: string, minLength: 1 }
+      state: { $ref: "vocabulary.schema.yaml#/$defs/unit_state" }
+      station: { $ref: "vocabulary.schema.yaml#/$defs/station" }
+      created_at: { type: string, format: date-time, description: "The unit's first event." }
+      halted_from: { $ref: "vocabulary.schema.yaml#/$defs/unit_state" }
+      halt:
+        type: object
+        description: The latest unit.halted payload while the unit is halted, for the andon lane.
+        additionalProperties: false
+        required: [halt_code, gate, loop_count, recovery_actions]
+        properties:
+          halt_code: { type: string, minLength: 1 }
+          gate: { type: ["string", "null"] }
+          loop_count: { type: integer, minimum: 0 }
+          recovery_actions:
+            type: array
+            items: { $ref: "vocabulary.schema.yaml#/$defs/recovery_action" }
+          at: { type: string, format: date-time }
+          question: { $ref: "events/unit-halted.schema.yaml#/$defs/question" }
+          # Additive: the limit a budget_exceeded stop hit, in words, with how far it got.
+          limit: { type: string, minLength: 1, maxLength: 200 }
+          # Additive (ADR-110): a first change with no pull request, which a person merges on the floor.
+          first_change: { type: boolean, const: true }
+          # Additive (ADR-112): not certified with no pull request to merge it from; a person may merge it on the floor.
+          merge_here: { type: boolean, const: true }
+          # Additive: not certified only because its checks could not run where it ran; checking it again is the step.
+          checks_unrun: { type: boolean, const: true }
+          # Additive: not certified only because its compliance documents wait for a person (drafted, confirmed or written on the Compliance page); the change is built and checked, and checking it again after them is the step.
+          documents_pending: { type: boolean, const: true }
+      agent:
+        type: string
+        description: The harness actor id of the unit's latest attempt.
+      # Additive: why a queued or planned unit has not started yet, from its latest unit.waiting event.
+      waiting:
+        type: object
+        additionalProperties: false
+        required: [reason]
+        properties:
+          reason: { type: string, enum: [queued, blocker, fix, slot, overlap] }
+          position: { type: integer, minimum: 1 }
+          ahead: { type: array, items: { type: string } }
+          on: { type: array, items: { type: string } }
+          # Additive: for an overlap, the paths the tickets share.
+          paths: { type: array, items: { type: string } }
+      # Additive: why harness: auto chose the unit's agent, from its routing.decided event.
+      routing:
+        type: object
+        additionalProperties: false
+        required: [agent, class, reason]
+        properties:
+          agent: { type: string, minLength: 1 }
+          class: { type: string, minLength: 1 }
+          reason: { type: string, minLength: 1 }
+      # Additive: the inspector station that worked the unit alongside the builder, from inspection.finished.
+      inspector:
+        type: object
+        additionalProperties: false
+        required: [station, result]
+        properties:
+          station: { type: string, minLength: 1 }
+          agent: { type: string, minLength: 1 }
+          result: { type: string, enum: [written, failed] }
+      blocked_by:
+        type: array
+        description: Recorded blockers on this floor that are not certified or released yet.
+        items: { type: string }
+      # Additive: the attempt the agent is working on now, only while the unit is building.
+      current_attempt: { type: integer, minimum: 1 }
+      # Additive: building, but no agent, check or pull request since it entered building (a resume on a stopped line).
+      awaiting_start: { type: boolean }
+      # Additive: resumed by the sign-off its hold waited for, so its checked commit is being certified, not built again.
+      certifying_signed: { type: boolean }
+      # Additive: the agent that drafted the criteria approved for it, so a queued card says they are ready before a worker is.
+      criteria_drafted_by: { type: string, minLength: 1 }
+      # Additive: the agent's latest redacted activity line, only while the unit is building. Field class redacted_transcript.
+      activity:
+        type: object
+        additionalProperties: false
+        required: [kind, text, at]
+        properties:
+          kind: { type: string, enum: [message, command, file_change, tool_call] }
+          text: { type: string, minLength: 1, maxLength: 300 }
+          at: { type: string, format: date-time }
+      # Additive: steps done and in all of the builder's own plan for the running attempt; counts only, the steps are transcript-level.
+      plan_progress:
+        type: object
+        additionalProperties: false
+        required: [done, total]
+        properties:
+          done: { type: integer, minimum: 0 }
+          total: { type: integer, minimum: 1 }
+      # Additive: a halted unit's agent's last stderr lines, redacted; transcript-level, so the board view keeps them only for roles that read the transcript.
+      agent_output:
+        type: array
+        items: { type: string, minLength: 1 }
+      attempts:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [attempt_no, terminal_state]
+          properties:
+            attempt_no: { type: integer, minimum: 1 }
+            terminal_state: { type: string, minLength: 1 }
+            ended_at: { type: string, format: date-time }
+            duration_ms: { type: integer, minimum: 0 }
+            # Additive: what this attempt alone spent, and the gates run on its commit (docs/improvements-plan.md D2).
+            cost:
+              type: object
+              additionalProperties: false
+              properties:
+                tokens_in: { type: integer, minimum: 0 }
+                tokens_out: { type: integer, minimum: 0 }
+                usd: { type: number, minimum: 0 }
+                usd_reported: { type: boolean }
+                usd_source: { $ref: "vocabulary.schema.yaml#/$defs/usd_source" }
+            gates:
+              type: object
+              description: Keyed by gate_id; the attempt's latest result per gate.
+              additionalProperties:
+                type: object
+                additionalProperties: false
+                required: [outcome]
+                properties:
+                  outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                  evidence_id: { type: string }
+      revision:
+        type: object
+        additionalProperties: false
+        properties:
+          commit: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+          tree: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+          base: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+      cost:
+        type: object
+        additionalProperties: false
+        properties:
+          tokens_in: { type: integer, minimum: 0 }
+          tokens_out: { type: integer, minimum: 0 }
+          usd: { type: number, minimum: 0 }
+      gates:
+        type: object
+        description: Keyed by gate_id.
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          required: [outcome]
+          properties:
+            outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+            evidence_id: { type: string }
+      certificate_id: { type: ["string", "null"] }
+      # Additive: why the latest decision was not CERTIFIED, as the certifier's reason kinds (no gate or criterion names); absent once certified or stopped.
+      held_reasons:
+        type: array
+        items: { type: string, enum: [control_not_proven, no_required_gates, unsigned_refused, gate_fail, gate_inconclusive, gate_not_run, criteria_missing, inspection_not_independent, inspection_claim_contradicted, criterion_not_assessed, criterion_test_not_found, criterion_no_test_report, criterion_not_independent, criterion_passes_on_base, criterion_check_fail, criterion_check_inconclusive, criterion_check_not_run] }
+      # Additive: true only when the unit's certificate carries a signature.
+      signed: { type: boolean }
+      # Additive: held only for pack sign-offs, every check its controls name passed: waiting for these roles to sign, not stopped.
+      awaiting_approval:
+        type: object
+        additionalProperties: false
+        required: [roles]
+        properties:
+          roles: { type: array, minItems: 1, items: { type: string, minLength: 1 } }
+          since: { type: string, format: date-time }
+      # Additive: the unit's work reached the default branch: by the factory's merge queue, or outside it (a person or the repository's automation), certified or not.
+      merged:
+        type: object
+        additionalProperties: false
+        required: [by, certified, factory, at]
+        properties:
+          by: { type: ["string", "null"] }
+          certified: { type: boolean }
+          factory: { type: boolean }
+          pr_number: { type: integer, minimum: 1 }
+          at: { type: string, format: date-time }
+      pr:
+        type: ["object", "null"]
+        additionalProperties: false
+        properties:
+          url: { type: string }
+          number: { type: integer }
+      worktree: { type: string }

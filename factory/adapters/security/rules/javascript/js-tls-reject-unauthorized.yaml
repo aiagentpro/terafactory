@@ -1,0 +1,10 @@
+rules:
+  - id: js-tls-reject-unauthorized
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: 'Turning off certificate checks lets anyone on the network read and change the traffic.'
+    metadata: { category: security, cwe: "CWE-295", tera_severity: high }
+    pattern-either:
+      - pattern: |
+          {..., rejectUnauthorized: false, ...}
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"

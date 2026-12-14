@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Fake gh for tracker contract tests: records argv and answers from
+# $FAKE_GH_ROUTES — a JSON list of {"match": "<argv substring>", "body": ...},
+# first match wins — or else $FAKE_GH_RESPONSE.
+set -euo pipefail
+printf '%s\n' "$*" >> "${FAKE_LOG:-/dev/null}"
+if [ "${FAKE_GH_FAIL:-}" = "1" ]; then printf 'HTTP 401: Bad credentials\nplease run gh auth login\n' >&2; exit 1; fi
+# FAKE_GH_FAIL_MESSAGE: an "issue edit" fails with it until "label create" has run (FAKE_GH_FAIL_UNTIL marks that), or always without a marker.
+if [ -n "${FAKE_GH_FAIL_MESSAGE:-}" ]; then
+  case "$*" in
+    "label create"*) [ -n "${FAKE_GH_FAIL_UNTIL:-}" ] && : > "$FAKE_GH_FAIL_UNTIL" ;;
+    *) if [ -z "${FAKE_GH_FAIL_UNTIL:-}" ] || [ ! -e "$FAKE_GH_FAIL_UNTIL" ]; then printf '%s\n' "$FAKE_GH_FAIL_MESSAGE" >&2; exit 1; fi ;;
+  esac
+fi
+if [ -n "${FAKE_GH_ROUTES:-}" ]; then
+  python3 -c "
+import json, sys
+argv = sys.argv[2]
+for r in json.load(open(sys.argv[1])):
+    if r['match'] in argv:
+        print(r['body'] if isinstance(r['body'], str) else json.dumps(r['body'])); break
+else:
+    sys.stderr.write('no route for: ' + argv + '\n'); sys.exit(1)
+" "$FAKE_GH_ROUTES" "$*"
+  exit $?
+fi
+cat "$FAKE_GH_RESPONSE"

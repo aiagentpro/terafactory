@@ -1,0 +1,10 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-pr-opened.schema.yaml
+title: "payload: unit.pr_opened"
+type: object
+additionalProperties: false
+required: [pr_number]
+properties:
+  # The pull request the loop opened or updated for the unit's branch, so the floor can link it before merge.
+  pr_number: { type: integer, minimum: 1 }
+  pr_url: { type: string, minLength: 1 }

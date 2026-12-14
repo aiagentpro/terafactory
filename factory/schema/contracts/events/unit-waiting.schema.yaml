@@ -1,0 +1,21 @@
+# Why a unit taken into the factory has not started yet: its
+# place in the line's queue (queued, `position` 1 is next, `ahead` the
+# tickets before it), a ticket it waits on (blocker), the open fix for a
+# check it needs (fix), a free slot for its agent or runner (slot, `on`
+# naming the agent or runner), or a ticket at work that changes the same
+# code (overlap, `on` naming it and `paths` what they share; ). Recorded by the loop only when it changes;
+# the floor says it in words on the unit's card.
+#
+# Migration history: v1 — initial schema; additive: reason overlap and paths.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-waiting.schema.yaml
+title: "payload: unit.waiting"
+type: object
+additionalProperties: false
+required: [reason]
+properties:
+  reason: { type: string, enum: [queued, blocker, fix, slot, overlap] }
+  position: { type: integer, minimum: 1 }
+  ahead: { type: array, maxItems: 20, items: { type: string, minLength: 1 } }
+  on: { type: array, maxItems: 20, items: { type: string, minLength: 1 } }
+  paths: { type: array, maxItems: 20, items: { type: string, minLength: 1 } }

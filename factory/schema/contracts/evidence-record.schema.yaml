@@ -1,0 +1,76 @@
+# Evidence record. Frozen contract (W1-CONTRACT-003). Design:
+# docs/design.md §9.2. One record per check execution, written
+# atomically before the producer returns.
+#
+# Migration history: v1 — initial schema. v1 additive — station; scope.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/evidence-record.schema.yaml
+title: Evidence record
+type: object
+additionalProperties: false
+required: [schema_version, evidence_id, run_id, unit_id, gate_id, required, outcome, subject, producer, inputs, started_at, finished_at, content_hash]
+properties:
+  schema_version: { type: integer, const: 1 }
+  evidence_id: { type: string, minLength: 1 }
+  trace_id: { type: string }
+  run_id: { type: string, minLength: 1 }
+  unit_id: { type: string, minLength: 1 }
+  attempt_no: { type: ["integer", "null"] }
+  gate_id: { type: string, minLength: 1 }
+  # Additive: the station whose work produced this evidence (ADR-065).
+  station: { type: string, pattern: "^[a-z][a-z0-9_-]{0,31}$" }
+  required: { type: boolean }
+  # Additive (ADR-092): a project check run only on the tests covering the change (narrow), or whole (full).
+  # Absent on gates that cannot be narrowed, which always run whole. A narrow record never certifies.
+  scope: { $ref: "vocabulary.schema.yaml#/$defs/check_scope" }
+  outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+  subject:
+    type: object
+    additionalProperties: false
+    required: [commit, tree]
+    properties:
+      commit: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+      tree: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+      base: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+      repository: { type: string }
+  producer:
+    type: object
+    additionalProperties: false
+    required: [command, tool, environment_id, policy_digest]
+    properties:
+      command: { type: string }
+      tool:
+        type: object
+        additionalProperties: false
+        required: [name, version]
+        properties:
+          name: { type: string }
+          version: { type: string }
+      environment_id: { type: string }
+      policy_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  inputs:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [path_or_uri, digest]
+      properties:
+        path_or_uri: { type: string }
+        digest: { type: string }
+  started_at: { type: string, format: date-time }
+  finished_at: { type: string, format: date-time }
+  freshness_ttl_s: { type: integer, minimum: 0, default: 0 }
+  artifacts:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [kind, uri, digest]
+      properties:
+        kind: { type: string, enum: [report, log, sbom, diff, table] }
+        uri: { type: string }
+        digest: { type: string }
+        media_type: { type: string }
+  summary:
+    type: object
+  content_hash: { type: string, minLength: 1 }

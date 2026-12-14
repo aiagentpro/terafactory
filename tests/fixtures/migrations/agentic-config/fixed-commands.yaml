@@ -1,0 +1,19 @@
+# agentic.config.yaml as setup wrote it before named checks (ADR-066).
+project:
+  name: shop
+  languages: [typescript]
+  default_base: main
+  tracker: none
+  git_host: none
+  commands:
+    install: "cd web && pnpm install --frozen-lockfile"
+    build: ""
+    test_unit: "cd web && pnpm run test --reporter=junit --outputFile.junit=test-results.xml"
+    test_e2e: ""
+    type_check: "cd web && pnpm run typecheck"
+    lint: "cd web && pnpm run lint"
+    smoke_tests: ""
+    test_output_format: junit-xml
+    test_output_path: web/test-results.xml
+certify:
+  required_gates: [command.install, command.type_check, command.lint, command.test_unit]

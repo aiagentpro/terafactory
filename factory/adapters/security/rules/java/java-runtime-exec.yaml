@@ -1,0 +1,9 @@
+rules:
+  - id: java-runtime-exec
+    languages: [java]
+    severity: ERROR
+    message: 'A command built from a value runs whatever the value says; pass the program and arguments separately to ProcessBuilder.'
+    metadata: { category: security, cwe: "CWE-78", tera_severity: high }
+    patterns:
+      - pattern: Runtime.getRuntime().exec($X)
+      - pattern-not: Runtime.getRuntime().exec("...")

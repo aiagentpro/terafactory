@@ -1,0 +1,208 @@
+# Pack manifest (`pack.yaml`). Frozen contract (W1-CONTRACT-007).
+# Design: docs/design.md §12.2 (FR-PACK-01..02).
+#
+# Migration history: v1 — initial schema. v1 additive: framework, retention and
+# controls for regulatory packs (design §12.7, FR-REG-01, FR-REG-04).
+# v1 additive: setup, documents and documents_confirmed_by (ADR-099);
+# applies_when.changes_setting may name several settings.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/pack.schema.yaml
+title: Pack manifest
+type: object
+additionalProperties: false
+required: [schema_version, id, version, engine, permissions]
+properties:
+  schema_version: { type: integer, const: 1 }
+  id:
+    type: string
+    pattern: "^[a-z][a-z0-9-]*$"
+  version: { type: string, pattern: "^\\d+\\.\\d+\\.\\d+" }
+  engine:
+    type: object
+    additionalProperties: false
+    required: [min]
+    properties:
+      min: { type: string, minLength: 1 }
+      max: { type: string, minLength: 1 }
+  tools:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        min_version: { type: string }
+        optional: { type: boolean, default: false }
+  # No bare "*" network wildcard, no bypass-all permission — a pack that
+  # cannot express its actual need declares the narrowest allowlist that
+  # covers it, never widens the whole-repo/full-network defaults (FR-PACK-02).
+  permissions:
+    type: array
+    items:
+      type: string
+      pattern: "^(read_repo|run_declared_tools|network:(?!\\*$).+)$"
+    minItems: 1
+  oracles:
+    type: array
+    items: { $ref: "#/$defs/oracle" }
+    default: []
+  playbooks:
+    type: array
+    items: { type: string }
+    default: []
+  policy_defaults: { type: string }
+  adapters:
+    type: array
+    items: { type: string }
+    default: []
+  panels:
+    type: array
+    items: { type: string }
+    default: []
+  migrations:
+    type: array
+    items: { type: string }
+    default: []
+  conformance: { type: string }
+  # A schema, in the pack, for what a project tells it about itself (packs.<id>.settings).
+  settings_schema: { type: string, minLength: 1 }
+  # The regulation or standard a regulatory pack gives evidence for, as of a date, so a change in the law is a pack version.
+  framework:
+    type: object
+    additionalProperties: false
+    required: [name, version, as_of]
+    properties:
+      name: { type: string, minLength: 1 }
+      version: { type: string, minLength: 1 }
+      as_of: { type: string, format: date }
+  # Switched on through a setup that must be complete before it adds anything to certification (ADR-099).
+  setup:
+    type: object
+    additionalProperties: false
+    required: [requires]
+    properties:
+      # Settings every project must give before the pack can be turned on.
+      requires:
+        type: array
+        minItems: 1
+        items: { $ref: "#/$defs/setting_name" }
+      # A setting value that means the pack does not apply to this project at all.
+      not_applicable_when:
+        type: object
+        additionalProperties: false
+        required: [setting, equals]
+        properties:
+          setting: { $ref: "#/$defs/setting_name" }
+          equals: { type: string, minLength: 1 }
+  # Standard work the builder reads on a ticket with one of its labels: how the domain's changes are made well.
+  standard_work:
+    type: array
+    items: { $ref: "#/$defs/standard_work" }
+    default: []
+  # Documents terafactory keeps for the project and drafts from the pack's templates (ADR-099).
+  documents:
+    type: array
+    items: { $ref: "#/$defs/document" }
+    default: []
+  # The sign-off rule whose attestation confirms every document drafted for the signed commit.
+  documents_confirmed_by: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+  # Minimum days evidence and the audit trail are kept; a policy may raise them, never lower them.
+  retention:
+    type: object
+    additionalProperties: false
+    properties:
+      evidence_days: { type: integer, minimum: 1 }
+      audit_days: { type: integer, minimum: 1 }
+  controls:
+    type: array
+    items: { $ref: "#/$defs/control" }
+    default: []
+$defs:
+  setting_name: { type: string, pattern: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$" }
+  # A document the pack needs, drafted from its template and kept by terafactory per project.
+  standard_work:
+    type: object
+    additionalProperties: false
+    required: [id, title, file, labels]
+    properties:
+      id: { type: string, pattern: "^[a-z][a-z0-9_-]*$" }
+      title: { type: string, minLength: 1 }
+      # Markdown in the pack.
+      file: { type: string, minLength: 1 }
+      # A ticket with any of these labels (case does not matter) gets it.
+      labels:
+        type: array
+        minItems: 1
+        items: { type: string, minLength: 1 }
+  document:
+    type: object
+    additionalProperties: false
+    required: [id, title, template, covers]
+    properties:
+      id: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+      title: { type: string, minLength: 1 }
+      template: { type: string, minLength: 1 }
+      # The settings holding the path globs the document describes; a change touching them must update it.
+      covers:
+        type: array
+        minItems: 1
+        items: { $ref: "#/$defs/setting_name" }
+      # Its evidence sections (changes, tests, signed reports) are composed from the project's certificates.
+      evidence: { type: boolean }
+  # One control of the framework and what proves it on each change (design §12.7).
+  control:
+    type: object
+    additionalProperties: false
+    required: [control_id, title, proven_by]
+    properties:
+      control_id: { type: string, pattern: "^[a-z0-9][a-z0-9._-]*$" }
+      title: { type: string, minLength: 1 }
+      # Additive (ADR-075): the control applies only to a change touching the path globs
+      # this pack setting holds (a dotted name, e.g. risk_management.covers), or any of several (ADR-099); else NOT_APPLICABLE.
+      applies_when:
+        type: object
+        additionalProperties: false
+        required: [changes_setting]
+        properties:
+          changes_setting:
+            oneOf:
+              - { $ref: "#/$defs/setting_name" }
+              - { type: array, minItems: 1, items: { $ref: "#/$defs/setting_name" } }
+      proven_by:
+        type: object
+        additionalProperties: false
+        properties:
+          checks:
+            type: array
+            items: { type: string, minLength: 1 }
+          # A named person's sign-off bound to the revision (ADR-040), by the rule and the role that may give it.
+          attestations:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [rule_id, role]
+              properties:
+                rule_id: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+                role: { type: string, minLength: 1 }
+  oracle:
+    type: object
+    additionalProperties: false
+    required: [id, gate_id, entry, inputs, evidence_schema, required_by_default]
+    properties:
+      id: { type: string, minLength: 1 }
+      gate_id:
+        type: string
+        description: Always `pack.<pack-id>.<oracle-id>` (§12.3).
+        pattern: "^pack\\.[a-z][a-z0-9-]*\\.[a-z][a-z0-9_-]*$"
+      entry: { type: string, minLength: 1 }
+      inputs:
+        type: array
+        items: { type: string }
+      evidence_schema: { type: string, minLength: 1 }
+      required_by_default: { type: boolean }
+      # The project setting the oracle reads (packs.<id>.settings.<setting>); while the project gives none, a control it proves is not assessed rather than unproven.
+      setting: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+      # The kept document the oracle checks is current (one of the pack's `documents`).
+      document: { type: string, pattern: "^[a-z][a-z0-9_]*$" }

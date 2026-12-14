@@ -1,0 +1,46 @@
+# Event envelope. Frozen contract (W1-CONTRACT-002). Design:
+# docs/design.md §8.1-§8.3. Every event on the stream — regardless of
+# `type` — validates against this envelope; the `payload` shape is
+# additionally validated against the per-type schema named
+# `events/<type-with-dots-replaced-by-dashes>.schema.yaml` in this
+# directory. Not every type in docs/design.md §8.3's ~50-entry
+# vocabulary has its own schema file yet — the nine shipped here are
+# representative of every family (run, unit, attempt, gate, certify,
+# release, learn, operator) and prove the envelope+dispatch pattern;
+# additional types follow the same $id convention when their producer
+# is implemented (W3, W2, W11, W12).
+#
+# Migration history: v1 — initial envelope.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/envelope.schema.yaml
+title: Event envelope
+type: object
+additionalProperties: false
+required: [schema_version, event_id, ts, trace_id, run_id, actor, type, payload]
+properties:
+  schema_version: { type: integer, const: 1 }
+  event_id:
+    type: string
+    minLength: 1
+    description: ULID — sortable, unique, the replay cursor.
+  ts: { type: string, format: date-time }
+  trace_id: { type: string, minLength: 1 }
+  run_id: { type: string, minLength: 1 }
+  unit_id: { type: ["string", "null"] }
+  attempt_no: { type: ["integer", "null"] }
+  actor:
+    type: object
+    additionalProperties: false
+    required: [kind, id]
+    properties:
+      kind: { $ref: "../vocabulary.schema.yaml#/$defs/actor_kind" }
+      id: { type: string, minLength: 1 }
+  type:
+    type: string
+    # family.name for most events; a bare lowercase_name is also valid
+    # for the one design.md §8.3 special case, operator_action.
+    pattern: "^[a-z][a-z_]*(\\.[a-z_]+)?$"
+  payload:
+    type: object
+  prev_hash: { type: ["string", "null"] }
+  content_hash: { type: ["string", "null"] }

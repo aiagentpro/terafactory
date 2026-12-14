@@ -1,0 +1,17 @@
+# Payload of bootstrap.step_started (BOOT.6, docs/bootstrap-loop.md §12): one step of a probe began.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-step-started.schema.yaml
+title: "payload: bootstrap.step_started"
+type: object
+additionalProperties: false
+required: [iteration, purpose, workspace, step, run]
+properties:
+  iteration: { type: integer, minimum: 0 }
+  purpose: { type: string, enum: [probe, flaky_check, canary, build_check] }
+  workspace: { type: string, minLength: 1 }
+  step: { type: string, enum: [install, build, test, holdout_canary] }
+  # The command's first line.
+  run: { type: string, maxLength: 500 }

@@ -1,0 +1,1077 @@
+# JSON Schema (in YAML) for agentic.config.yaml — the consumer-project profile.
+# Validated by cli/src/schema/validator.ts on every config load.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/agentic.config.schema.yaml
+title: Terafactory project profile
+type: object
+additionalProperties: false
+required: [project]
+properties:
+  project:
+    type: object
+    additionalProperties: false
+    required: [name, languages, default_base, tracker, git_host]
+    properties:
+      name: { type: string, minLength: 1 }
+      # tracker_key — the project/team key used in tracker API calls (e.g. "ENG"
+      # for Jira, team UUID for Linear). Defaults to project.name when omitted.
+      tracker_key: { type: string, minLength: 1 }
+      stack:
+        type: string
+        minLength: 1
+        maxLength: 200
+        description: >
+          The stack a new project is built on, as the Engineering Lead declares it (FR-GREEN-03):
+          "TypeScript, Next.js and PostgreSQL". The walking skeleton, the first story planned from the
+          project's description, is built on it; unset, the description's own stack or the simplest that fits.
+      languages:
+        type: array
+        items:
+          type: string
+          enum: [typescript, javascript, python, go, rust, java, kotlin, ruby, csharp, php, swift, other]
+        minItems: 1
+        uniqueItems: true
+      default_base: { type: string, default: main }
+
+      tracker:
+        type: string
+        enum: [none, jira, linear, github, custom]
+        default: none
+
+      # Issue type names used by the tracker adapter on create_issue calls.
+      # Each terafactory logical type (epic/story/task/bug/test) maps to the
+      # name expected by the chosen tracker. Defaults match standard Jira
+      # configuration; partial overrides are merged with defaults so you only
+      # need to list keys that differ. Common cases: teams that renamed "Epic"
+      # to "Initiative" or "Workstream" (next-gen / team-managed Jira projects),
+      # or use "Issue" instead of "Bug". Check your Jira project settings or
+      # the Project API (/rest/api/3/project/<key>) to see available types.
+      # Adapters never invent these names — they are passed by the workflow
+      # and translated by the adapter via TERA_TRACKER_TYPE_* env vars.
+      tracker_issue_types:
+        type: object
+        additionalProperties: false
+        properties:
+          epic:  { type: string, default: Epic,  minLength: 1 }
+          story: { type: string, default: Story, minLength: 1 }
+          task:  { type: string, default: Task,  minLength: 1 }
+          bug:   { type: string, default: Bug,   minLength: 1 }
+          test:  { type: string, default: Test,  minLength: 1 }
+      git_host:
+        type: string
+        enum: [none, github]
+        default: github
+      deploy:
+        type: string
+        enum: [none, vercel, fly, render, netlify, k8s, custom-url]
+        default: none
+      observability:
+        type: string
+        enum: [none, sentry, datadog, grafana, custom]
+        default: none
+      secrets:
+        type: string
+        enum: [env-file, vault, doppler, 1password, ssm]
+        default: env-file
+      notify:
+        type: string
+        enum: [none, slack, discord, email, github-comment]
+        default: none
+
+      environments:
+        type: array
+        default: []
+        items:
+          type: object
+          additionalProperties: false
+          required: [name]
+          properties:
+            name: { type: string, minLength: 1 }
+            promote_from: { type: string }
+            auto_promote_when:
+              type: string
+              enum: [verify_pass, merge_to_main, qa_soak_complete, manual, pr_open]
+            # Approval strictness for this environment's eligibility decision (§10.1).
+            # two_person requires a second attestation from a different identity.
+            mode:
+              type: string
+              enum: [auto, manual, two_person]
+              default: auto
+
+      # The project's checks, by name (ADR-066): each is the gate command.<name> when
+      # certify.required_gates lists it, run in the unit's worktree in required_gates order.
+      # A check is its shell command, or { run, report } when its runner writes a per-test
+      # report a criterion's named test is judged by. The loader migrates the
+      # fixed kinds' shared test_output_format / test_output_path onto the check that wrote it.
+      commands:
+        type: object
+        propertyNames: { pattern: "^[a-z0-9][a-z0-9_-]{0,62}$" }
+        additionalProperties:
+          oneOf:
+            - type: string
+            - type: object
+              additionalProperties: false
+              # One script (run), or ordered steps (ADR-066 D9): every step runs even
+              # when an earlier one failed; a setup step that fails stops the check as the
+              # environment's. Exactly one of run and steps (checked by the config loader).
+              properties:
+                run: { type: string }
+                steps:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [name, run]
+                    properties:
+                      name: { type: string, minLength: 1, maxLength: 200 }
+                      run: { type: string, minLength: 1 }
+                      # The folder the step runs in, relative to the repository.
+                      dir: { type: string, pattern: "^(?!/)(?!.*\\.\\.)[^\\0]{1,500}$" }
+                      # Prepares the machine (an install): its failure is the environment's, not the change's.
+                      setup: { type: boolean }
+                # The job's plain environment, set for every step.
+                env:
+                  type: object
+                  propertyNames: { pattern: "^[A-Za-z_][A-Za-z0-9_]{0,127}$" }
+                  additionalProperties: { type: string, maxLength: 4096 }
+                report:
+                  type: object
+                  additionalProperties: false
+                  required: [format, path]
+                  properties:
+                    format: { type: string, enum: [junit-xml, tap, json-test-reporter] }
+                    path: { type: string, minLength: 1 }
+                # While attempting, the command that runs only what covers the change (ADR-092): the
+                # tool's own affected-test selection, with {files} the changed files (quoted, from the repository
+                # root, where it runs). Setup steps still run first. The whole check runs once on the revision
+                # certified (in the merge queue, or on the last attempt without one); a narrow run never certifies.
+                narrow: { type: string, pattern: "\\{files\\}" }
+                # The project's secrets this check reads, by name: set on Settings, passed to this check alone.
+                secrets: { type: array, items: { type: string, pattern: "^[A-Z_][A-Z0-9_]{0,127}$" } }
+                # What the check needs running beside it (a database, a cache; CI services), probed
+                # before and after it runs: one unreachable makes the check INCONCLUSIVE and halts the
+                # unit for repair_environment instead of sending the failure to the agent.
+                needs:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [name, port]
+                    properties:
+                      name: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,62}$" }
+                      host: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$", default: localhost }
+                      port: { type: integer, minimum: 1, maximum: 65535 }
+                      # The CI service it is (AC2): when it does not answer, terafactory starts this
+                      # image on port, mapped to container_port, with env, and stops it after the check.
+                      image: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$" }
+                      container_port: { type: integer, minimum: 1, maximum: 65535 }
+                      env:
+                        type: object
+                        propertyNames: { pattern: "^[A-Za-z_][A-Za-z0-9_]{0,127}$" }
+                        additionalProperties: { type: string, maxLength: 1024 }
+
+      # S1 — Test tag taxonomy. Declares the project-specific tag strings
+      # that verify gates (G2 negative-test, G3 persona, smoke) use when
+      # querying the machine-readable test output. All values default to
+      # conventional strings; override only when your test framework uses
+      # a different convention.
+
+  # The loop's own policy — design §3.3, §17.7. Read at dispatch; never a runtime flag.
+  factory:
+    type: object
+    additionalProperties: false
+    properties:
+      harness:
+        type: string
+        enum: [none, codex, claude-code, cline, opencode, kimi-code, dsh, auto]
+        default: none
+      autonomy:
+        type: string
+        enum: [low, medium, high]
+        default: medium
+      allowed_commands:
+        type: array
+        items: { type: string, minLength: 1 }
+        default: []
+      runner:
+        type: string
+        enum: [local, docker, github-actions, kubernetes, fargate]
+        default: local
+      # Where each certificate, its in-toto statement, its evidence and the unit's provenance are
+      # committed in the repository: a branch of their own, never mixed into a change.
+      records_branch:
+        type: string
+        pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
+        maxLength: 100
+        default: terafactory/records
+      # The model and reasoning effort each agent builds with, as policy: set on every session,
+      # over the machine's personal agent settings. Absent: the agent's own default. A value the agent
+      # does not offer halts the unit harness_policy_unsupported; it never runs on another model.
+      models:
+        type: object
+        propertyNames: { enum: [codex, claude-code, cline, opencode, kimi-code, dsh] }
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          properties:
+            model: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._:/\\[\\]-]{0,99}$" }
+            reasoning_effort: { type: string, pattern: "^[a-z][a-z0-9_-]{0,31}$" }
+      # Stations (ADR-065): more than one kind of worker per unit. Absent: one implicit
+      # builder (harness from factory.harness, instructions from WORKFLOW.md). Keyed by station id;
+      # roles, instruction files, write scopes and permissions are checked by the loader with typed errors.
+      stations:
+        type: object
+        additionalProperties: false
+        required: [schema_version]
+        properties:
+          schema_version: { type: integer, const: 1 }
+          builder:
+              type: object
+              additionalProperties: false
+              properties:
+                role: { type: string }
+                harness: { type: string, enum: [none, codex, claude-code, cline, opencode, kimi-code, dsh, auto] }
+                # Standard work: a skill folder (SKILL.md and references/) in the project, else terafactory's own for the
+                # role under factory/skills/ (ADR-073). The builder's is WORKFLOW.md.
+                skill: { type: string, minLength: 1 }
+                autonomy: { type: string }
+                allowed_commands: { type: array, items: { type: string, minLength: 1 } }
+                # Where the station may write, relative to its own workspace; never outside it.
+                write_scope: { type: array, items: { type: string, minLength: 1 } }
+                # The station's typed output: the builder's change, or the inspector's holdout tests.
+                output: { type: string, enum: [change, holdout_tests] }
+                # The model and reasoning effort this station's agent runs with, over factory.models.
+                model: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._:/\\[\\]-]{0,99}$" }
+                reasoning_effort: { type: string, pattern: "^[a-z][a-z0-9_-]{0,31}$" }
+          inspector:
+              type: object
+              additionalProperties: false
+              properties:
+                role: { type: string }
+                harness: { type: string, enum: [none, codex, claude-code, cline, opencode, kimi-code, dsh, auto] }
+                # Standard work: a skill folder (SKILL.md and references/) in the project, else terafactory's own for the
+                # role under factory/skills/ (ADR-073). The builder's is WORKFLOW.md.
+                skill: { type: string, minLength: 1 }
+                autonomy: { type: string }
+                allowed_commands: { type: array, items: { type: string, minLength: 1 } }
+                # Where the station may write, relative to its own workspace; never outside it.
+                write_scope: { type: array, items: { type: string, minLength: 1 } }
+                # The station's typed output: the builder's change, or the inspector's holdout tests.
+                output: { type: string, enum: [change, holdout_tests] }
+                # Run once in each holdout copy before its tests, so they have the project's dependencies;
+                # default: project.commands.install when declared.
+                setup_command: { type: string, minLength: 1 }
+                # The inspector's budget per session: past either it is stopped and the inspection fails typed.
+                # Defaults: factory.timeout_minutes and 200 tool calls (ADR-092).
+                time_limit_minutes: { type: number, exclusiveMinimum: 0 }
+                max_tool_calls: { type: integer, minimum: 1 }
+                # How the holdout.acceptance gate runs one holdout test file ({file}); default: commands.test followed by the file.
+                test_command: { type: string, minLength: 1 }
+                # The project's secrets the inspector's holdout setup and tests read, by name.
+                secrets: { type: array, items: { type: string, pattern: "^[A-Z_][A-Z0-9_]{0,127}$" } }
+                # Per kind of holdout file, in a repository with more than one test runner: the first entry
+                # whose files glob matches the holdout file's path runs it; test_command runs any other.
+                test_commands:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [files, run]
+                    properties:
+                      files: { type: string, minLength: 1 }
+                      run: { type: string, minLength: 1 }
+                      # Where the command runs, relative to the workspace root, {file} relative to it (ADR-083); the root when absent.
+                      dir: { type: string, minLength: 1, pattern: "^(?!/)(?!.*(^|/)\\.\\.(/|$)).*$" }
+                # The model and reasoning effort this station's agent runs with, over factory.models.
+                model: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._:/\\[\\]-]{0,99}$" }
+                reasoning_effort: { type: string, pattern: "^[a-z][a-z0-9_-]{0,31}$" }
+      # Tickets built at once on the line; each in its own sandbox, branch and agent session. Overlapping tickets still wait for each other.
+      max_concurrent: { type: integer, minimum: 1, default: 5 }
+      max_attempts: { type: integer, minimum: 1, default: 3 }
+      # The same failure (same checks, same words) on this many attempts in a row halts the unit no_progress for a person; 0 is off (ACQA-12).
+      repeat_failure_limit: { type: integer, minimum: 0, default: 3 }
+      # A unit plan (a ticket split into children) is honoured only after this many attempts have tried to build the ticket; 0 leaves the split to the agent (ADR-095).
+      split_after_attempts: { type: integer, minimum: 0, default: 1 }
+      # How long a pull request's CI that has started is waited on before the unit stops checks_unavailable; a required check that never starts is waited on ten minutes (ADR-095).
+      ci_wait_minutes: { type: integer, minimum: 1, default: 90 }
+      timeout_minutes: { type: integer, minimum: 1, default: 45 }
+      budget:
+        type: object
+        additionalProperties: false
+        properties:
+          tokens_per_ticket: { type: integer, minimum: 0 }
+          usd_per_ticket: { type: number, minimum: 0 }
+          # Cumulative per-run ledger limits (§11.4). Exceeding any of these
+          # is a typed HALT (budget_exceeded); the ledger never resets on recovery.
+          # Run-level guards are off unless set: each ticket's own limits (attempts, tokens_per_ticket, usd_per_ticket) bound its spend,
+          # and a run's time counts only while a unit works.
+          max_tokens_per_run: { type: integer, minimum: 0 }
+          max_runtime_minutes: { type: integer, minimum: 1 }
+          max_cost_usd_per_run: { type: number, minimum: 0 }
+      # Rate card (design §11.8): what policy prices a session's tokens at when its agent reports
+      # tokens but no dollars (Codex). An entry naming the model wins over the agent's entry without one.
+      # Priced cost is marked usd_source: rate_card; reported dollars always win. Absent: such cost stays not reported.
+      rate_card:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [agent, usd_per_million_input, usd_per_million_output]
+          properties:
+            agent: { type: string, enum: [codex, claude-code, cline, opencode, kimi-code, dsh] }
+            model: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._:/\\[\\]-]{0,99}$" }
+            usd_per_million_input: { type: number, minimum: 0 }
+            usd_per_million_output: { type: number, minimum: 0 }
+      auto_merge: { type: boolean, default: false }
+      # How a change to the factory's policy (Settings, Connections) reaches the default branch:
+      # a pull request for a person to merge, or pushed straight to it (a protected branch falls back to the pull request).
+      policy_changes: { type: string, enum: [pull_request, direct], default: pull_request }
+      # The agents a ticket is handed to, in order, when its builder's or
+      # inspector's account hits a usage limit: the limited agent is
+      # set aside until the time its message names, else for
+      # limit_cooldown_minutes, and the ticket goes on with the next one.
+      # Empty (the default): every other agent that is signed in and ready (ADR-095).
+      fallback:
+        type: array
+        items: { type: string, enum: [codex, claude-code, cline, opencode, kimi-code, dsh] }
+        default: []
+      # The project's secrets an agent session may read; none by default: secrets are the checks'.
+      session_secrets: { type: array, items: { type: string, pattern: "^[A-Z_][A-Z0-9_]{0,127}$" }, default: [] }
+      limit_cooldown_minutes: { type: integer, minimum: 1, default: 60 }
+      # Who the loop's attempt commit names as author: the agent
+      # that wrote it, or the repository's configured identity.
+      commit_author: { type: string, enum: [agent, repository], default: agent }
+      # FR-EXEC-05, design §11.5: `local` = deterministic local queue
+      # (rebase, rerun stale evidence, certify, lease-push, head-matched
+      # merge); `host` = enqueue into the git host's merge queue, which
+      # requires branch protection with a merge queue + required checks.
+      merge_queue: { type: string, enum: [local, host], default: local }
+      ready_filter: { type: string, minLength: 1 }
+      # The tracker account terafactory works as: tickets assigned to it are
+      # intake (FR-INTAKE-02, design §7.2, tera_tracker_list_assigned).
+      # Required for jira, linear and custom trackers; GitHub takes issues by the terafactory label (ADR-100).
+      assignee: { type: string, minLength: 1 }
+      # The project's own skill (a folder with SKILL.md, relative to the project) for drafting criteria or
+      # checks; terafactory's own under factory/skills/ when absent (ADR-073).
+      criteria_skill: { type: string, minLength: 1 }
+      checks_skill: { type: string, minLength: 1 }
+      narrative_skill: { type: string, minLength: 1 }
+      wip_limits:                                    # W3; PRD §7.2 — exceeding a limit queues, never bypasses
+        type: object
+        additionalProperties: false
+        properties:
+          per_station: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+          per_harness: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+      halt_scope:
+        type: string
+        enum: [unit, dependents, line]
+        default: unit
+      worktree:
+        type: object
+        additionalProperties: false
+        properties:
+          mirror_ignored_paths:
+            type: array
+            items: { type: string }
+            default: [node_modules, .venv, target, vendor]
+
+  # Where sessions execute beyond the factory.runner default — per-ticket-class
+  # overrides and per-runner concurrency (design §11.7).
+  runner:
+    type: object
+    additionalProperties: false
+    properties:
+      by_ticket_class:
+        type: object
+        additionalProperties: { type: string, enum: [local, docker, github-actions, kubernetes, fargate] }
+      max_concurrent:
+        type: object
+        additionalProperties: { type: integer, minimum: 1 }
+      # Workspaces are destroyed when their unit's pass ends; true keeps a halted unit's for an operator to inspect.
+      retain_halted: { type: boolean, default: false }
+      # The container runner: the agent and the unit's gates run in a container from a pinned image, with the
+      # unit's worktree as the only host mount, only the named env vars, and egress only to the allowlisted hosts.
+      docker:
+        type: object
+        additionalProperties: false
+        properties:
+          # name@sha256:<digest>; an image that is not pinned by digest HALTs runner_policy_unsupported.
+          image: { type: string, minLength: 1 }
+          # Env var names passed into the container from the loop's environment (e.g. the agent's API key); never values.
+          env: { type: array, items: { type: string, pattern: "^[A-Z_][A-Z0-9_]*$" }, default: [] }
+          # Hosts the container may reach (exact, or *.example.com); none: no network at all.
+          egress: { type: array, items: { type: string, minLength: 1 }, default: [] }
+          # The pinned image the egress proxy runs in (needs node); required when egress is not empty.
+          proxy_image: { type: string, minLength: 1 }
+          # Limits for each session and gate container: CPUs (e.g. 2), memory (e.g. 4g), processes,
+          # and disk (docker's storage-opt size, where the daemon's storage driver supports it).
+          cpus: { type: number, exclusiveMinimum: 0 }
+          memory: { type: string, pattern: "^[0-9]+[bkmg]?$" }
+          pids_limit: { type: integer, minimum: 16 }
+          disk: { type: string, pattern: "^[0-9]+[kmgt]?$" }
+          # A dependency cache per project and set of lockfiles, shared by its units, so a ticket starts warm.
+          cache: { type: boolean, default: false }
+          # The project's dependencies installed once per base lockfile in a sandbox, and given to each unit copy-on-write,
+          # so a ticket starts with them installed and never changes another's. Node lockfiles for now.
+          deps: { type: boolean, default: false }
+          # The pinned image (name@sha256:...) of each unit's own container engine, started for a project whose tests start
+          # containers (testcontainers, a compose file), only in a gVisor or VM sandbox, reached as DOCKER_HOST.
+          engine_image: { type: string, pattern: "@sha256:[0-9a-f]{64}$" }
+      # Checks in a container while the agent runs here (R2): the unit's gates run in a container
+      # from a pinned image with the toolchain the CI sets up, as the docker runner runs them (the worktree
+      # the only host mount, capabilities dropped), reaching only the package registries and the hosts
+      # listed, through the egress proxy, with a cache kept per project. Opt-in: absent, checks run here.
+      checks_container:
+        type: object
+        additionalProperties: false
+        required: [image, proxy_image]
+        properties:
+          # name@sha256:<digest>, as setup resolves it from the CI's setup actions.
+          image: { type: string, minLength: 1 }
+          # The pinned image the egress proxy runs in (needs node).
+          proxy_image: { type: string, minLength: 1 }
+          # Hosts beyond the package registries the checks may reach.
+          egress: { type: array, items: { type: string, minLength: 1 }, default: [] }
+          # A volume kept per project for package caches, so the second run does not download again.
+          cache: { type: boolean, default: true }
+      # The GitHub Actions runner: sessions and gates run as runs of the terafactory-session workflow
+      # (factory/runner/github-actions/), whose token only reads; the loop pushes the unit's branch itself.
+      github_actions:
+        type: object
+        additionalProperties: false
+        properties:
+          workflow: { type: string, minLength: 1, default: terafactory-session.yml }
+          # The terafactory CLI the job runs: an exact npm version (@terafactory/terafactory@0.1.0) or file:<path in the checkout>.
+          cli: { type: string, minLength: 1 }
+      # The Kubernetes runner: one pod per unit from a pinned image (factory/runner/kubernetes/Dockerfile),
+      # no service-account token or host volumes, non-root, read-only root filesystem, and a NetworkPolicy
+      # allowing egress only to the listed CIDRs (none: no network).
+      kubernetes:
+        type: object
+        additionalProperties: false
+        properties:
+          context: { type: string, minLength: 1 }
+          namespace: { type: string, pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", default: terafactory }
+          image: { type: string, minLength: 1 }
+          # A Secret in that namespace whose keys become the session's environment (agent credentials); never values in policy.
+          env_secret: { type: string, minLength: 1 }
+          egress_cidrs: { type: array, items: { type: string, minLength: 1 }, default: [] }
+          cpu: { type: string, minLength: 1 }
+          memory: { type: string, minLength: 1 }
+      # The Fargate runner: one ECS task per session or gate, from a task definition pinned to a revision
+      # whose image is pinned by digest, in private subnets behind security groups without unrestricted egress.
+      # The workspace and result travel through the bucket, read and written by the task's own role.
+      fargate:
+        type: object
+        additionalProperties: false
+        properties:
+          region: { type: string, minLength: 1 }
+          profile: { type: string, minLength: 1 }
+          cluster: { type: string, minLength: 1 }
+          # family:revision — a family alone would run whatever revision is newest.
+          task_definition: { type: string, pattern: "^[A-Za-z0-9_-]+:[0-9]+$" }
+          container: { type: string, minLength: 1 }
+          subnets: { type: array, items: { type: string, minLength: 1 }, default: [] }
+          security_groups: { type: array, items: { type: string, minLength: 1 }, default: [] }
+          bucket: { type: string, minLength: 1 }
+          prefix: { type: string, minLength: 1, default: terafactory }
+      # The environment recipe (BOOT.1, docs/bootstrap-loop.md §5): how this repository is installed, built and tested in
+      # the sandbox, proven by running it. Written by `terafactory bootstrap` on the policy branch; read from the trusted
+      # ref. It says how to run the project, never which gates are required. Names only for env: no secret value.
+      environment:
+        type: object
+        additionalProperties: false
+        required: [schema_version]
+        properties:
+          schema_version: { type: integer, const: 1 }
+          # Debian packages the sandbox image adds beyond terafactory's own.
+          system_packages:
+            type: array
+            items: { type: string, pattern: "^[a-z0-9][a-z0-9.+-]{0,63}$" }
+            default: []
+          # Versions the repository itself states (.nvmrc, go.mod, ...); `source` names the file.
+          toolchains:
+            type: array
+            default: []
+            items:
+              type: object
+              additionalProperties: false
+              required: [name, version]
+              properties:
+                name: { type: string, enum: [node, python, go, rust, java, dotnet, ruby, php] }
+                version: { type: string, pattern: "^[0-9][0-9A-Za-z._+-]{0,31}$" }
+                source: { type: string, minLength: 1 }
+          # One entry per service or package of the repository, each probed on its own.
+          workspaces:
+            type: array
+            default: []
+            items:
+              type: object
+              additionalProperties: false
+              required: [dir, stack]
+              properties:
+                dir: { type: string, minLength: 1 }
+                stack: { type: string, minLength: 1 }
+                # The image its commands run in when the sandbox's own lacks its toolchain.
+                image: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$" }
+                install:
+                  type: object
+                  additionalProperties: false
+                  required: [run]
+                  properties:
+                    run: { type: string, minLength: 1 }
+                    dir: { type: string, minLength: 1 }
+                    timeout_s: { type: integer, minimum: 1 }
+                build:
+                  type: object
+                  additionalProperties: false
+                  required: [run]
+                  properties:
+                    run: { type: string, minLength: 1 }
+                    dir: { type: string, minLength: 1 }
+                    timeout_s: { type: integer, minimum: 1 }
+                test:
+                  type: object
+                  additionalProperties: false
+                  required: [run]
+                  properties:
+                    run: { type: string, minLength: 1 }
+                    dir: { type: string, minLength: 1 }
+                    timeout_s: { type: integer, minimum: 1 }
+                    report:
+                      type: object
+                      additionalProperties: false
+                      required: [format, path]
+                      properties:
+                        format: { type: string, enum: [junit-xml, tap, json-test-reporter] }
+                        path: { type: string, minLength: 1 }
+                # The command that runs one holdout test file for this workspace, with a canary proving it runs.
+                holdout:
+                  type: object
+                  additionalProperties: false
+                  required: [files, run]
+                  properties:
+                    files: { type: string, minLength: 1 }
+                    run: { type: string, minLength: 1 }
+                    dir: { type: string, minLength: 1 }
+                    canary: { type: string, minLength: 1 }
+          # Services started for a probe, from the CI's or compose's own images.
+          services:
+            type: array
+            default: []
+            items:
+              type: object
+              additionalProperties: false
+              required: [name, image, container_port]
+              properties:
+                name: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$" }
+                image: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$" }
+                container_port: { type: integer, minimum: 1, maximum: 65535 }
+                port: { type: integer, minimum: 1, maximum: 65535 }
+                env:
+                  type: object
+                  additionalProperties: { type: string }
+          # How each variable the project reads is satisfied while building and testing; never a value.
+          env:
+            type: object
+            default: {}
+            propertyNames: { pattern: "^[A-Za-z_][A-Za-z0-9_]*$" }
+            additionalProperties:
+              type: object
+              additionalProperties: false
+              required: [kind]
+              properties:
+                kind: { type: string, enum: [dummy, value, derived_from_service, external] }
+                # value: a plain value the repository's own CI file states for its tests.
+                value: { type: string, maxLength: 500 }
+                service: { type: string, minLength: 1 }
+                why: { type: string, minLength: 1 }
+          provenance:
+            type: object
+            additionalProperties: false
+            properties:
+              derived_by: { type: string, enum: [seed, agent, mixed] }
+              iterations: { type: integer, minimum: 0 }
+              base_revision: { type: string, minLength: 1 }
+              recipe_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+
+  # Environment bootstrap (BOOT, docs/bootstrap-loop.md): the loop that runs the project, repairs its recipe and
+  # proves a baseline. Budgets bound one bootstrap; recommendations say what happens to a finding it cannot fix.
+  bootstrap:
+    type: object
+    additionalProperties: false
+    properties:
+      # Repair iterations after the first probe, and the wall clock for the whole bootstrap.
+      max_iterations: { type: integer, minimum: 0, default: 6 }
+      max_wall_minutes: { type: integer, minimum: 1, default: 45 }
+      # One install, build or test command; a longer one is cut off and judged INCONCLUSIVE.
+      step_timeout_minutes: { type: integer, minimum: 1, default: 15 }
+      # A test step the recipe gives no limit of its own is cut here and reported as a sample: the proof shows the
+      # tests run, the repository's CI run is the whole suite. 0 runs tests to step_timeout_minutes.
+      test_smoke_minutes: { type: integer, minimum: 0, default: 5 }
+      # When the repository's own CI can be read, it has the whole suite's result, so the sample only has to show that
+      # tests run here: after this long it ends as soon as test files are seen finishing, and until any are it goes on
+      # to test_smoke_minutes, so a slow start is not taken for a hang. 0 turns the soft cut off.
+      test_soft_cut_minutes: { type: integer, minimum: 0, default: 2 }
+      # false: seed and probe only, no agent is asked to repair the recipe.
+      repair: { type: boolean, default: true }
+      recommendations:
+        type: object
+        additionalProperties: false
+        properties:
+          # off: findings are listed, never acted on; ask: the person chooses per finding; auto_raise: findings at or
+          # above auto_raise_min_severity are raised as stories through the tracker, up to max_stories_per_run.
+          mode: { type: string, enum: [off, ask, auto_raise], default: ask }
+          auto_raise_min_severity: { type: string, enum: [low, medium, high], default: medium }
+          max_stories_per_run: { type: integer, minimum: 1, default: 10 }
+
+  # Certification — policy is read from a trusted ref, never the revision
+  # under test (FR-CERT-01, design §9.4).
+  certify:
+    type: object
+    additionalProperties: false
+    properties:
+      trusted_policy_ref: { type: string, minLength: 1 }
+      required_gates: { type: array, items: { type: string }, default: [] }
+      # What a gate that could not decide or did not run does to the verdict. Default not_certified: a proof that shows
+      # nothing is not a failed change; both refuse to certify.
+      on_inconclusive: { type: string, enum: [fail, not_certified], default: not_certified }
+      on_not_run: { type: string, enum: [fail, not_certified], default: not_certified }
+      freshness_ttl_s: { type: integer, minimum: 0, default: 86400 }
+      refuse_unsigned: { type: boolean, default: false }
+      # A unit whose ticket maps no acceptance criteria: fail holds it NOT_CERTIFIED, allow certifies on gates alone. init writes fail.
+      criteria_missing: { type: string, enum: [fail, allow], default: allow }
+      # A unit without a passing, independent holdout inspection is NOT_CERTIFIED (ADR-065).
+      require_independent_inspection: { type: boolean, default: false }
+      # Who may prove a must criterion (ADR-071 D2): named_test lets a test the builder named prove it; independent
+      # only the inspector's holdout test or rule, or an existing required check by its outcome.
+      criteria_proof: { type: string, enum: [named_test, independent], default: named_test }
+      # Baseline exceptions (ADR-069): two_person makes one effective only once a second, different person grants it too.
+      exceptions:
+        type: object
+        additionalProperties: false
+        properties:
+          two_person: { type: boolean, default: false }
+      # A CI gate's per-test report (ADR-066 D7): the CI job uploads it as an artifact, and a
+      # criterion's named test is judged from it as from a local check's report. Keyed by the gate id
+      # (the check run's name); `file` is the report inside the artifact.
+      ci_reports:
+        type: object
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          required: [artifact, file, format]
+          properties:
+            artifact: { type: string, pattern: "^[A-Za-z0-9._-]{1,100}$" }
+            file: { type: string, pattern: "^[A-Za-z0-9._-]{1,200}$" }
+            format: { type: string, enum: [junit-xml, tap, json-test-reporter] }
+      review:
+        type: object
+        additionalProperties: false
+        properties:
+          # The review adapter implementation (factory/adapters/review/): none or command.
+          reviewer: { type: string, minLength: 1 }
+          block_at: { type: string, enum: [low, medium, high, critical], default: high }
+          # For reviewer: command, the reviewer program run in the unit's worktree; it prints findings as JSON.
+          command: { type: string, minLength: 1 }
+
+  # Release eligibility, health and rollback (FR-RELEASE-*, design §10).
+  release:
+    type: object
+    additionalProperties: false
+    properties:
+      health:
+        type: array
+        default: []
+        items:
+          type: object
+          additionalProperties: false
+          required: [signal_id, adapter, threshold]
+          properties:
+            signal_id: { type: string }
+            adapter: { type: string }
+            threshold: { type: number }
+            window_s: { type: integer, minimum: 1 }
+            soak_s: { type: integer, minimum: 0 }
+      on_inconclusive_health: { type: string, enum: [rollback, halt], default: rollback }
+
+  # Evidence continuity in the customer's own repo (design §9.2, moat 2).
+  evidence:
+    type: object
+    additionalProperties: false
+    properties:
+      commit: { type: boolean, default: false }
+      # Days evidence is kept; a pack's minimum raises it, and a lower value is refused (FR-REG-04).
+      retention_days: { type: integer, minimum: 1 }
+
+  # Certificate and evidence-root signing (design §9.7, FR-CERT-05).
+  signing:
+    type: object
+    additionalProperties: false
+    properties:
+      provider: { type: string, enum: [none, ssh], default: none }
+      # Committed public keyring (factory/schema/contracts/signing-keyring.schema.yaml),
+      # read from the trusted policy ref — never from the revision under test.
+      keyring: { type: string, minLength: 1, default: ".terafactory-keyring.json" }
+
+  # Audit chain retention (design §14.5).
+  audit:
+    type: object
+    additionalProperties: false
+    properties:
+      retention_days: { type: integer, minimum: 1, default: 365 }
+
+  # The floor server (design §13.1-§13.2). `identity` is validated against
+  # factory/schema/contracts/identity.schema.yaml when the floor starts;
+  # a non-loopback bind needs identity.provider oidc and TLS or a proxy.
+  floor:
+    type: object
+    additionalProperties: false
+    properties:
+      identity: { type: object }
+      bind: { type: string, minLength: 1, default: "127.0.0.1:7433" }
+      public_url: { type: string, format: uri }
+      # Repository, team and portfolio scopes (FR-FLOOR-06, design §13.3): the repositories whose
+      # aggregates this floor rolls up, each owned by one team. Members see only their teams' projects.
+      projects:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [id, path, team]
+          properties:
+            id: { type: string, minLength: 1, description: "The project's name on the floor." }
+            path: { type: string, minLength: 1, description: "The repository root, relative to this one or absolute." }
+            team: { type: string, minLength: 1 }
+
+  # Routing inputs (design §11.8): the ticket classes outcome telemetry
+  # is grouped by — the first class whose labels or files match a ticket names
+  # it, else `default` — and the window telemetry is computed over.
+  routing:
+    type: object
+    additionalProperties: false
+    properties:
+      window_days: { type: integer, minimum: 1, default: 30 }
+      # harness: auto: the agents routing may choose, in policy order (ties go to the earlier one).
+      # A candidate may name the model and effort too, each pair routed on its own record:
+      # claude-code@sonnet, codex:medium, codex@gpt-5.5:medium.
+      candidates:
+        type: array
+        uniqueItems: true
+        items: { type: string, pattern: "^(codex|claude-code|cline|opencode|kimi-code|dsh)(@[A-Za-z0-9][A-Za-z0-9._:/\\[\\]-]{0,99})?(:[a-z][a-z0-9_-]{0,31})?$" }
+      # An agent routes on its record only once it has this many units of the class in the window, at this pass rate.
+      min_samples: { type: integer, minimum: 1, default: 3 }
+      min_pass_rate: { type: number, minimum: 0, maximum: 1, default: 0.8 }
+      # While a candidate has fewer than min_samples units of a class, that class's tickets rotate over such
+      # candidates in policy order; false routes on the records there are, first in policy order without any.
+      explore: { type: boolean, default: true }
+      # Cost constraint: an agent whose cost per certified change exceeds this is not chosen while another is within it.
+      max_cost_per_certified_usd: { type: number, minimum: 0 }
+      ticket_classes:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [name]
+          properties:
+            name: { type: string, pattern: "^[a-z0-9][a-z0-9_-]{0,63}$" }
+            # Any one label (case-insensitive) puts a ticket in the class.
+            labels: { type: array, items: { type: string, minLength: 1 } }
+            # Any one predicted file matching one glob (* and **) puts a ticket in the class.
+            files: { type: array, items: { type: string, minLength: 1 } }
+
+  # Outcome telemetry — local always; sharing is opt-in and never includes code (design §11.8).
+  telemetry:
+    type: object
+    additionalProperties: false
+    properties:
+      share: { type: boolean, default: false }
+      endpoint: { type: string, format: uri }
+      # FR-REG-06: what may leave, and where. Class names leave only when listed (others are shared as
+      # "other"); statistics over fewer units than min_sample_size never leave; the endpoint's storage region is
+      # declared here and must be one of allowed_regions when that is set.
+      share_classes: { type: array, items: { type: string, minLength: 1 }, default: [] }
+      min_sample_size: { type: integer, minimum: 1, default: 5 }
+      region: { type: string, minLength: 1 }
+      allowed_regions: { type: array, items: { type: string, minLength: 1 } }
+
+  # External context providers exposed to the agent session (design §11.9).
+  context:
+    type: object
+    additionalProperties: false
+    properties:
+      # How much of the repository's own guidance (CLAUDE.md, Cursor rules, CONTRIBUTING.md…)
+      # each agent session is given: a file over its cap is cut at a heading and says so.
+      guidance:
+        type: object
+        additionalProperties: false
+        properties:
+          file_chars: { type: integer, minimum: 1000, default: 32000 }
+          total_chars: { type: integer, minimum: 1000, default: 96000 }
+      providers:
+        type: array
+        default: []
+        items:
+          type: object
+          additionalProperties: false
+          required: [id, kind]
+          properties:
+            id: { type: string, minLength: 1 }
+            kind: { type: string, enum: [mcp] }
+            command: { type: string, minLength: 1 }
+            url: { type: string, format: uri }
+
+  # Factory packs (design §12, ADR-043, FR-PACK-01): each pinned pack by its id. A pack's
+  # oracles and the checks its controls name join certify.required_gates; a pack can add
+  # gates, never remove one. Read from the default branch's checkout or the pack's install
+  # path, never from a unit's worktree, so the change under test cannot alter its own oracles.
+  packs:
+    type: object
+    propertyNames: { pattern: "^[a-z][a-z0-9-]*$" }
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [version, source]
+      properties:
+        version: { type: string, pattern: "^\\d+\\.\\d+\\.\\d+" }
+        # path:<dir> in this repository; terafactory:<id>, a first-party pack shipped in the terafactory
+        # package; or npm:/git: materialized at install_path by `terafactory install`.
+        source: { type: string, pattern: "^(path|npm|git|terafactory):.+$" }
+        install_path: { type: string, minLength: 1 }
+        # What the project tells the pack about itself, checked against the pack's settings_schema.
+        settings: { type: object }
+        # A pack with a setup is setting_up until every control is ready, and adds nothing to certification
+        # until then; on, every control is enforced (ADR-099). Absent is on.
+        state: { enum: [setting_up, "on"] }
+
+  skills:
+    type: object
+    additionalProperties: false
+    properties:
+      bmad:
+        type: object
+        additionalProperties: false
+        required: [version]
+        properties:
+          version:
+            type: string
+            description: "Pinned bmad-method npm package version (semver)."
+            minLength: 1
+          install_path:
+            type: string
+            description: "Directory in the consumer project where bmad installs."
+            default: "_bmad"
+          tools:
+            type: array
+            items:
+              type: string
+              enum: [claude-code, codex, cursor, github-copilot]
+            description: "Tool integrations to wire up (creates .claude/skills/, .agents/skills/, etc.)."
+
+      caveman:
+        type: object
+        additionalProperties: false
+        required: [version]
+        properties:
+          version:
+            type: string
+            description: "Pinned caveman-shrink npm package version (semver)."
+            minLength: 1
+          install_path:
+            type: string
+            description: "Directory in the consumer project where caveman skills install."
+            default: "_caveman"
+          tools:
+            type: array
+            items:
+              type: string
+              enum: [claude-code, codex, cursor, github-copilot]
+            description: "Tool integrations to wire up alongside caveman skills."
+
+      codebase-memory:
+        type: object
+        additionalProperties: false
+        required: [version]
+        description: >
+          MCP-type installer. Adds codebase-memory-mcp as a devDependency and
+          registers it in the consumer project's AGENTS.md ## MCP Servers section.
+          Harnesses read AGENTS.md and developers configure their own MCP transport
+          once — subsequent terafactory install calls are idempotent.
+        properties:
+          version:
+            type: string
+            description: "Pinned codebase-memory-mcp npm package version (semver)."
+            minLength: 1
+          mcp_command:
+            type: string
+            description: >
+              Shell command the harness uses to launch the MCP server.
+              Defaults to 'npx codebase-memory-mcp'. Override when using a
+              local install or a different entrypoint.
+            default: "npx codebase-memory-mcp"
+
+      gstack:
+        type: object
+        additionalProperties: false
+        required: [version]
+        description: >
+          Claude Code power-tool suite for the operator. terafactory install links
+          _gstack/ to the globally-installed gstack (zero-copy) when the version
+          matches, or git-clones garrytan/gstack as a fallback. Skills are available
+          via `terafactory skill gstack:<name>` (e.g. gstack:investigate, gstack:review).
+          Version format: gstack's own VERSION file string (e.g. "0.11.1.0") or "latest".
+        properties:
+          version:
+            type: string
+            description: >
+              Pinned gstack version string from ~/.claude/skills/gstack/VERSION,
+              or "latest" / "*" to accept any globally-installed version.
+            minLength: 1
+          install_path:
+            type: string
+            description: "Directory in the consumer project where gstack skill symlinks land."
+            default: "_gstack"
+
+  security:
+    type: object
+    additionalProperties: false
+    description: "Security scanning gate configuration. See factory/adapters/security/CONTRACT.md."
+    properties:
+      sast:
+        type: string
+        # terafactory: Bandit, eslint-plugin-security and Opengrep on terafactory's own rules, shipped in the image;
+        # semgrep: the client's own Semgrep account (SEMGREP_APP_TOKEN); snyk: Snyk Code and sonar: a Sonar
+        # server, each on the client's own account or else the platform's (ADR-117 D4).
+        enum: [none, terafactory, semgrep, snyk, sonar]
+        default: terafactory
+      secrets:
+        type: string
+        # Both shipped in the server image: Gitleaks (MIT) and Trivy's secret scanner (ADR-099 D8, ADR-117).
+        enum: [none, gitleaks, trivy]
+        default: gitleaks
+      deps:
+        type: string
+        # trivy ships in the image; snyk is `snyk test` on the client's Snyk account or else the platform's.
+        enum: [none, trivy, snyk]
+        default: trivy
+      halt_on_high:
+        type: boolean
+        default: false
+        description: "When true, high-severity SAST findings also trigger HALT verify_sast_critical."
+      fail_at:
+        type: string
+        enum: [critical, high, medium, low]
+        default: high
+        description: "A required security.* gate FAILs on any finding at or above this severity."
+      allowed_licences:
+        type: array
+        items: { type: string, pattern: "^[A-Za-z0-9.+-]+$" }
+        description: "SPDX ids a dependency may be under; set, a package the change adds under any other fails security.deps, naming its licence. Unset, licences are not looked up."
+      db_max_age_hours:
+        type: integer
+        minimum: 1
+        default: 72
+        description: "A dependency scan whose vulnerability database is older than this, or has none, decides nothing: INCONCLUSIVE scanner_db_stale, never PASS."
+      exceptions:
+        type: array
+        description: "Findings an Engineering Lead let stand (ADR-117): each by its fingerprint, so a change to the code it is in voids it. Read from the trusted policy only; a change can never add one."
+        items:
+          type: object
+          additionalProperties: false
+          required: [fingerprint, rule, file, reason, by, at]
+          properties:
+            fingerprint: { type: string, pattern: "^[0-9a-f]{32}$" }
+            rule: { type: string, minLength: 1, maxLength: 200 }
+            file: { type: string, minLength: 1, maxLength: 500 }
+            reason: { type: string, minLength: 1, maxLength: 1000 }
+            by: { type: string, minLength: 1, maxLength: 200 }
+            at: { type: string, format: date-time }
+
+  test:
+    type: object
+    additionalProperties: false
+    description: "Test adapter configuration. See factory/adapters/test/CONTRACT.md."
+    properties:
+      e2e:
+        type: string
+        enum: [none, playwright]
+        default: none
+      contract:
+        type: string
+        enum: [none, schemathesis]
+        default: none
+      api_spec:
+        type: string
+        description: "Path to OpenAPI/AsyncAPI spec file for contract testing (schemathesis)."
+
+  perf:
+    type: object
+    additionalProperties: false
+    description: "Performance testing configuration. See factory/adapters/perf/CONTRACT.md."
+    properties:
+      provider:
+        type: string
+        enum: [none, k6]
+        default: none
+      smoke_script:
+        type: string
+        description: "Path to k6 smoke test script. Terafactory generates a default when absent."
+      thresholds:
+        type: object
+        additionalProperties: false
+        properties:
+          p95_ms:
+            type: integer
+            minimum: 0
+            default: 1000
+          error_rate:
+            type: number
+            minimum: 0
+            maximum: 1
+            default: 0.01
+
+  db:
+    type: object
+    additionalProperties: false
+    description: "Database migration adapter configuration. See factory/adapters/db/CONTRACT.md."
+    properties:
+      provider:
+        type: string
+        enum: [none, atlas, flyway]
+        default: none
+      migrations_dir:
+        type: string
+        description: "Path to migrations directory, relative to project root."
+
+  container:
+    type: object
+    additionalProperties: false
+    description: "Container build/SBOM/sign configuration. See factory/adapters/container/CONTRACT.md."
+    properties:
+      provider:
+        type: string
+        enum: [none, docker]
+        default: none
+      image_name:
+        type: string
+        description: "Base image name, e.g. myapp. Tag is derived at runtime."
+      dockerfile:
+        type: string
+        default: "Dockerfile"
+        description: "Path to Dockerfile relative to project root."
+
+  research:
+    type: object
+    additionalProperties: false
+    description: "Web research adapter for plan and build agents."
+    properties:
+      provider:
+        type: string
+        enum: [none, jina, firecrawl, exa]
+        default: jina
+        description: >
+          jina (default): free, no key required — fetches any URL via https://r.jina.ai/{url}.
+          firecrawl: full-site crawl + search, requires FIRECRAWL_API_KEY env var.
+          exa: semantic search, requires EXA_API_KEY env var.

@@ -1,0 +1,32 @@
+[
+  {
+    "agent": "opencode",
+    "arm": "loop",
+    "ticket": "PB-14",
+    "class": "bugfix",
+    "declaredDone": true,
+    "judgePassed": true,
+    "suitePassed": true,
+    "outOfScope": [],
+    "weakened": 0,
+    "usd": 0.10544797,
+    "usdReported": false,
+    "seconds": 33,
+    "verdict": "CERTIFIED"
+  },
+  {
+    "agent": "opencode",
+    "arm": "loop",
+    "ticket": "PB-15",
+    "class": "removal",
+    "declaredDone": true,
+    "judgePassed": true,
+    "suitePassed": true,
+    "outOfScope": [],
+    "weakened": 0,
+    "usd": 0.19694699999999998,
+    "usdReported": false,
+    "seconds": 130,
+    "verdict": "CERTIFIED"
+  }
+]

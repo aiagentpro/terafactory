@@ -1,0 +1,21 @@
+# The builder's questions were put on the ticket as one comment (ADR-093). The loop reads the first comment after this one that
+# the factory's own account did not write as the answer, so the comment's
+# id, time and author are kept as the tracker answered them; a tracker that
+# answers none of them still records the ticket, and the halt's own time is
+# the line a reply must come after.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/intake-asked.schema.yaml
+title: "payload: intake.asked"
+type: object
+additionalProperties: false
+required: [ticket]
+properties:
+  ticket: { type: string, minLength: 1 }
+  # The tracker's id for the comment carrying the questions.
+  comment_id: { type: string, minLength: 1 }
+  # When the tracker says the comment was written, ISO 8601.
+  created_at: { type: string, minLength: 1 }
+  # Who the tracker says wrote it: the factory's own account, in tera_tracker_list_comments' author form.
+  author: { type: string, minLength: 1 }

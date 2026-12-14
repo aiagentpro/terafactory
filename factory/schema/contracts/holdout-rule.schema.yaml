@@ -1,0 +1,27 @@
+# A holdout rule (ADR-070 D2): an invariant the inspector writes for a
+# criterion proven by `holdout.rule`, as `holdout/<ac_id>.rule.json`.
+# terafactory evaluates it itself over the tracked files of a revision:
+# `absent` holds when no line of a matching file matches `pattern`,
+# `present` when at least one does. Design: docs/design.md §9.12.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/holdout-rule.schema.yaml
+title: Holdout rule
+type: object
+additionalProperties: false
+required: [schema_version, ac_id, must_be, pattern]
+properties:
+  schema_version: { type: integer, const: 1 }
+  ac_id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$" }
+  must_be: { type: string, enum: [absent, present] }
+  # A JavaScript regular expression, matched against each line.
+  pattern: { type: string, minLength: 1 }
+  ignore_case: { type: boolean, default: false }
+  # Globs over repository paths (`**` any depth); every tracked file when omitted.
+  paths: { type: array, items: { type: string, minLength: 1 }, minItems: 1 }
+  exclude: { type: array, items: { type: string, minLength: 1 } }
+  # A guard on what the change must keep: judged on the change
+  # alone, it must hold before and after, and is shown as kept, never as
+  # proof of the change. One that did not hold before is refused (not_kept).
+  keeps: { type: boolean, default: false }

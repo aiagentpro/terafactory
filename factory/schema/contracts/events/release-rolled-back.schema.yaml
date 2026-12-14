@@ -1,0 +1,10 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/release-rolled-back.schema.yaml
+title: "payload: release.rolled_back"
+type: object
+additionalProperties: false
+required: [environment, to_revision, reason]
+properties:
+  environment: { type: string, minLength: 1 }
+  to_revision: { type: string, minLength: 1 }
+  reason: { type: string, minLength: 1 }

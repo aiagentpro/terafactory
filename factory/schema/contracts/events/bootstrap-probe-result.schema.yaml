@@ -1,0 +1,14 @@
+# Payload of bootstrap.probe_result (BOOT.6, docs/bootstrap-loop.md §12): the judge's verdict on one probe of the recipe.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-probe-result.schema.yaml
+title: "payload: bootstrap.probe_result"
+type: object
+additionalProperties: false
+required: [iteration, outcome, reasons]
+properties:
+  iteration: { type: integer, minimum: 0 }
+  outcome: { $ref: "../vocabulary.schema.yaml#/$defs/bootstrap_outcome" }
+  reasons: { type: array, maxItems: 200, items: { type: string, maxLength: 1000 } }

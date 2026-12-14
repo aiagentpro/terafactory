@@ -1,0 +1,11 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/gate-invalidated.schema.yaml
+title: "payload: gate.invalidated"
+type: object
+additionalProperties: false
+required: [gate_id, evidence_id, reason]
+properties:
+  gate_id: { type: string, minLength: 1 }
+  evidence_id: { type: string, minLength: 1 }
+  # design.md §8.3 gate family. narrow_run (additive): the record was a narrow run, which never certifies.
+  reason: { type: string, enum: [base_changed, policy_changed, input_changed, narrow_run] }

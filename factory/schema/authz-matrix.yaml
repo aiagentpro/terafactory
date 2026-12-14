@@ -1,0 +1,98 @@
+# Capability x role authorization matrix v2 (PRD §9.5, ADR-078).
+# Evaluated in cli/src/floor/authz.ts after repository/team membership
+# (§13.3) — membership can only narrow what a row here grants, never widen
+# it. A person holding several roles gets the union of their rows, for
+# actions and field reads alike: a role added never takes access away
+# (ADR-113). `neutral` grants nothing, like `none`. Configs and events that name the roles before
+# ADR-078 are read through cli/src/floor/roles.ts.
+#
+# Validated against factory/schema/contracts/authz-matrix.schema.yaml.
+# W13 generates a test for every prohibited combination (NFR-SECURITY-02).
+schema_version: 2
+capabilities:
+  - id: own_ticket_status
+    description: >
+      Read the status of a unit the person requested or is assigned to (read: their own tickets).
+    decisions: { admin: read, engineering_lead: read, delivery_lead: read, product_owner: read, engineer: read, qa: read, reviewer: read, auditor: historical, executive: aggregate, stakeholder: read }
+  - id: all_active_units
+    description: Read every currently active unit, not just one's own; membership narrows it to the person's projects.
+    decisions: { admin: none, engineering_lead: read, delivery_lead: read, product_owner: read, engineer: read, qa: relevant, reviewer: revision, auditor: none, executive: aggregate, stakeholder: none }
+  - id: redacted_transcript
+    description: >
+      Read a unit's redacted agent transcript (field class transcript, §13.4). Admin is neutral: it never narrows a person's other roles.
+    decisions: { admin: neutral, engineering_lead: read, delivery_lead: none, product_owner: none, engineer: read, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: diff_and_files
+    description: Read a unit's worktree diff and changed files (field class diff, §13.4).
+    decisions: { admin: neutral, engineering_lead: read, delivery_lead: none, product_owner: none, engineer: read, qa: read, reviewer: read, auditor: historical, executive: none, stakeholder: none }
+  - id: gate_evidence
+    description: Read a unit's gate evidence records (field class evidence_full, §13.4).
+    decisions: { admin: neutral, engineering_lead: read, delivery_lead: summary, product_owner: summary, engineer: read, qa: full, reviewer: read, auditor: full, executive: aggregate, stakeholder: summary }
+  - id: policy
+    description: Read the trusted policy in force for a run (field class policy, §13.4).
+    decisions: { admin: read, engineering_lead: read, delivery_lead: read, product_owner: summary, engineer: read, qa: read, reviewer: read, auditor: historical, executive: summary, stakeholder: none }
+  - id: stop_own_unit
+    description: Invoke the stop application service (§8.5) against a unit the person owns or is assigned to; the leads stop any.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: "yes", product_owner: own, engineer: assigned, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: own }
+  - id: stop_factory
+    description: Invoke the stop application service with --line, and start the line again.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: "yes", product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: typed_recovery
+    description: Invoke the recover application service (§8.5, ADR-042); except_change_policy grants every recovery but change_policy.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: except_change_policy, product_owner: none, engineer: assigned, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: evidence_export
+    description: Invoke the export application service (§13.5) for a run or unit.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: aggregate, product_owner: own, engineer: assigned, qa: "yes", reviewer: revision, auditor: "yes", executive: aggregate, stakeholder: own }
+  - id: enter_work
+    description: Add new work from the floor or CLI (PRD §8.2; assignment in the tracker needs no grant here).
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: "yes", product_owner: "yes", engineer: none, qa: "yes", reviewer: none, auditor: none, executive: none, stakeholder: "yes" }
+  - id: target_backlog
+    description: Order Next up and send or target a backlog ticket onto the factory.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: "yes", product_owner: "yes", engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: approve_criteria
+    description: Approve a ticket's acceptance criteria as written or drafted when it is sent.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: none, product_owner: "yes", engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: raise_limit
+    description: Raise the limit a stopped unit hit (attempts or spend) from its card; saved as a settings change that makes Change policy available.
+    decisions: { admin: "yes", engineering_lead: "yes", delivery_lead: none, product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: merge_pull_request
+    description: Merge a certified pull request from the floor; the git host's own rules still apply.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: none, product_owner: none, engineer: none, qa: none, reviewer: "yes", auditor: none, executive: none, stakeholder: none }
+  - id: configure_connections
+    description: Connect or change the tracker, git host and signing on Connections; secrets are written, never read back.
+    decisions: { admin: "yes", engineering_lead: none, delivery_lead: none, product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: manage_credentials
+    description: Save or remove the agents' own model credentials on Connections.
+    decisions: { admin: "yes", engineering_lead: none, delivery_lead: none, product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: manage_people
+    description: Change who signs in and with which roles, and the GitHub teams mapped to roles, on Access & roles.
+    decisions: { admin: "yes", engineering_lead: none, delivery_lead: none, product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: configure_policy
+    description: Choose the agents, runners, stations, required checks and limits on Settings; each save is a commit naming who made it.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: none, product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: grant_exception
+    description: Grant a baseline exception (ADR-069) so a unit may merge past a check that fails the same way on the default branch.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: none, product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: none }
+  - id: sign_control
+    description: Attest a pack control's rule for a unit's revision (ADR-040); allowed only to a person holding the role the control names (signs_for). Auditors judge sign-offs, so they give none.
+    decisions: { admin: none, engineering_lead: "yes", delivery_lead: none, product_owner: "yes", engineer: "yes", qa: "yes", reviewer: "yes", auditor: none, executive: "yes", stakeholder: none }
+  - id: routing_telemetry
+    description: Read per-agent outcome telemetry and routing decisions (the Agents view, ADR-061).
+    decisions: { admin: none, engineering_lead: read, delivery_lead: none, product_owner: none, engineer: read, qa: none, reviewer: none, auditor: none, executive: read, stakeholder: none }
+  - id: signed_history
+    description: Read signed records in the History view (ADR-061); provenance and evidence fields still follow their own rows.
+    decisions: { admin: summary, engineering_lead: read, delivery_lead: read, product_owner: read, engineer: read, qa: read, reviewer: read, auditor: full, executive: summary, stakeholder: own }
+  - id: team_view
+    description: >
+      Read the team view: per team and requester, tickets built, first-pass rate, cost per certified change and stops.
+    decisions: { admin: none, engineering_lead: read, delivery_lead: read, product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: read, stakeholder: none }
+  - id: estate_view
+    description: >
+      Read the graph view a registered extension adds: what its graph holds and could not see, domains, hotspots and dead code; uploading an artefact is configure_policy.
+    decisions: { admin: none, engineering_lead: read, delivery_lead: read, product_owner: read, engineer: read, qa: read, reviewer: read, auditor: read, executive: none, stakeholder: none }
+  - id: estate_source
+    description: >
+      Read source lines through an extension's graph (field class source): an audited sensitive read. Searching the graph and its connections is estate_view.
+    decisions: { admin: none, engineering_lead: read, delivery_lead: none, product_owner: none, engineer: read, qa: read, reviewer: read, auditor: read, executive: none, stakeholder: none }
+  - id: live_mutable_actions
+    description: Composite row summarizing the union of every mutating action (stop_own_unit, stop_factory, typed_recovery) available to the role, for UI surface-area review; not itself checked by authz.ts.
+    decisions: { admin: none, engineering_lead: closed_operator_set, delivery_lead: closed_operator_set, product_owner: own, engineer: assigned_recovery, qa: none, reviewer: none, auditor: none, executive: none, stakeholder: own }

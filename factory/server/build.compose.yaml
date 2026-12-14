@@ -1,0 +1,34 @@
+# The server image's three builds: one file, read by
+# `docker compose build` locally and by `docker buildx bake` in CI, so both
+# build the same targets from the same context. Build-only: the stacks run
+# from factory/platform/compose.yaml.
+#
+#   scripts/image-context.sh <ctx>
+#   TERA_IMAGE_CONTEXT=<ctx> docker compose -f factory/server/build.compose.yaml build [base|app|dev]
+#
+# qa and prod are not builds of their own: they are tags on the app digest
+# QA ran, in the host's registry (docs/platform-runbook.md §9).
+name: terafactory-build
+
+x-build: &build
+  context: ${TERA_IMAGE_CONTEXT:?run scripts/image-context.sh <ctx> and set TERA_IMAGE_CONTEXT to it}
+  dockerfile: Dockerfile
+  labels:
+    org.opencontainers.image.revision: ${TERA_IMAGE_REVISION:-uncommitted}
+
+services:
+  base:
+    image: ${TERA_IMAGE_REPO:-terafactory-server}:base-${TERA_IMAGE_TAG:-local}
+    build:
+      <<: *build
+      target: base
+  app:
+    image: ${TERA_IMAGE_REPO:-terafactory-server}:${TERA_IMAGE_TAG:-local}
+    build:
+      <<: *build
+      target: app
+  dev:
+    image: ${TERA_IMAGE_REPO:-terafactory-server}:dev-${TERA_IMAGE_TAG:-local}
+    build:
+      <<: *build
+      target: dev

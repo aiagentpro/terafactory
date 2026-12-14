@@ -1,0 +1,15 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/intake-writeback.schema.yaml
+title: "payload: intake.writeback"
+type: object
+additionalProperties: false
+required: [issue_key, station, reflects_event_id]
+properties:
+  # The source ticket the typed status was written to (FR-INTAKE-03).
+  issue_key: { type: string, minLength: 1 }
+  station:
+    oneOf:
+      - { $ref: "../vocabulary.schema.yaml#/$defs/station" }
+      - { type: "null" }
+  # The event the written status reflects — the join key between tracker and log.
+  reflects_event_id: { type: string, minLength: 1 }

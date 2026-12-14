@@ -1,0 +1,20 @@
+# notify.failed (W12-AUDIT-003, FR-AUDIT-03, design.md §8.3): the notify
+# adapter could not deliver a notification. Delivery failure never changes
+# the outcome being reported; it is recorded, never silent.
+#
+# Migration history: v1 — initial schema. v1.1 — notification `person` and
+# `to`, a message to one person by their own channel, additive.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/notify-failed.schema.yaml
+title: "payload: notify.failed"
+type: object
+additionalProperties: false
+required: [notification, adapter, reason]
+properties:
+  # Additive: agent_limit, an agent set aside at its account's limit and who took its work.
+  notification: { type: string, enum: [terminal, halt, release, rollback, person, agent_limit] }
+  # The person a `person` notification was for (their sign-in id), never their address.
+  to: { type: string, minLength: 1 }
+  adapter: { type: string, minLength: 1 }
+  # The adapter's typed reason (env_not_set, transport_error, …) or `adapter_error`.
+  reason: { type: string, minLength: 1 }

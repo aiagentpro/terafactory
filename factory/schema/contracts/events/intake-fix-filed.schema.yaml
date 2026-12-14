@@ -1,0 +1,30 @@
+# A fix for a red default branch was filed from the floor (ADR-067
+# D1): a unit halted baseline_failing on `gate` offered File a fix, and the
+# fix ticket `fix` was created and taken into the factory, or an open fix
+# already filed for the same gate on the same branch was linked instead
+# (`created: false`). The halted unit's ticket depends on the fix. The fix
+# unit treats `gate` failing on its base as its own to fix, never halting
+# baseline_failing on it. Recorded on the halted unit's run, or, when the
+# fix was filed before any ticket ran into the red check (setup), on the
+# fix's own run with no `for_unit`.
+#
+# Migration history: v1 — initial schema. v2 — `for_unit` optional (additive).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/intake-fix-filed.schema.yaml
+title: "payload: intake.fix_filed"
+type: object
+additionalProperties: false
+required: [fix, gate, default_branch, base, filed_by, created]
+properties:
+  # The fix ticket's key in the tracker (or kanban.md).
+  fix: { type: string, minLength: 1 }
+  # The required check that fails on the default branch.
+  gate: { type: string, minLength: 1 }
+  default_branch: { type: string, minLength: 1 }
+  # The halted unit's base commit, where the gate was seen failing.
+  base: { type: string, pattern: "^[0-9a-f]{7,64}$" }
+  # The halted unit that asked for the fix; absent when filed before any ticket ran into the red check.
+  for_unit: { type: string, minLength: 1 }
+  filed_by: { type: string, minLength: 1 }
+  # false when an open fix for the same gate and branch was linked instead of a new one created.
+  created: { type: boolean }

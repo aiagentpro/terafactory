@@ -1,0 +1,54 @@
+# Production-eligibility decision. Frozen contract (W1-CONTRACT-004).
+# Design: docs/design.md §9.4 step 1, §10.1. Computed independently
+# from certification; CERTIFIED alone never implies PASS here.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/eligibility.schema.yaml
+title: Eligibility decision
+type: object
+additionalProperties: false
+required: [schema_version, eligibility_id, subject, certificate_id, environment, policy, decision, reasons, decided_at]
+properties:
+  schema_version: { type: integer, const: 1 }
+  eligibility_id: { type: string, minLength: 1 }
+  subject:
+    type: object
+    additionalProperties: false
+    required: [commit, tree]
+    properties:
+      commit: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+      tree: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+  certificate_id: { type: string, minLength: 1 }
+  environment: { type: string, minLength: 1 }
+  policy:
+    type: object
+    additionalProperties: false
+    required: [ref, digest]
+    properties:
+      ref: { type: string }
+      digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  decision: { $ref: "vocabulary.schema.yaml#/$defs/eligibility_decision" }
+  reasons:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [code, detail]
+      properties:
+        code:
+          type: string
+          enum: [certificate_missing, certificate_stale, certificate_not_certified, env_mode_manual, env_mode_two_person, attestation_missing, freshness_expired, ok]
+        detail: { type: string }
+  attestations:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [rule_id, revision, evidence_digest, provider]
+      properties:
+        rule_id: { type: string }
+        revision: { type: string }
+        evidence_digest: { type: string }
+        provider: { type: string }
+  decided_at: { type: string, format: date-time }

@@ -1,0 +1,6 @@
+[
+  { "case": "missing session_id", "result": { "exit_code": 0, "terminal_state": "completed", "cost": { "tokens_in": 1, "tokens_out": 1, "usd": 0 }, "duration_ms": 1, "files_written": [] } },
+  { "case": "bypass-all-shaped agent value rejected by the closed enum (FR-EXEC-02)", "result": { "exit_code": 0, "terminal_state": "completed", "session_id": "s1", "agent": "any", "cost": { "tokens_in": 1, "tokens_out": 1, "usd": 0 }, "duration_ms": 1, "files_written": [] } },
+  { "case": "legacy separate tokens field is rejected (additionalProperties: false)", "result": { "exit_code": 0, "terminal_state": "completed", "session_id": "s1", "cost": { "tokens_in": 1, "tokens_out": 1, "usd": 0 }, "tokens": { "in": 1, "out": 1 }, "duration_ms": 1, "files_written": [] } },
+  { "case": "negative duration", "result": { "exit_code": 0, "terminal_state": "completed", "session_id": "s1", "cost": { "tokens_in": 1, "tokens_out": 1, "usd": 0 }, "duration_ms": -1, "files_written": [] } }
+]

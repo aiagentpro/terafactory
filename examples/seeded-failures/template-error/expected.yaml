@@ -1,0 +1,3 @@
+halt: input_invalid
+halt_log: [input_invalid]
+# WORKFLOW.md references a variable the ticket does not have; strict rendering refuses to build a prompt.

@@ -1,0 +1,34 @@
+# What the loop gave the next attempt after this one fell short
+# (docs/improvements-plan.md D3, FR-LOOP-03, design.md §3.2 step 7): why, which
+# gates or checks failed, and the feedback text exactly as it was appended to
+# the retry prompt, redacted. The envelope's attempt_no is the attempt the
+# feedback is about. A holdout test's source is never in it.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/attempt-feedback.schema.yaml
+title: "payload: attempt.feedback"
+type: object
+additionalProperties: false
+required: [reason, next_attempt_no, text]
+properties:
+  # evidence_added: the builder declined for want of what the platform could then fetch (a CI job's log) and
+  # the next attempt was given it.
+  # proofs_revised: the builder objected to the inspector's proofs and the inspector revised them.
+  # stop_invalid: the builder's cannot-build.yaml did not validate (no category from the vocabulary, no
+  # questions, nothing looked at) and went back to it once with why.
+  reason: { type: string, enum: [did_not_complete, unit_plan_invalid, no_change, gates_failed, checks_failed, proofs_revised, evidence_added, stop_invalid] }
+  next_attempt_no: { type: integer, minimum: 2 }
+  # Whose miss the attempt was (ACQA-12): `change` the builder's change failed a check or proof that held up;
+  # `inspector` a proof was suspect (a name nobody gave, an error before any assertion) or was revised after the
+  # builder's objection; `agent` the session did not finish, changed nothing or wrote a bad plan; `pr_checks` the
+  # git host's checks; `ticket` the ticket lacked what the platform then fetched. Absent on records from before it existed.
+  cause: { type: string, enum: [change, inspector, agent, pr_checks, ticket] }
+  # Gate ids (local gates) or check names (the git host's checks) that failed.
+  failed:
+    type: array
+    items: { type: string, minLength: 1 }
+  text: { type: string, minLength: 1, maxLength: 20000 }
+  # Criteria whose hidden test this feedback showed the builder (ADR-097): failing the same way twice after real
+  # changes, kept by the inspector on review. The certificate marks them as no longer independent.
+  revealed:
+    type: array
+    items: { type: string, minLength: 1 }

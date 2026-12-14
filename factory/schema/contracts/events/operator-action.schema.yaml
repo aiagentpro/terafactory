@@ -1,0 +1,16 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/operator-action.schema.yaml
+title: "payload: operator_action"
+type: object
+additionalProperties: false
+required: [action, outcome]
+properties:
+  action:
+    type: string
+    enum: [intake, stop_unit, stop_line, recover, export, open, file_fix, give_back, clarify, answer, grant_exception, sign_control, change_settings, approve_criteria, raise_limit, session_start, session_renew, session_step_up, session_revoke, session_expire, skip_tracker, merge_first_change, merge_without_certificate, discard_plan]
+  target: { type: ["string", "null"] }
+  outcome: { type: string, minLength: 1 }
+  # The acting person's roles at the time, so an audit shows which grant allowed it (FR-PERSONA-03).
+  roles:
+    type: array
+    items: { $ref: "../vocabulary.schema.yaml#/$defs/persona_recorded" }

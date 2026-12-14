@@ -1,0 +1,10 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/intake-duplicate-ignored.schema.yaml
+title: "payload: intake.duplicate_ignored"
+type: object
+additionalProperties: false
+required: [source_key]
+properties:
+  # A redelivery of a source that already has a run (FR-INTAKE-01); no second run is created.
+  source_key: { type: string, pattern: "^(tracker|spec|brief|event):.+$" }
+  delivery_id: { type: string, minLength: 1 }

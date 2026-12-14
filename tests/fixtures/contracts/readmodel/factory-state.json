@@ -1,0 +1,31 @@
+{
+  "runs": {
+    "01J9RUN00001": {
+      "source": "jira:KT-104",
+      "status": "in_progress",
+      "policy_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "budget": { "tokens_used": 120000, "usd_used": 1.8, "wall_clock_seconds": 900 },
+      "started_at": "2026-09-25T10:00:00Z",
+      "ended_at": null
+    }
+  },
+  "units": {
+    "KT-104": {
+      "run_id": "01J9RUN00001",
+      "state": "building",
+      "station": "Building",
+      "blocked_by": [],
+      "attempts": [ { "attempt_no": 1, "terminal_state": "completed" } ],
+      "revision": { "commit": "b2c3d4e", "tree": "e5f6a7b", "base": "0000000" },
+      "cost": { "tokens_in": 12000, "tokens_out": 3400, "usd": 0.42 },
+      "gates": { "ci.unit_tests": { "outcome": "PASS", "evidence_id": "01J9EVID0001" } },
+      "certificate_id": null,
+      "pr": null,
+      "worktree": ".terafactory/runtime/worktrees/KT-104"
+    }
+  },
+  "frontier": ["KT-104"],
+  "wip": { "Building": { "active": 1, "limit": 3 }, "Verifying": { "active": 0, "limit": 2 } },
+  "throughput": { "certified_per_day": 4.5, "released_per_day": 3.0, "cost_per_certified_change_usd": 2.75 },
+  "projection": { "last_event_id": "01J9EVT00042", "age_ms": 120 }
+}

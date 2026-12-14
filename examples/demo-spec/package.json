@@ -1,0 +1,17 @@
+{
+  "name": "todo-sync",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Local-first TODO sync engine — the terafactory reference project (see PRD.md).",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results.xml test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

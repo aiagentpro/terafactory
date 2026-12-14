@@ -1,0 +1,7 @@
+[
+  { "kind": "local", "environment_id": "env-local-1" },
+  { "kind": "docker", "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "environment_id": "env-docker-1" },
+  { "kind": "github-actions", "environment_id": "env-gha-run-42" },
+  { "kind": "kubernetes", "image_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "environment_id": "env-k8s-pod-7" },
+  { "kind": "fargate", "image_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333", "environment_id": "env-fargate-task-3" }
+]

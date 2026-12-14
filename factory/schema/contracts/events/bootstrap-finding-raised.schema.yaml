@@ -1,0 +1,13 @@
+# Payload of bootstrap.finding_raised (BOOT.6, docs/bootstrap-loop.md §12): a finding was raised as a story by policy.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-finding-raised.schema.yaml
+title: "payload: bootstrap.finding_raised"
+type: object
+additionalProperties: false
+required: [id, ticket]
+properties:
+  id: { type: string, minLength: 1 }
+  ticket: { type: string, minLength: 1 }

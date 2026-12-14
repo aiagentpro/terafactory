@@ -1,0 +1,11 @@
+rules:
+  - id: php-unserialize-input
+    languages: [php]
+    severity: ERROR
+    message: 'unserialize on request input can build any object; use json_decode.'
+    metadata: { category: security, cwe: "CWE-502", tera_severity: high }
+    pattern-either:
+      - pattern: unserialize(<... $_GET ...>, ...)
+      - pattern: unserialize(<... $_POST ...>, ...)
+      - pattern: unserialize(<... $_COOKIE ...>, ...)
+      - pattern: unserialize(<... $_REQUEST ...>, ...)

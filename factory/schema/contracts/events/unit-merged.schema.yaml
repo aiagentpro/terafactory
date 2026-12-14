@@ -1,0 +1,21 @@
+# A unit's pull request merged by someone other than the factory's merge
+# queue: the repository's own automation or a person. The loop
+# reads it from the git host on the next pass. `certified` says whether the
+# unit held a CERTIFIED certificate when it merged; a merge without one is
+# never read as certified, and the unit ends superseded. `merged_by` is who
+# the host says merged it (null when it does not say); `verdict` the unit's
+# last certification verdict, null when it was never certified.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-merged.schema.yaml
+title: "payload: unit.merged"
+type: object
+additionalProperties: false
+required: [merged_by, merge_commit, certified, verdict]
+properties:
+  merged_by: { type: ["string", "null"] }
+  merge_commit: { type: ["string", "null"] }
+  pr_number: { type: integer, minimum: 1 }
+  certified: { type: boolean }
+  verdict: { type: ["string", "null"] }

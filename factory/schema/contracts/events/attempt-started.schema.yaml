@@ -1,0 +1,16 @@
+# Payload of the attempt.started event (design.md §11.1 step 3):
+# written when the agent session starts, by the agent (actor harness), so
+# the floor shows who is working on a unit and which attempt it is while
+# the attempt runs, not only once it has finished.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/attempt-started.schema.yaml
+title: "payload: attempt.started"
+type: object
+additionalProperties: false
+required: [attempt_no]
+properties:
+  attempt_no: { type: integer, minimum: 1 }
+  # Additive: the station whose attempt this is (ADR-065); builder when there is only one.
+  station: { type: string, pattern: "^[a-z][a-z0-9_-]{0,31}$" }

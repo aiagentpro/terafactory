@@ -1,0 +1,16 @@
+rules:
+  - id: js-child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: 'A shell given a command built from a value runs whatever the value says; use execFile with arguments.'
+    metadata: { category: security, cwe: "CWE-78", tera_severity: high }
+    patterns:
+      - pattern-either:
+          - pattern: $CP.exec($X, ...)
+          - pattern: $CP.execSync($X, ...)
+          - pattern: exec($X, ...)
+          - pattern: execSync($X, ...)
+      - pattern-not: $CP.exec("...", ...)
+      - pattern-not: $CP.execSync("...", ...)
+      - pattern-not: exec("...", ...)
+      - pattern-not: execSync("...", ...)

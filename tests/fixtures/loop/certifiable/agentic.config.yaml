@@ -1,0 +1,18 @@
+# A project whose policy requires one local gate, so a unit can reach CERTIFIED
+# without any account (tests/loop/verify-certify.test.ts).
+project:
+  name: certifiable
+  languages: [typescript]
+  default_base: main
+  tracker: none
+  git_host: none
+  commands:
+    # Green on main (no built.txt yet), so a failing attempt is the change's own, never the base's (ADR-066 D8).
+    test_unit: "test ! -e built.txt || grep -qx ok built.txt"
+factory:
+  harness: none
+  # One ticket at a time: these tests follow tickets in the order they are taken.
+  max_concurrent: 1
+  max_attempts: 2
+certify:
+  required_gates: [command.test_unit]

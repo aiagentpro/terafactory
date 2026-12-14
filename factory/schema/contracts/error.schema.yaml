@@ -1,0 +1,39 @@
+# Canonical error/HALT envelope. Frozen contract (W1-CONTRACT-010).
+# Design: docs/design.md §14.2. Guardrails: factory/guardrails.md §3
+# is the registered HALT-code vocabulary this schema's `failure_mode`
+# must be drawn from; CI rejects an unregistered code (see
+# tests/contracts/vocabulary-error.test.ts).
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/error.schema.yaml
+title: Error envelope
+type: object
+additionalProperties: false
+required: [ok, failure_mode, trace_id]
+properties:
+  ok:
+    type: boolean
+    const: false
+  failure_mode:
+    type: string
+    minLength: 1
+    pattern: "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)?$"
+    description: >
+      A code registered in factory/guardrails.md §3, or a namespaced
+      extension (certify.*, release.*, pack.*, authz.*) registered in
+      the same PR that introduces it.
+  trace_id:
+    type: string
+    minLength: 1
+  run_id: { type: ["string", "null"] }
+  unit_id: { type: ["string", "null"] }
+  attempt_no: { type: ["integer", "null"] }
+  adapter: { type: ["string", "null"] }
+  detail:
+    type: ["string", "null"]
+    description: Redacted human-readable detail. Never a raw secret value.
+  recovery_actions:
+    type: array
+    items: { $ref: "vocabulary.schema.yaml#/$defs/recovery_action" }
+    default: []

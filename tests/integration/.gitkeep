@@ -1,0 +1,5 @@
+# Intentionally empty. See docs/design.md §16 for the adapter override pattern.
+# When a workflow needs a different version of a base agent or checklist,
+# place an override here matching the base's filename. Resolution order:
+#   workflows/<name>/agents/<file>.md  (override, if exists)
+#   agents/<file>.md                    (canonical, fallback)

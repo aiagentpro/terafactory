@@ -1,0 +1,25 @@
+# A synthetic regulatory pack for the engine's tests: one oracle
+# that proves a document exists, and controls proven by it and by a sign-off.
+schema_version: 1
+id: example-reg
+version: 0.1.0
+engine: { min: "0.1.0", max: "<1.0.0" }
+permissions: [read_repo]
+framework: { name: "Example Regulation", version: "2026/1", as_of: "2026-10-01" }
+retention: { evidence_days: 3650, audit_days: 3650 }
+oracles:
+  - id: doc_present
+    gate_id: pack.example-reg.doc_present
+    entry: oracles/doc-present.sh
+    inputs: [candidate_revision]
+    evidence_schema: schema/doc-present.schema.yaml
+    required_by_default: false
+controls:
+  - control_id: example-reg.art-1.documentation
+    title: Technical documentation exists for the revision
+    proven_by:
+      checks: [pack.example-reg.doc_present]
+  - control_id: example-reg.art-2.sign-off
+    title: The assessment is signed for this revision
+    proven_by:
+      attestations: [{ rule_id: conformity_assessment, role: compliance_officer }]

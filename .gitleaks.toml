@@ -1,0 +1,23 @@
+# Secret scanning for the open repository (gitleaks; also run by pre-commit and CI).
+title = "terafactory open edition"
+
+[extend]
+useDefault = true
+
+# Each allowance names one rule in one test file. The values there are synthetic: fixtures for the code that
+# redacts, seals and signs secrets, so they have to look like secrets.
+
+[[allowlists]]
+description = "A made-up PEM block that the GitHub App identity test builds to check key parsing"
+targetRules = ["private-key"]
+paths = ['''(^|/)tests/adapters/github-app-identity\.test\.ts$''']
+
+[[allowlists]]
+description = "Made-up key values in tests of signing, credential sealing and redaction"
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)tests/certify/sign\.test\.ts$''',
+  '''(^|/)tests/secrets/credential-store\.test\.ts$''',
+  '''(^|/)tests/services/agent-credentials\.test\.tsx$''',
+  '''(^|/)tests/services/setup\.test\.ts$''',
+]

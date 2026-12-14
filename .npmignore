@@ -1,0 +1,14 @@
+# Files to exclude from the published npm package even though
+# package.json `files` whitelists their parent directories.
+#
+# The `files` array does most of the gating; this file catches build
+# artifacts that land inside whitelisted directories.
+
+# Python bytecode caches (caught when factory/adapters/runtime/ ships)
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Editor / OS junk that occasionally lands inside whitelisted paths
+.DS_Store
+*.swp

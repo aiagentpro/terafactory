@@ -1,0 +1,53 @@
+# --- terafactory:start ---
+# Runtime state, audit log, and ephemeral artifacts (consumer-side too).
+.terafactory/
+# --- terafactory:end ---
+
+# Node
+node_modules/
+# Built floor client (npm run build:floor); rebuilt at pack time
+factory/floor/
+# The release's isolation results, written by prepack and shipped in the package.
+factory/release/
+dist/
+*.log
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secrets — NEVER commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Test output
+coverage/
+test-results.xml
+*.tap
+
+# BMad-Method — installed directly (not via `terafactory install`) as a
+# contributor planning tool for developing terafactory itself. Not part
+# of the shipped product; never commit.
+_bmad/
+_bmad-output/
+.agents/
+.claude/skills
+.claude/settings.local.json
+
+# npm pack output
+*.tgz

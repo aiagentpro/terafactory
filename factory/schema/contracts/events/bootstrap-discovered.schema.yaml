@@ -1,0 +1,58 @@
+# Payload of bootstrap.discovered (BOOT.6, docs/bootstrap-loop.md §12): what the seed read of the repository before anything ran; names and commands only, never a value.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-discovered.schema.yaml
+title: "payload: bootstrap.discovered"
+type: object
+additionalProperties: false
+required: [workspaces, toolchains, services, system_packages, env, uncovered]
+properties:
+  workspaces:
+    type: array
+    maxItems: 40
+    items:
+      type: object
+      additionalProperties: false
+      required: [dir, stack, holdout]
+      properties:
+        dir: { type: string, minLength: 1 }
+        stack: { type: string, minLength: 1 }
+        image: { type: string }
+        install: { type: string, maxLength: 500 }
+        build: { type: string, maxLength: 500 }
+        test: { type: string, maxLength: 500 }
+        holdout: { type: boolean }
+  toolchains:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [name, version]
+      properties:
+        name: { type: string }
+        version: { type: string }
+        # The file the repository states the version in.
+        source: { type: string }
+  services:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [name, image]
+      properties:
+        name: { type: string }
+        image: { type: string }
+  system_packages: { type: array, items: { type: string } }
+  env:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [name, kind]
+      properties:
+        name: { type: string }
+        kind: { type: string, enum: [dummy, value, derived_from_service, external] }
+  # Workspaces with no build or test command the seed could find.
+  uncovered: { type: array, items: { type: string } }

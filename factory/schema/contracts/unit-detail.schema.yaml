@@ -1,0 +1,755 @@
+# Unit detail: what GET /api/units/{unit_id} returns for one viewer
+# (W6-FLOOR-002, docs/design.md §13.6-§13.7, PRD §8.2 card detail tabs).
+# Every section states why it is or is not shown: `available` carries its
+# data; `withheld` means none of the viewer's roles may read that
+# field class and the server sent none of it (§13.4); `not_recorded` means
+# the loop has not produced it for this unit. Nothing is ever estimated.
+#
+# Migration history: v1 — initial schema; `merge` added (optional);
+# `url` added (optional, FR-FLOOR-01); attempt cost and totals `usd_source`
+# added (optional).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/unit-detail.schema.yaml
+title: Unit detail
+type: object
+additionalProperties: false
+required: [schema_version, unit_id, run_id, source, unit, sections]
+properties:
+  schema_version: { type: integer, const: 1 }
+  unit_id: { type: string, minLength: 1 }
+  run_id: { type: string, minLength: 1 }
+  source: { type: ["string", "null"] }
+  # The ticket's link in its tracker, when intake recorded one: the unit page links to it.
+  url: { type: string, pattern: "^https?://" }
+  unit: { $ref: "factory-state.schema.yaml#/$defs/unit_summary" }
+  # How certified work reaches the default branch (factory.auto_merge), and the unit's branch where it waits when that is off.
+  merge:
+    type: object
+    additionalProperties: false
+    required: [auto, branch]
+    properties:
+      auto: { type: boolean }
+      branch: { type: string, minLength: 1 }
+  # The limit a unit stopped on (attempts, spend) and the amount it would be raised to, shown on its card before anyone saves it; `may` is whether this person can.
+  limit_raise:
+    type: object
+    additionalProperties: false
+    required: [key, label, unit, from, to, may]
+    properties:
+      key: { type: string, enum: [max_attempts, usd_per_ticket, max_runtime_minutes, max_tokens_per_run, max_cost_usd_per_run] }
+      label: { type: string, minLength: 1 }
+      unit: { type: string, enum: [attempts, dollars, minutes, tokens] }
+      from: { type: number }
+      to: { type: number }
+      may: { type: boolean }
+  sections:
+    type: object
+    additionalProperties: false
+    required: [report, spec, inspection, gates, timeline, transcript, instructions, diff, evidence, halt_log, plan, memory]
+    properties:
+      spec:
+        type: object
+        required: [status]
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          # Additive: the ticket text the unit was built from, redacted.
+          description: { type: string }
+          # Additive (boutique #20): the ticket states no criteria and the inspector's session has started but not finished, so it is drafting them now.
+          inspector_drafting: { type: boolean }
+          criteria:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [ac_id, priority, check, status]
+              properties:
+                ac_id: { type: string }
+                priority: { type: string, enum: [must, should, could] }
+                check: { type: string }
+                # The test the criterion names in the check's results.
+                check_ref: { type: string }
+                status: { type: string, enum: [covered, not_assessed] }
+                # Drafted by the inspector from a ticket that stated none; shown for review.
+                drafted_by: { type: string, enum: [inspector] }
+                # The criterion as a developer reads it: "Given …, when …, then …" (ADR-095).
+                text: { type: string }
+          coverage: { type: number, minimum: 0, maximum: 1 }
+          # Additive: criteria the inspector drafted decide nothing until a person approves them; who did, or null while none has.
+          drafted_approval:
+            type: object
+            additionalProperties: false
+            required: [approved_by]
+            properties:
+              approved_by: { type: [string, "null"] }
+        additionalProperties: false
+      # Additive: each security gate's scan, judged against the base (ADR-117). Counts and outcome for whoever may see
+      # outcomes; each finding, already redacted, only for evidence readers.
+      security:
+        type: object
+        required: [status]
+        additionalProperties: false
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          scanners:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [gate_id, tool, outcome, introduced, preexisting, fixed]
+              properties:
+                gate_id: { type: string }
+                tool: { type: string }
+                # Each scanner that ran, with the version it reported of itself.
+                versions:
+                  type: object
+                  additionalProperties: { type: string }
+                outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                account: { type: string, enum: [client, platform] }
+                reason: { type: string }
+                detail: { type: string }
+                fail_at: { type: string, enum: [critical, high, medium, low] }
+                db:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    updated_at: { type: [string, "null"] }
+                    update_failed: { type: boolean }
+                    # When the scan read it, so its age is stated as of the scan.
+                    scanned_at: { type: string }
+                introduced: { type: integer, minimum: 0 }
+                preexisting: { type: integer, minimum: 0 }
+                fixed: { type: integer, minimum: 0 }
+                not_run:
+                  type: array
+                  items: { type: object, additionalProperties: false, required: [tool, reason], properties: { tool: { type: string }, reason: { type: string } } }
+                excepted:
+                  type: array
+                  items: { type: object, additionalProperties: false, required: [fingerprint, rule, file, by, reason], properties: { fingerprint: { type: string }, rule: { type: string }, file: { type: string }, by: { type: string }, reason: { type: string } } }
+                findings:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [tool, rule, severity, file, message, fingerprint, state]
+                    properties:
+                      tool: { type: string }
+                      rule: { type: string }
+                      severity: { type: string, enum: [critical, high, medium, low] }
+                      file: { type: string }
+                      line: { type: [integer, "null"] }
+                      message: { type: string }
+                      fingerprint: { type: string }
+                      # introduced: the change's, open; preexisting: the base's; excepted: let stand by a lead; fixed: the builder removed it.
+                      state: { type: string, enum: [introduced, preexisting, excepted, fixed] }
+                      fixed_in_attempt: { type: integer, minimum: 1 }
+                      package: { type: string }
+                      version: { type: string }
+                      fixed_version: { type: string }
+                      licence: { type: string }
+      # Additive: the inspector's holdout gate, per criterion. Never the holdout tests' source.
+      inspection:
+        type: object
+        required: [status]
+        additionalProperties: false
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          station: { type: string }
+          agent: { type: string }
+          result: { type: string, enum: [written, failed] }
+          drafted_criteria: { type: boolean }
+          outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+          evidence_id: { type: string }
+          criteria:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [ac_id, outcome]
+              properties:
+                ac_id: { type: string }
+                outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                reason: { type: string }
+                # What the failing test showed, less any line of its source; full evidence readers only.
+                observed: { type: string }
+      gates:
+        type: object
+        required: [status]
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          items:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [gate_id, outcome]
+              properties:
+                gate_id: { type: string }
+                outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                evidence_id: { type: string }
+        additionalProperties: false
+      transcript:
+        type: object
+        required: [status]
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          attempts:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [attempt_no, lines]
+              properties:
+                attempt_no: { type: integer, minimum: 1 }
+                lines: { type: array, items: { type: string } }
+                truncated: { type: boolean }
+                # Additive: what ran the attempt, from its provenance record.
+                ran_by:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    station: { type: string }
+                    agent: { type: string }
+                    agent_version: { type: string }
+                    model: { type: string }
+                    runner: { type: string }
+                    image_digest: { type: string }
+                    permission_tier: { type: string, enum: [low, medium, high] }
+                # Additive: the agent's own stderr, redacted; absent when it wrote none.
+                agent_stderr: { type: array, items: { type: string } }
+          # Additive: the inspector's session, its code withheld so no holdout test reaches the floor.
+          inspector:
+            type: object
+            additionalProperties: false
+            required: [station, lines]
+            properties:
+              station: { type: string }
+              lines: { type: array, items: { type: string } }
+              truncated: { type: boolean }
+        additionalProperties: false
+      diff:
+        type: object
+        required: [status]
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          base: { type: string }
+          head: { type: string }
+          files:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [path, added, removed]
+              properties:
+                path: { type: string }
+                added: { type: ["integer", "null"] }
+                removed: { type: ["integer", "null"] }
+          patch: { type: string }
+          truncated: { type: boolean }
+        additionalProperties: false
+      evidence:
+        type: object
+        required: [status]
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          records:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [evidence_id, gate_id, outcome, content_hash]
+              properties:
+                evidence_id: { type: string }
+                gate_id: { type: string }
+                outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                content_hash: { type: string }
+                finished_at: { type: string }
+          certificate_id: { type: ["string", "null"] }
+        additionalProperties: false
+      halt_log:
+        type: object
+        required: [status]
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          entries:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [halt_id, failure_mode, timestamp]
+              properties:
+                halt_id: { type: string }
+                failure_mode: { type: string }
+                timestamp: { type: string }
+        additionalProperties: false
+      plan:
+        type: object
+        required: [status]
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          # Additive: each station's own latest plan, per attempt for the builder; transcript-level.
+          plans:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [station, entries]
+              properties:
+                station: { type: string }
+                role: { type: string, enum: [builder, inspector] }
+                attempt_no: { type: integer, minimum: 1 }
+                entries:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [step, status]
+                    properties:
+                      step: { type: string }
+                      status: { type: string, enum: [pending, in_progress, completed] }
+        additionalProperties: false
+      # the end-of-run report, from recorded events and evidence only; evidence ids only for gate_evidence readers, the agent's own summary only for transcript readers.
+      report:
+        type: object
+        required: [status]
+        additionalProperties: false
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          report:
+            type: object
+            additionalProperties: false
+            required: [unit_id, verdict, signed, certificate_id, criteria, gates, attempts, duration_ms, tokens, left]
+            properties:
+              unit_id: { type: string }
+              verdict: { oneOf: [{ $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }, { type: "null" }] }
+              assurance: { type: string }
+              signed: { type: boolean }
+              certificate_id: { type: ["string", "null"] }
+              summary: { type: string }
+              criteria:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [ac_id, priority, check, status]
+                  properties:
+                    ac_id: { type: string }
+                    priority: { type: string, enum: [must, should, could] }
+                    check: { type: string }
+                    test: { type: string }
+                    # kept: held before and after the change by a rule that guards it, not proof of the change.
+                    status: { type: string, enum: [proven, kept, failed, not_assessed, unproven, not_run, inconclusive] }
+                    holdout: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                    evidence_id: { type: string }
+                    # The criterion as a developer reads it ("Given …, when …, then …"), and why it is not decided, in words (ADR-095).
+                    text: { type: string }
+                    why: { type: string }
+              gates:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [gate_id, outcome]
+                  properties:
+                    gate_id: { type: string }
+                    outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                    evidence_id: { type: string }
+              attempts: { type: integer, minimum: 0 }
+              duration_ms: { type: integer, minimum: 0 }
+              tokens: { type: integer, minimum: 0 }
+              usd: { type: number, minimum: 0 }
+              # Additive: rate_card when any attempt's tokens were priced from policy rather than reported.
+              usd_source: { $ref: "vocabulary.schema.yaml#/$defs/usd_source" }
+              # Additive: tests the change removed or skipped because a criterion asks for it, as the builder explained them; listed for a person to see, weakening nothing.
+              removals:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [file, criterion, why]
+                  properties:
+                    file: { type: string }
+                    criterion: { type: string }
+                    why: { type: string }
+              # Additive: what the change reaches, as its last impact evidence recorded it.
+              impact: { $ref: "#/$defs/change_impact" }
+              # Additive: on a legacy slice, each layer of equivalence and each run's baseline, as its certificate sealed them.
+              equivalence:
+                type: object
+                additionalProperties: false
+                required: [layers, runs]
+                properties:
+                  layers:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [layer, outcome]
+                      properties:
+                        layer: { type: string, enum: [parity, scenarios, golden, tables, online] }
+                        outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                  runs:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [run, baseline_origin]
+                      properties:
+                        run: { type: string }
+                        baseline_origin: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+              # Additive: what the change was measured to cost on the legacy platform, as its certificate sealed it.
+              measurements:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [job, metric, runs, required_runs, before, after, outcome]
+                  properties:
+                    job: { type: string }
+                    metric: { type: string, enum: [cpu_s, elapsed_s] }
+                    runs: { type: integer, minimum: 0 }
+                    required_runs: { type: integer, minimum: 1 }
+                    before: { type: [number, "null"] }
+                    after: { type: [number, "null"] }
+                    outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+              # Additive: per control of the policy's packs, as the unit's certificate sealed it, and the sign-offs it waits for.
+              controls:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [control_id, framework, coverage, gaps, sign]
+                  properties:
+                    control_id: { type: string }
+                    framework: { type: string }
+                    coverage: { type: string, enum: [PROVEN, NOT_PROVEN, NOT_ASSESSED, NOT_APPLICABLE] }
+                    # A scoped control's paths (ADR-075), so Not applicable can say why.
+                    scope: { type: array, items: { type: string } }
+                    gaps: { type: array, items: { type: string } }
+                    # The sign-offs it names; `by` once someone signed for this revision.
+                    sign:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: false
+                        required: [rule_id, role]
+                        properties:
+                          rule_id: { type: string }
+                          role: { type: string }
+                          by: { type: string }
+                          # Additive: when the person signed and the note they left, so the page shows who approved and when.
+                          at: { type: string, format: date-time }
+                          note: { type: string }
+              # Additive (ADR-099): the kept documents drafted for this revision, for the risk owner to read before signing.
+              documents:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [pack, document, title, version, by, summary, text]
+                  properties:
+                    pack: { type: string }
+                    document: { type: string }
+                    title: { type: string }
+                    version: { type: integer, minimum: 1 }
+                    by: { type: string }
+                    summary: { type: string }
+                    # Who confirmed it, once the risk owner signed this revision.
+                    confirmed_by: { type: string }
+                    text: { type: string }
+              left:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [kind, text]
+                  properties:
+                    # Additive: review, a test kept by name with every assertion replaced, for a person to read.
+                    kind: { type: string, enum: [halt, criterion, gate, reason, control, review] }
+                    text: { type: string }
+              pr_url: { type: string }
+      # one ordered story per unit, from the event log and stored records only (ADR-051); transcript-level, diffs and evidence ids only for their readers.
+      timeline:
+        type: object
+        required: [status]
+        additionalProperties: false
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          # Where the unit's wall-clock went: agent sessions, the inspector, each check, the wait for the inspector.
+          stages:
+            type: object
+            additionalProperties: false
+            required: [total_ms, agent_ms, waiting_for_inspector_ms, checks]
+            properties:
+              total_ms: { type: integer, minimum: 0 }
+              agent_ms: { type: integer, minimum: 0 }
+              inspector_ms: { type: integer, minimum: 0 }
+              waiting_for_inspector_ms: { type: integer, minimum: 0 }
+              checks:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [gate_id, ms, runs]
+                  properties:
+                    gate_id: { type: string }
+                    ms: { type: integer, minimum: 0 }
+                    runs: { type: integer, minimum: 1 }
+              # The holdout copy's dependency setup: time spent installing, and how many attempts reused an install.
+              setup:
+                type: object
+                additionalProperties: false
+                required: [ms, reused]
+                properties:
+                  ms: { type: integer, minimum: 0 }
+                  reused: { type: integer, minimum: 0 }
+              # Additive: from being taken in to the first attempt's start, which spans the line's queue and the workspace.
+              waiting_ms: { type: integer, minimum: 0 }
+              # Additive: the unit.phase_timed events summed per phase; a phase never timed is absent.
+              phases:
+                type: object
+                additionalProperties: false
+                properties:
+                  workspace_ms: { type: integer, minimum: 0 }
+                  criteria_ms: { type: integer, minimum: 0 }
+                  publish_ms: { type: integer, minimum: 0 }
+                  certify_ms: { type: integer, minimum: 0 }
+          attempts:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [attempt_no, station, steps, gates]
+              properties:
+                attempt_no: { type: integer, minimum: 1 }
+                station: { type: string }
+                agent: { type: string }
+                started_at: { type: string }
+                ended_at: { type: string }
+                terminal_state: { type: string }
+                duration_ms: { type: integer, minimum: 0 }
+                cost:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    tokens_in: { type: integer, minimum: 0 }
+                    tokens_out: { type: integer, minimum: 0 }
+                    usd: { type: number, minimum: 0 }
+                    usd_reported: { type: boolean }
+                    usd_source: { $ref: "vocabulary.schema.yaml#/$defs/usd_source" }
+                steps:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [kind, text]
+                    properties:
+                      kind: { type: string, enum: [message, command, file_change, tool_call, reasoning, plan, error, allowed, refused] }
+                      text: { type: string }
+                gates:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [gate_id, outcome]
+                    properties:
+                      gate_id: { type: string }
+                      outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                      evidence_id: { type: string }
+                feedback:
+                  type: object
+                  additionalProperties: false
+                  required: [reason, failed, text]
+                  properties:
+                    reason: { type: string }
+                    failed: { type: array, items: { type: string } }
+                    text: { type: string }
+                commit: { type: string }
+                diff:
+                  type: object
+                  additionalProperties: false
+                  required: [files, added, removed, patch]
+                  properties:
+                    files:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: false
+                        required: [path, added, removed]
+                        properties:
+                          path: { type: string }
+                          added: { type: ["integer", "null"] }
+                          removed: { type: ["integer", "null"] }
+                    added: { type: integer, minimum: 0 }
+                    removed: { type: integer, minimum: 0 }
+                    patch: { type: string }
+                    truncated: { type: boolean }
+          inspector:
+            type: object
+            additionalProperties: false
+            required: [station, result, tests, at, steps]
+            properties:
+              station: { type: string }
+              agent: { type: string }
+              result: { type: string, enum: [written, failed] }
+              tests: { type: array, items: { type: string } }
+              at: { type: string }
+              steps:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [kind, text]
+                  properties:
+                    kind: { type: string, enum: [message, command, file_change, tool_call, reasoning, plan, error, allowed, refused] }
+                    text: { type: string }
+          certifier:
+            type: object
+            additionalProperties: false
+            required: [at, verdict, signed, reasons]
+            properties:
+              at: { type: string }
+              verdict: { $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }
+              signed: { type: boolean }
+              assurance: { type: string }
+              reasons:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [kind]
+                  properties:
+                    kind: { type: string }
+                    gate_id: { type: string }
+                    ac_id: { type: string }
+                    test: { type: string }
+          milestones:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [at, kind, text]
+              properties:
+                at: { type: string }
+                # Additive: packages_installed, the system packages the certified session installed, proposed for the toolchain.
+                # Additive: agent_limited, an agent set aside at its account's limit and who took its work.
+                kind: { type: string, enum: [pr_opened, halted, merged, gate_rerun, packages_installed, agent_limited] }
+                text: { type: string }
+          totals:
+            type: object
+            additionalProperties: false
+            required: [attempts, duration_ms, tokens_in, tokens_out, usd, usd_reported]
+            properties:
+              attempts: { type: integer, minimum: 0 }
+              duration_ms: { type: integer, minimum: 0 }
+              tokens_in: { type: integer, minimum: 0 }
+              tokens_out: { type: integer, minimum: 0 }
+              usd: { type: number, minimum: 0 }
+              usd_reported: { type: boolean }
+              # Additive: set when every attempt's dollars are known; rate_card when any was priced from policy.
+              usd_source: { $ref: "vocabulary.schema.yaml#/$defs/usd_source" }
+      # what terafactory told each agent (the prompt exactly as received, verified against its provenance digest) and what it enforced; transcript-level.
+      instructions:
+        type: object
+        required: [status]
+        additionalProperties: false
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          attempts:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [role, station, prompt_digest, verified, parts, context_providers, context_unavailable, enforced]
+              properties:
+                role: { type: string, enum: [builder, inspector] }
+                station: { type: string }
+                attempt_no: { type: integer, minimum: 1 }
+                prompt_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+                verified: { type: string, enum: [verified, mismatch, not_recorded] }
+                workflow_digest: { type: string }
+                parts:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [kind, title, text]
+                    properties:
+                      kind: { type: string, enum: [standard_work, ticket, spec, agents_md, lessons, feedback] }
+                      title: { type: string }
+                      text: { type: string }
+                      truncated: { type: boolean }
+                context_providers: { type: array, items: { type: string } }
+                context_unavailable:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [id, reason]
+                    properties:
+                      id: { type: string }
+                      reason: { type: string }
+                enforced:
+                  type: object
+                  additionalProperties: false
+                  required: [refusals]
+                  properties:
+                    permission_tier: { type: string, enum: [low, medium, high] }
+                    # whether the operator's personal agent settings were kept out of the session.
+                    agent_settings: { type: string, enum: [isolated, operator, repository] }
+                    allowed_commands: { type: array, items: { type: string } }
+                    write_scope: { type: array, items: { type: string } }
+                    tool_calls: { type: integer, minimum: 0 }
+                    refused: { type: integer, minimum: 0 }
+                    refusals: { type: array, items: { type: string } }
+      memory:
+        type: object
+        required: [status]
+        properties:
+          status: { $ref: "#/$defs/section_status" }
+          entries:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [entry_heading, terminal_outcome, ts]
+              properties:
+                entry_heading: { type: string }
+                terminal_outcome: { type: string, enum: [PASS, FAIL, HALT, NOT_RUN] }
+                ts: { type: string }
+        additionalProperties: false
+$defs:
+  section_status: { type: string, enum: [available, withheld, not_recorded] }
+  # What a change reaches, with its evidence's outcome.
+  change_impact:
+    type: object
+    additionalProperties: false
+    required: [outcome, revision, changed, jobs, transactions, programs, datasets, counts, risk, incomplete, boundaries, not_indexed, budget]
+    properties:
+      outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+      evidence_id: { type: string }
+      revision: { type: string }
+      changed:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [id, kind, name, file]
+          properties: { id: { type: string }, kind: { type: string }, name: { type: string }, file: { type: string } }
+      jobs: { type: array, items: { type: string } }
+      transactions: { type: array, items: { type: string } }
+      programs: { type: array, items: { type: string } }
+      datasets: { type: array, items: { type: string } }
+      counts: { type: object, additionalProperties: { type: integer, minimum: 0 } }
+      risk:
+        type: object
+        additionalProperties: false
+        required: [level, score, reasons]
+        properties: { level: { type: string }, score: { type: number }, reasons: { type: array, items: { type: string } } }
+      incomplete: { type: boolean }
+      boundaries: { type: integer, minimum: 0 }
+      not_indexed: { type: array, items: { type: string } }
+      budget:
+        type: object
+        additionalProperties: false
+        required: [within, breaches]
+        properties: { within: { type: boolean }, breaches: { type: integer, minimum: 0 } }

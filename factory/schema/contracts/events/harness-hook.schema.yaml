@@ -1,0 +1,16 @@
+# Payload of harness.hook (design.md §8.2, §11.1 step 2): one event
+# from the agent's own hook system, forwarded by the per-unit hook
+# configuration under .terafactory/runtime/hooks/<agent>/<unit>/ to
+# `terafactory hooks ingest`. Field class redacted_transcript.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/harness-hook.schema.yaml
+title: "payload: harness.hook"
+type: object
+additionalProperties: false
+required: [hook_name]
+properties:
+  hook_name: { type: string, pattern: "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$" }
+  # A redacted one-line summary of the hook's payload, when it has one.
+  text: { type: string, minLength: 1, maxLength: 300 }

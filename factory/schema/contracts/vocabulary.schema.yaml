@@ -1,0 +1,90 @@
+# Canonical vocabularies shared across every contract schema. Frozen
+# contract (W1-CONTRACT-010). Design: docs/design.md §14.1.
+# Every other contracts/*.schema.yaml $refs into this file rather than
+# re-declaring an enum — a vocabulary changes in exactly one place.
+#
+# Migration history: v1 — initial vocabulary. v1 additive — evidence_defect
+# (W2-CERT-001, design.md §9.2); artifact_missing, artifact_digest_mismatch
+# (W2-CERT-002). v1 additive — usd_source (design.md §11.8).
+# v1 additive — check_scope (ADR-092, design.md §9.2).
+# v1 additive — question_category (ADR-093, design.md §6).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/vocabulary.schema.yaml
+title: Canonical vocabularies
+$defs:
+  unit_state:
+    type: string
+    enum: [queued, planned, building, verifying, certified, releasing, released, halted, superseded]
+  station:
+    type: string
+    description: Display name for a unit_state on the floor (docs/design.md §7.3, §13.6).
+    enum: [Backlog, Planned, Building, Testing, Certified, Releasing, Released]
+  # A bootstrap's outcome (BOOT.1, ADR-086): whether the project's own commands proved its environment. Not a gate outcome: no gate is decided by it.
+  bootstrap_outcome:
+    type: string
+    enum: [green, green_with_baseline, static_proven, needs_input, unconverged, empty]
+  gate_outcome:
+    type: string
+    description: FR-VERIFY-03 — the only four valid gate outcomes.
+    enum: [PASS, FAIL, INCONCLUSIVE, NOT_RUN]
+  # Whether a check ran in full or only the tests covering the change (ADR-092). A narrow run never certifies.
+  check_scope:
+    type: string
+    enum: [narrow, full]
+  evidence_defect:
+    type: string
+    description: Why a stored evidence record cannot be used (FR-VERIFY-01/02). A defect is never a gate outcome — the certifier treats the gate as having no record.
+    enum: [unparseable, schema_invalid, content_hash_mismatch, location_mismatch, artifact_missing, artifact_digest_mismatch]
+  certificate_verdict:
+    type: string
+    enum: [CERTIFIED, NOT_CERTIFIED, FAILED]
+  eligibility_decision:
+    type: string
+    enum: [PASS, FAIL]
+  # Why the builder cannot go on without a person (ADR-093): the category of a cannot-build.yaml stop. Each
+  # const's description is its plain title, the words the floor and the tracker comment use (cli/src/loop/question-category.ts).
+  question_category:
+    oneOf:
+      - { const: requirement_unclear, description: "The ticket can be read in ways that build different things" }
+      - { const: requirements_conflict, description: "Two requirements contradict each other" }
+      - { const: decision_needed, description: "A product or design choice only the owner can make" }
+      - { const: information_missing, description: "Something the ticket depends on is not anywhere the agent can read" }
+      - { const: access_needed, description: "The work needs access the project does not give" }
+  recovery_action:
+    type: string
+    enum: [resume, repair_environment, correct_input, change_policy, supersede_revision]
+  actor_kind:
+    type: string
+    enum: [system, operator, harness, pack, adapter]
+  verifier_mode:
+    type: string
+    enum: [self_certified, independent]
+  run_terminal_state:
+    type: string
+    enum: [released, halted, superseded]
+  persona:
+    type: string
+    description: The floor's roles, the job titles companies use (ADR-078, PRD §8.4/§9.5).
+    enum: [admin, engineering_lead, delivery_lead, product_owner, engineer, qa, reviewer, auditor, executive, stakeholder]
+  persona_recorded:
+    description: A role as an event recorded it. Events written before ADR-078 carry the seven earlier names, read through an alias (cli/src/floor/roles.ts) and never rewritten, so hash chains stay intact.
+    anyOf:
+      - { $ref: "#/$defs/persona" }
+      - { type: string, enum: [requester, operator, qa_validation, manager] }
+  runner_kind:
+    type: string
+    enum: [local, docker, github-actions, kubernetes, fargate]
+  # Additive (ADR-092): what stands between a session's agent and the host, derived from the runner (cli/src/runtime/runner/isolation.ts).
+  isolation_level:
+    type: string
+    enum: [none, container, gvisor, vm]
+  agent_id:
+    type: string
+    enum: [codex, claude-code, cline, opencode, kimi-code, dsh]
+  agent_protocol:
+    type: string
+    enum: [codex-app-server, acp]
+  usd_source:
+    type: string
+    description: Where a cost's dollars came from — the agent's own report, or its tokens priced from policy's factory.rate_card.
+    enum: [reported, rate_card]

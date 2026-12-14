@@ -1,0 +1,75 @@
+# Output of `tera_tracker_list_assigned <assignee>` (W8-INTAKE-002,
+# FR-INTAKE-02, design.md §7.2): the open tickets assigned to terafactory's
+# tracker account, normalized so the loop never reads provider payloads
+# (Symphony SPEC.md §11.2). Every tracker adapter's output validates
+# against this contract in its golden suite.
+#
+# Migration history: v1 — initial schema. v1.1 — optional reporter and
+# assignees (W7-AUTH-005), additive. v1.2 — optional type, epic and sprint
+#, additive.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/tracker-assigned.schema.yaml
+title: Tracker assigned issues
+type: object
+additionalProperties: false
+required: [ok, operation, assignee, issues]
+properties:
+  ok: { type: boolean, const: true }
+  operation: { type: string, const: list_assigned }
+  assignee: { type: string, minLength: 1 }
+  issues:
+    type: array
+    items: { $ref: "#/$defs/issue" }
+$defs:
+  issue:
+    type: object
+    additionalProperties: false
+    required: [key, title, description, state, labels, url, priority, updated_at, blocked_by]
+    properties:
+      # The tracker's own key (ENG-7, or the GitHub issue number).
+      key: { type: string, minLength: 1 }
+      title: { type: string, minLength: 1 }
+      description: { type: ["string", "null"] }
+      state: { type: string, minLength: 1 }
+      labels: { type: array, items: { type: string } }
+      url: { type: ["string", "null"] }
+      # Lower sorts first (Symphony SPEC.md §8.2); null when the tracker has none.
+      priority: { type: ["integer", "null"] }
+      updated_at: { type: ["string", "null"] }
+      # Keys of the tickets that block this one.
+      blocked_by: { type: array, items: { type: string, minLength: 1 } }
+      # Each blocker's own tracker status, where the tracker reports it: a blocker done outside the factory releases this ticket.
+      blocker_states: { type: object, additionalProperties: { type: string, minLength: 1 } }
+      # Blockers whose status the tracker counts as finished by its category, whatever the status is called (Jira's
+      # done category: Closed, Resolved, Won't Do; Linear's completed and canceled types). They hold nothing (ADR-097).
+      blocker_done: { type: array, items: { type: string, minLength: 1 } }
+      # Who asked for the ticket (the tracker's reporter or author), as the tracker names them; membership maps it to a floor identity.
+      reporter: { type: ["string", "null"] }
+      # People assigned besides terafactory's own account.
+      assignees: { type: array, items: { type: string, minLength: 1 } }
+      # Additive: the kind of work, so a backlog can show stories, bugs and tasks apart. name is the tracker's own.
+      type:
+        type: object
+        additionalProperties: false
+        required: [kind, name]
+        properties:
+          kind: { enum: [story, bug, task, subtask, epic] }
+          name: { type: string, minLength: 1 }
+      # Additive: the container it belongs to (Jira epic, Linear project), so a backlog can group by it.
+      epic:
+        type: object
+        additionalProperties: false
+        required: [key, title]
+        properties:
+          key: { type: string, minLength: 1 }
+          title: { type: string, minLength: 1 }
+          url: { type: ["string", "null"] }
+      # Additive: the iteration it is planned in (Jira sprint, Linear cycle, GitHub milestone).
+      sprint:
+        type: object
+        additionalProperties: false
+        required: [id, name, state]
+        properties:
+          id: { type: string, minLength: 1 }
+          name: { type: string, minLength: 1 }
+          state: { enum: [active, future, closed] }

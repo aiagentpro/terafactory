@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "01J9RUN00001",
+  "wip_counts": { "per_station": { "Building": 2, "Verifying": 1 }, "per_harness": { "codex": 2, "claude-code": 1 } },
+  "frontier": [
+    { "unit_id": "KT-104", "rank": 0, "risk": "low" },
+    { "unit_id": "KT-105", "rank": 1, "risk": "medium" }
+  ],
+  "conflict_edges": [
+    { "blocking_unit_id": "KT-104", "blocked_unit_id": "KT-106", "files": ["src/db/schema.ts"] }
+  ],
+  "updated_at": "2026-09-25T10:00:00Z"
+}

@@ -1,0 +1,36 @@
+# Payload of bootstrap.step_finished (BOOT.6, docs/bootstrap-loop.md §12): one step of a probe ended, as the project's own exit code and report say.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema; class `unfinished` and `progress` added, optional.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-step-finished.schema.yaml
+title: "payload: bootstrap.step_finished"
+type: object
+additionalProperties: false
+required: [iteration, purpose, workspace, step, class, exit_code, duration_ms, signature]
+properties:
+  iteration: { type: integer, minimum: 0 }
+  purpose: { type: string, enum: [probe, flaky_check, canary, build_check] }
+  workspace: { type: string, minLength: 1 }
+  step: { type: string, enum: [install, build, test, holdout_canary] }
+  class: { type: string, enum: [pass, tests_failed, no_tests, environment, timeout, unfinished, skipped] }
+  exit_code: { type: ["integer", "null"] }
+  duration_ms: { type: integer, minimum: 0 }
+  signature: { type: ["string", "null"], maxLength: 500 }
+  tests:
+    type: object
+    additionalProperties: false
+    required: [total, failed]
+    properties:
+      total: { type: integer, minimum: 0 }
+      failed: { type: integer, minimum: 0 }
+  # How far a test run had got when it was cut off at the sample limit (class unfinished).
+  progress:
+    type: object
+    additionalProperties: false
+    required: [done, unit]
+    properties:
+      done: { type: integer, minimum: 0 }
+      unit: { type: string, enum: [files, packages, percent] }
+  # Redacted end of a failing step's output.
+  tail: { type: string, maxLength: 1500 }

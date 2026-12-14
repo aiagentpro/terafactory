@@ -1,0 +1,119 @@
+# Child-ticket plan for an oversized ticket (W4-PLAN-002, FR-PLAN-01,
+# design.md §6.3 step 2 and §18 v2 unit fields). The coding agent writes
+# it inside its own session; the decomposition station
+# (cli/src/loop/decompose.ts) validates it — this schema plus placeholder,
+# manual-gate, reference and cycle checks — before any child ticket is
+# created. Children re-enter the same loop.
+#
+# Migration history: v1 — initial schema. v1 widened — a check names any gate
+# certify.required_gates can: command.<name> with the hyphens a check name may
+# have, and a CI check run by its own name (python-checks), 2026-09-30. v1
+# widened — check_ref is optional: a criterion names its proof method
+# (holdout.acceptance, holdout.rule, or a check proving it by its outcome)
+# and names a test only when one already exists (ADR-070), 2026-10-01. v1
+# widened — a child may name its `epic`, so a product's plan groups its
+# stories by capability (ADR-109), 2026-10-28. v1 widened — a product plan
+# names its `stack` and where it came from, and a child names the
+# earlier stories it `revises`, 2026-11-02.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/unit-plan.schema.yaml
+title: Unit plan
+type: object
+additionalProperties: false
+required: [schema_version, parent, children]
+properties:
+  schema_version: { type: integer, const: 1 }
+  # Identifier of the oversized ticket being decomposed.
+  parent: { type: string, minLength: 1 }
+  # A product plan's stack, and where it came from: the Engineering Lead declared it, the description named it, the code already uses it, or the agent assumed it.
+  stack:
+    type: object
+    additionalProperties: false
+    required: [name, source]
+    properties:
+      name: { type: string, minLength: 1, maxLength: 300 }
+      source: { enum: [declared, described, code, assumed] }
+  children:
+    type: array
+    # Splitting into one child is not a decomposition.
+    minItems: 2
+    items: { $ref: "#/$defs/child" }
+$defs:
+  child:
+    type: object
+    additionalProperties: false
+    required: [ref, title, acceptance_criteria, predicted_files, risk]
+    properties:
+      # Local reference, unique within the plan; depends_on points at it.
+      ref: { type: string, pattern: "^[a-z0-9][a-z0-9_-]*$" }
+      title: { type: string, minLength: 1 }
+      # The epic the story belongs to, by its title; stories naming the same one share it (ADR-109).
+      epic: { type: string, minLength: 1, maxLength: 120 }
+      description: { type: string }
+      acceptance_criteria:
+        type: array
+        minItems: 1
+        items: { $ref: "#/$defs/acceptance_criterion" }
+      # Feeds file-touch conflict edges (design.md §11.3).
+      predicted_files:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: { type: string, minLength: 1 }
+      # Earlier siblings whose behaviour this child changes, so their criteria no longer hold as written, and why;
+      # each must be one this child depends on, directly or through another.
+      revises:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [ref, why]
+          properties:
+            ref: { type: string, pattern: "^[a-z0-9][a-z0-9_-]*$" }
+            why: { type: string, minLength: 1, maxLength: 500 }
+      # Sibling refs this child is blocked by (tracker blocker links).
+      depends_on:
+        type: array
+        uniqueItems: true
+        items: { type: string, pattern: "^[a-z0-9][a-z0-9_-]*$" }
+      risk:
+        type: object
+        additionalProperties: false
+        required: [level]
+        properties:
+          level: { type: string, enum: [low, medium, high] }
+          dimensions:
+            type: array
+            uniqueItems: true
+            items: { type: string, enum: [security, perf, migration, breaking, external, compliance, destructive_migration] }
+      estimate:
+        type: object
+        additionalProperties: false
+        properties:
+          tokens_p50: { type: integer, minimum: 0 }
+          tokens_p90: { type: integer, minimum: 0 }
+          minutes_p50: { type: integer, minimum: 0 }
+          minutes_p90: { type: integer, minimum: 0 }
+  acceptance_criterion:
+    type: object
+    additionalProperties: false
+    required: [ac_id, given, when, then, priority, check]
+    properties:
+      ac_id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$" }
+      given: { type: string, minLength: 1 }
+      when: { type: string, minLength: 1 }
+      then: { type: string, minLength: 1 }
+      priority: { type: string, enum: [must, should, could] }
+      # FR-PLAN-02: an executable check, or explicit NOT_ASSESSED. There is
+      # no `manual` value — a human assertion is not a gate.
+      # The gate id the criterion is proven in, as certify.required_gates names it: a check's gate (command.<check>), a CI
+      # check run by its name, a test suite, a pack oracle, or NOT_ASSESSED. A name no gate has is never certified.
+      check: { type: string, pattern: "^(command\\.[a-z0-9][a-z0-9_-]{0,62}|test\\.[a-z0-9_-]+|pack\\.[a-z0-9_-]+\\.[a-z0-9_-]+|holdout\\.acceptance|holdout\\.rule|NOT_ASSESSED|[A-Za-z0-9][A-Za-z0-9 ._/()-]{0,99})$" }
+      # Additive: the criterion was drafted by the inspector from a ticket that stated none; the builder never writes its own.
+      drafted_by: { type: string, enum: [inspector] }
+      # Additive: why a NOT_ASSESSED criterion cannot be assessed here; legacy_runtime_unconnected: it is measured on a legacy system none is connected to.
+      not_assessed_reason: { type: string, enum: [legacy_runtime_unconnected] }
+      # An existing test id or oracle input the check runs; absent for a holdout method (the criterion's own id) or a check
+      # that proves the criterion by its outcome (ADR-070).
+      check_ref: { type: string, minLength: 1 }

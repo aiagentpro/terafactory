@@ -1,0 +1,13 @@
+# A declared context provider could not be given to the unit's agent
+# session (FR-CONTEXT-01, design.md §11.9). Non-fatal: the session
+# proceeds without it; the provider's id and why are all that is recorded.
+# graph_missing: a provider's graph is not built for the unit's base revision.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/context-unavailable.schema.yaml
+title: "payload: context.unavailable"
+type: object
+additionalProperties: false
+required: [provider_id, reason]
+properties:
+  provider_id: { type: string, minLength: 1 }
+  reason: { type: string, enum: [no_command_or_url, command_not_found, command_unparseable, graph_missing] }

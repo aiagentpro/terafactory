@@ -1,0 +1,31 @@
+[
+  {
+    "schema_version": 1,
+    "recovery_id": "01J9RECV0001",
+    "unit_id": "KT-104",
+    "run_id": "01J9RUN00001",
+    "trace_id": "trace-1",
+    "action": "resume",
+    "reason": "environment credentials rotated",
+    "requested_by": { "kind": "operator", "id": "vks" },
+    "halted_from": "building",
+    "attempt_no_before": 2,
+    "refused": false,
+    "effect": "resumed",
+    "decided_at": "2026-09-25T10:10:00Z"
+  },
+  {
+    "schema_version": 1,
+    "recovery_id": "01J9RECV0002",
+    "unit_id": "KT-105",
+    "run_id": "01J9RUN00001",
+    "trace_id": "trace-2",
+    "action": "resume",
+    "requested_by": { "kind": "operator", "id": "vks" },
+    "halted_from": "verifying",
+    "attempt_no_before": 1,
+    "refused": true,
+    "refused_code": "recovery_no_relevant_change",
+    "decided_at": "2026-09-25T10:12:00Z"
+  }
+]

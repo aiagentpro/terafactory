@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1.0",
+  "certificate_id": "01J9CERT0001",
+  "subject": {
+    "commit": "b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1",
+    "tree": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4",
+    "base": "0000000000000000000000000000000000000000",
+    "repository": "terafactory/terafactory"
+  },
+  "policy": {
+    "ref": "refs/heads/main:agentic.config.yaml",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "checks": {
+    "required": [
+      { "gate_id": "ci.unit_tests", "outcome": "PASS", "evidence_id": "01J9EVID0001", "evidence_digest": "sha256:aaaa" },
+      { "gate_id": "security.sast", "outcome": "PASS", "evidence_id": "01J9EVID0002", "evidence_digest": "sha256:bbbb" }
+    ],
+    "optional": []
+  },
+  "acceptance_criteria": [
+    { "ac_id": "KT-104-AC1", "check": "ci.unit_tests", "outcome": "PASS" }
+  ],
+  "producer": { "tool": "terafactory", "version": "0.1.0-alpha.4", "environment_id": "env-ci-1" },
+  "verifier": { "identity": "terafactory-ci", "mode": "self_certified" },
+  "provenance": { "completeness": "complete", "record_digest": "sha256:cccc" },
+  "inputs_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "timestamps": {
+    "verified_at": "2026-09-25T10:07:00Z",
+    "certified_at": "2026-09-25T10:07:05Z",
+    "freshness_until": "2026-09-26T10:07:05Z"
+  },
+  "eligibility_ref": null,
+  "verdict": "CERTIFIED",
+  "signature": { "key_id": "terafactory-ci-key-1", "sig": "base64:deadbeef" }
+}

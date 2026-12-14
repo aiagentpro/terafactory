@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Fake curl for tracker contract tests: records the request (url, method,
+# data) and answers from $FAKE_CURL_ROUTES — a JSON list of
+# {"match": "<METHOD> <url substring>", "data": "<optional body substring>",
+# "seen": "<optional substring of an earlier request>", "status": N, "body": ...}, first match wins — or else $FAKE_CURL_RESPONSE with $FAKE_CURL_STATUS. Honours
+# --write-out '\n__HTTP_STATUS__%{http_code}' (jira.sh). Never touches the network.
+set -euo pipefail
+url="" data="" method="GET" writeout=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --data) data="$2"; shift 2 ;;
+    --request) method="$2"; shift 2 ;;
+    --write-out) writeout=1; shift 2 ;;
+    --header) shift 2 ;;
+    -*) shift ;;
+    *) url="$1"; shift ;;
+  esac
+done
+printf '%s\t%s\t%s\n' "$url" "$data" "$method" >> "${FAKE_LOG:-/dev/null}"
+status="${FAKE_CURL_STATUS:-200}"
+if [ -n "${FAKE_CURL_ROUTES:-}" ]; then
+  answer=$(python3 -c "
+import json, sys
+routes = json.load(open(sys.argv[1]))
+earlier = open(sys.argv[5]).read().split('\n')[:-2] if sys.argv[5] != '/dev/null' else []
+for r in routes:
+    m, sub = r['match'].split(' ', 1)
+    seen = r.get('seen')
+    if seen and not any(seen in line for line in earlier):
+        continue
+    if m == sys.argv[2] and sub in sys.argv[3] and r.get('data', '') in sys.argv[4]:
+        body = r['body'] if isinstance(r['body'], str) else json.dumps(r['body'])
+        print(r.get('status', 200)); print(body); break
+else:
+    print(404); print('{\"errorMessages\":[\"no route\"]}')
+" "$FAKE_CURL_ROUTES" "$method" "$url" "$data" "${FAKE_LOG:-/dev/null}")
+  status=$(printf '%s\n' "$answer" | sed -n '1p')
+  body=$(printf '%s\n' "$answer" | sed -n '2,$p')
+else
+  body=$(cat "$FAKE_CURL_RESPONSE")
+fi
+if [ "$writeout" = "0" ] && [ "$status" -ge 400 ]; then
+  printf 'curl: (22) The requested URL returned error: %s\n' "$status" >&2
+  exit 22
+fi
+printf '%s' "$body"
+if [ "$writeout" = "1" ]; then printf '\n__HTTP_STATUS__%s' "$status"; fi

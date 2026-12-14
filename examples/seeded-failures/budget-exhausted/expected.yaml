@@ -1,0 +1,3 @@
+halt: budget_exceeded
+halt_log: [budget_exceeded]
+# The run token budget is zero, so the scheduler never admits the unit.

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites errors="0" failures="1" skipped="0" tests="1" time="0.068063">
+  <testsuite name="schemathesis" hostname="fixture" errors="0" failures="1" skipped="0" tests="1" time="0.068063">
+    <testcase name="GET /items" time="0.068063">
+      <failure type="failure" message="ST101, ST103">1. Test Case ID: BhsRRK
+
+- ST101 Server error
+
+- ST103 Undocumented status code
+
+    Received: 500
+    Documented: 200, 400
+
+[500] Internal Server Error:
+
+    `{"error": "boom"}`
+
+Reproduce with:
+
+    curl -X GET 'http://127.0.0.1:8000/items?limit=1001'</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

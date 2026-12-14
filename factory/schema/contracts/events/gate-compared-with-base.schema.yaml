@@ -1,0 +1,31 @@
+# A unit's failing required check was compared with the same check on its
+# base, and every failure it shows the base shows too (ADR-066 D8, D10), so
+# the unit halted baseline_failing on it. Recorded once per such check at
+# that halt, so a baseline exception (ADR-069 D2) is judged on what was
+# compared: `detailed` is true only when both runs gave their failures one
+# by one (tests, errors, steps), and the digests bind both runs' evidence.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/gate-compared-with-base.schema.yaml
+title: "payload: gate.compared_with_base"
+type: object
+additionalProperties: false
+required: [gate_id, subject, detailed, failures, unit_evidence_digest, base_evidence_digest]
+properties:
+  gate_id: { type: string, minLength: 1 }
+  # The unit's commit and tree the check failed on, and the base it was compared with.
+  subject:
+    type: object
+    additionalProperties: false
+    required: [commit, tree, base]
+    properties:
+      commit: { type: string, pattern: "^[0-9a-f]{7,64}$" }
+      tree: { type: string, pattern: "^[0-9a-f]{7,64}$" }
+      base: { type: string, pattern: "^[0-9a-f]{7,64}$" }
+  # Both runs gave their failures one by one; false when only the check as a whole could be compared.
+  detailed: { type: boolean }
+  # The failures both runs show, as a person reads them; at most the first 50.
+  failures: { type: array, maxItems: 50, items: { type: string, maxLength: 500 } }
+  unit_evidence_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  base_evidence_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }

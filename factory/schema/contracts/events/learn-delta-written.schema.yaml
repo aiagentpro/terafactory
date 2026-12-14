@@ -1,0 +1,14 @@
+# learn.delta_written (W12-MEM-001, FR-LEARN-01, design.md §8.3, §19.3):
+# the learn step appended a validated, redacted delta for a terminal outcome.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/learn-delta-written.schema.yaml
+title: "payload: learn.delta_written"
+type: object
+additionalProperties: false
+required: [workflow, terminal_outcome, entry_heading]
+properties:
+  workflow: { type: string, pattern: "^[a-z][a-z0-9-]*$" }
+  terminal_outcome: { type: string, enum: [PASS, FAIL, HALT, NOT_RUN] }
+  entry_heading: { type: string, minLength: 1 }

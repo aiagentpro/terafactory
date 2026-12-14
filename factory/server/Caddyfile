@@ -1,0 +1,7 @@
+# TLS in front of the Team Server: Caddy obtains and renews the
+# certificate for TERA_DOMAIN and passes the floor's event stream through
+# unbuffered. The floor runs with --behind-proxy and trusts only this hop.
+{$TERA_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy terafactory:7433
+}

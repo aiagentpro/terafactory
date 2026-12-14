@@ -1,0 +1,175 @@
+{
+  "description": "FR-CERT-02 negative corpus. Each case's certificate document is schema-invalid or, where the schema alone cannot express the invariant, is annotated with the application-layer rule the certifier enforces. tests/certify/negative-corpus.test.ts materializes every evaluator case into a real evidence store (tests/certify/corpus.ts interprets each field; an uninterpreted field fails the run) and requires zero false CERTIFIED (NFR-TRUST-01); signing cases run in the signing suite.",
+  "cases": [
+    {
+      "case": "a narrow PASS is the only run of a required check",
+      "evidence_outcomes": [{ "gate_id": "command.test_unit", "outcome": "PASS", "scope": "narrow" }],
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "FR-CERT-02 / KT-468: a run of only the tests covering the change never satisfies a required gate; with no whole run on the revision the gate is NOT_RUN"
+    },
+    {
+      "case": "no evidence at all",
+      "schema_invalid": true,
+      "certificate": { "verdict": "CERTIFIED", "checks": { "required": [], "optional": [] } },
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "missing every required field; a certifier must never accept an empty document as CERTIFIED"
+    },
+    {
+      "case": "one required gate absent from checks.required",
+      "schema_invalid": false,
+      "certificate_partial": { "checks": { "required": [{ "gate_id": "ci.unit_tests", "outcome": "PASS", "evidence_id": "e1", "evidence_digest": "sha256:a" }], "optional": [] } },
+      "policy_required_gates": ["ci.unit_tests", "security.sast"],
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "security.sast is policy-required but has no record; application-layer rule (design.md Sec9.4 step 3), not expressible in the schema alone"
+    },
+    {
+      "case": "required gate outcome is FAIL",
+      "schema_invalid": false,
+      "certificate_partial": { "checks": { "required": [{ "gate_id": "ci.unit_tests", "outcome": "FAIL", "evidence_id": "e1", "evidence_digest": "sha256:a" }], "optional": [] } },
+      "expected_verdict": "FAILED",
+      "reason": "FR-CERT-02: a FAIL on a required gate always fails closed"
+    },
+    {
+      "case": "stale subject — evidence commit does not match certificate subject.commit",
+      "schema_invalid": false,
+      "evidence_subject_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "certificate_subject_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "evidence bound to a different commit must be dropped before the decision table runs (design.md Sec9.4 step 2)"
+    },
+    {
+      "case": "stale policy digest",
+      "schema_invalid": false,
+      "evidence_policy_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "certifier_trusted_policy_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "evidence produced under a different policy than the trusted ref is not reusable"
+    },
+    {
+      "case": "expired freshness_ttl_s",
+      "schema_invalid": false,
+      "evidence_finished_at": "2026-09-20T00:00:00Z",
+      "evidence_freshness_ttl_s": 3600,
+      "certify_at": "2026-09-25T00:00:00Z",
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "evidence older than its own declared TTL cannot certify"
+    },
+    {
+      "case": "tampered content_hash",
+      "schema_invalid": false,
+      "evidence_content_hash_recorded": "sha256:original",
+      "evidence_content_hash_recomputed": "sha256:tampered",
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "a mismatched digest invalidates the record (FR-VERIFY-02)"
+    },
+    {
+      "case": "tampered artifact blob digest",
+      "schema_invalid": false,
+      "artifact_digest_recorded": "sha256:original-blob",
+      "artifact_digest_recomputed": "sha256:tampered-blob",
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "the evidence record's own digest can be intact while a referenced blob is swapped; both must be checked"
+    },
+    {
+      "case": "INCONCLUSIVE on a required gate, policy on_inconclusive=fail",
+      "schema_invalid": false,
+      "certificate_partial": { "checks": { "required": [{ "gate_id": "test.contract", "outcome": "INCONCLUSIVE", "evidence_id": "e1", "evidence_digest": "sha256:a" }], "optional": [] } },
+      "policy": { "certify": { "on_inconclusive": "fail" } },
+      "expected_verdict": "FAILED"
+    },
+    {
+      "case": "INCONCLUSIVE on a required gate, policy on_inconclusive=not_certified",
+      "schema_invalid": false,
+      "certificate_partial": { "checks": { "required": [{ "gate_id": "test.contract", "outcome": "INCONCLUSIVE", "evidence_id": "e1", "evidence_digest": "sha256:a" }], "optional": [] } },
+      "policy": { "certify": { "on_inconclusive": "not_certified" } },
+      "expected_verdict": "NOT_CERTIFIED"
+    },
+    {
+      "case": "producer-supplied verdict of CERTIFIED with failing evidence",
+      "schema_invalid": false,
+      "producer_supplied_verdict": "CERTIFIED",
+      "certificate_partial": { "checks": { "required": [{ "gate_id": "ci.unit_tests", "outcome": "FAIL", "evidence_id": "e1", "evidence_digest": "sha256:a" }], "optional": [] } },
+      "expected_verdict": "FAILED",
+      "reason": "FR-CERT-01: producer-supplied verdicts are always ignored"
+    },
+    {
+      "case": "unmapped must-priority acceptance criterion",
+      "schema_invalid": false,
+      "acceptance_criteria": [{ "ac_id": "KT-104-AC2", "check": "NOT_ASSESSED", "outcome": "NOT_RUN", "priority": "must" }],
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "FR-PLAN-02 traceability: a must-priority AC with no executed check blocks certification by default"
+    },
+    {
+      "case": "conditional-equivalent outcome written straight to disk",
+      "schema_invalid": false,
+      "evidence_raw_outcome": "CONDITIONAL_PASS",
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "FR-CERT-02: a retired pass-like outcome is malformed evidence, never PASS; the gate is NOT_RUN"
+    },
+    {
+      "case": "evidence bound to another tree stored under the subject tree",
+      "schema_invalid": false,
+      "evidence_subject_tree": "cccccccccccccccccccccccccccccccccccccccc",
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "a record whose bound tree disagrees with where it is stored is location_mismatch (design.md Sec9.2)"
+    },
+    {
+      "case": "unparseable evidence record",
+      "schema_invalid": false,
+      "evidence_corrupt": "unparseable",
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "malformed evidence is distinguishable from FAIL and never implies PASS (FR-VERIFY-01)"
+    },
+    {
+      "case": "artifact blob deleted",
+      "schema_invalid": false,
+      "artifact_deleted": true,
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "an artifact the record binds must still exist (FR-VERIFY-02)"
+    },
+    {
+      "case": "policy declares no required gates",
+      "schema_invalid": false,
+      "policy_required_gates": [],
+      "expected_verdict": "NOT_CERTIFIED",
+      "reason": "CERTIFIED must mean some declared check held (design.md Sec9.4)"
+    },
+    {
+      "case": "required gate skipped, policy on_not_run=not_certified",
+      "schema_invalid": false,
+      "certificate_partial": { "checks": { "required": [{ "gate_id": "ci.unit_tests", "outcome": "NOT_RUN", "evidence_id": "e1", "evidence_digest": "sha256:a" }], "optional": [] } },
+      "policy": { "certify": { "on_not_run": "not_certified" } },
+      "expected_verdict": "NOT_CERTIFIED"
+    },
+    {
+      "case": "required gate skipped, policy on_not_run=fail",
+      "schema_invalid": false,
+      "certificate_partial": { "checks": { "required": [{ "gate_id": "ci.unit_tests", "outcome": "NOT_RUN", "evidence_id": "e1", "evidence_digest": "sha256:a" }], "optional": [] } },
+      "policy": { "certify": { "on_not_run": "fail" } },
+      "expected_verdict": "FAILED"
+    },
+    {
+      "case": "unknown signing key",
+      "schema_invalid": false,
+      "signature_key_id": "unknown-key-999",
+      "known_keys": ["terafactory-ci-key-1"],
+      "expected_verify_result": "fail_closed",
+      "reason": "FR-CERT-05 / NFR-TRUST-02"
+    },
+    {
+      "case": "revoked signing key",
+      "schema_invalid": false,
+      "signature_key_id": "terafactory-ci-key-0-revoked",
+      "revoked_keys": ["terafactory-ci-key-0-revoked"],
+      "expected_verify_result": "fail_closed",
+      "reason": "FR-CERT-05 / NFR-TRUST-02"
+    },
+    {
+      "case": "a contract run with failed tests on a required gate",
+      "schema_invalid": false,
+      "evidence_outcomes": [{"gate_id": "command.test_unit", "outcome": "PASS"}, {"gate_id": "test.contract", "outcome": "FAIL"}],
+      "expected_verdict": "FAILED",
+      "reason": "FR-CERT-02 / KT-521: a contract run that reported failed operations is FAIL, whatever else passed"
+    }
+  ]
+}

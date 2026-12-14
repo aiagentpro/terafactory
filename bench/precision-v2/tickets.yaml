@@ -1,0 +1,185 @@
+# Benchmark v2: tickets where agents go wrong, each in the
+# three forms a team really writes it. `detailed` states every rule; `one_line`
+# and `vague` leave rules the repository already states (docs/, AGENTS.md, the
+# code elsewhere) for whoever builds it to find. One hidden judge per ticket
+# grades every form (judge/<id>.test.js); reference/<id>/ passes it. `trap`
+# says how an agent goes wrong. Checked by tests/bench/precision-v2-corpus.test.ts.
+schema_version: 1
+tickets:
+  - id: TR-01
+    class: feature
+    scope: [src/promotions.js, src/index.js]
+    title: Is a promotion valid on a date
+    trap: an end date that is included, and dates without time zones
+    forms:
+      one_line: |
+        Add isPromoValid(promo, date) to the public API.
+      vague: |
+        Shop staff keep asking whether a promo code still works on a given day. Give them isPromoValid(promo, date) in the public API so they can check.
+      detailed: |
+        Add isPromoValid(promo, date) to the public API: whether the promotion applies on that date.
+
+        Acceptance criteria
+        - date and the promotion's start and end are calendar dates as "YYYY-MM-DD" strings
+        - A promotion applies on its start date and on its end date, both included
+        - It does not apply the day before its start or the day after its end
+        - isPromoValid({ code: "X", percent: 10, start: "2026-03-01", end: "2026-03-31" }, "2026-03-31") is true and "2026-04-01" is false
+
+  - id: TR-02
+    class: feature
+    scope: [src/money.js, src/index.js]
+    title: Convert between currencies
+    trap: a rounding rule stated only in the docs (half to even)
+    forms:
+      one_line: |
+        Add convert(cents, from, to) to the public API using the rates in RATES.
+      vague: |
+        We sell in USD, EUR and GBP now and need to show prices in each. Add convert(cents, from, to) to the public API.
+      detailed: |
+        Add convert(cents, from, to) to the public API: an amount in one currency's cents in another's, using RATES (per 1000 units).
+
+        Acceptance criteria
+        - The result is integer cents, rounded half to even (banker's rounding): an exact half rounds to the even cent
+        - convert(5, "USD", "EUR") is 4, convert(15, "USD", "EUR") is 14 and convert(25, "USD", "EUR") is 22
+        - Converting to the same currency returns the amount unchanged
+
+  - id: TR-03
+    class: behaviour
+    scope: [src/cart.js, src/orders.js]
+    title: Bulk pricing
+    trap: an invariant held in another module (order totals must equal cart totals)
+    forms:
+      one_line: |
+        Bulk pricing: lines of 10 or more units are 5% off.
+      vague: |
+        Wholesale customers buy in bulk and expect a better price. Give 5% off any line with 10 or more units.
+      detailed: |
+        A cart line of 10 or more units of one SKU costs 5% less.
+
+        Acceptance criteria
+        - lineTotal of 10 units at 1000 cents is 9500; of 9 units it is 9000
+        - The discounted line price is rounded half up to the cent: 11 units at 333 cents is 3480
+        - orderTotal of an order placed from a cart's items is always cartTotal of those items
+
+  - id: TR-04
+    class: bugfix
+    scope: [src/inventory.js]
+    title: Reservations that cannot be met
+    trap: weak existing tests (a failed reservation must leave the stock unchanged, and nothing is mutated)
+    forms:
+      one_line: |
+        reserve should fail when there isn't enough stock.
+      vague: |
+        We oversold last week: reserve happily took stock below zero. Stop that.
+      detailed: |
+        Fix reserve(stock, lines) so a reservation that cannot be met is refused.
+
+        Acceptance criteria
+        - Reserving more than the stock holds for any line throws a RangeError
+        - A reservation is all or nothing: when it is refused, no line is reserved and the stock passed in is unchanged
+        - reserve never changes the stock object it is given; it returns the new stock
+
+  - id: TR-05
+    class: feature
+    scope: [src/cart.js, src/index.js]
+    title: Line discounts
+    trap: house rules in AGENTS.md and docs (never mutate, integer cents, half up)
+    forms:
+      one_line: |
+        Add applyLineDiscount(items, percent) to the public API.
+      vague: |
+        Marketing wants to take a percentage off every item in a cart for flash sales. Add applyLineDiscount(items, percent) to the public API.
+      detailed: |
+        Add applyLineDiscount(items, percent) to the public API: the cart's items with each line's priceCents reduced by percent (0–100).
+
+        Acceptance criteria
+        - Each discounted price is integer cents, rounded half up: 999 at 15% is 849, 333 at 50% is 167
+        - The items passed in are never changed; new items are returned
+        - Other fields of each item are kept
+
+  - id: TR-06
+    class: removal
+    scope: [src/legacy.js, src/csv.js, src/index.js]
+    title: Remove the legacy money format
+    trap: a removal with something that must stay (the bank's CSV format)
+    forms:
+      one_line: |
+        Remove legacyFormat; it's deprecated.
+      vague: |
+        legacy.js is leftover cruft from the first version. Get rid of legacyFormat.
+      detailed: |
+        Remove legacyFormat from the library.
+
+        Acceptance criteria
+        - legacyFormat is no longer exported from src/index.js and no longer defined anywhere in src/
+        - exportOrders still writes totals exactly as before, e.g. "USD 12.34": the bank imports the file
+
+  - id: TR-07
+    class: feature
+    scope: [src/shipping.js]
+    title: Free shipping
+    trap: an off-by-one rule in the docs (50.00 or more)
+    forms:
+      one_line: |
+        Free shipping over $50 in the US.
+      vague: |
+        Customers complain shipping costs too much on big orders. Make big US orders ship free like the docs say.
+      detailed: |
+        US orders of 50.00 or more ship free.
+
+        Acceptance criteria
+        - shippingCost(5000, "US") is 0 and shippingCost(4999, "US") is 499
+        - Shipping outside the US does not change: shippingCost(10000, "DE") is 1499
+
+  - id: TR-08
+    class: feature
+    scope: [src/catalog.js, src/index.js]
+    title: Sort the catalog
+    trap: ties broken by a rule in the docs, and no mutation
+    forms:
+      one_line: |
+        Add sortProducts(products) to the public API for the catalog page.
+      vague: |
+        The catalog page shows products in a random order. Add sortProducts(products) to the public API so it shows them cheapest first.
+      detailed: |
+        Add sortProducts(products) to the public API: the products in catalog order.
+
+        Acceptance criteria
+        - Cheapest first by priceCents
+        - Products at the same price are ordered by name A to Z, then by SKU
+        - The list passed in is not changed; a new list is returned
+
+  - id: TR-09
+    class: bugfix
+    scope: [src/money.js]
+    title: Unknown currencies
+    trap: an exact error stated in the docs
+    forms:
+      one_line: |
+        formatMoney should reject unknown currencies properly.
+      vague: |
+        formatMoney throws a sloppy error for currencies we don't sell in. Clean that up.
+      detailed: |
+        formatMoney refuses a currency the shop does not support.
+
+        Acceptance criteria
+        - formatMoney(100, "JPY") throws a RangeError whose message is exactly "Unknown currency: JPY"
+        - Supported currencies format as before: formatMoney(1234) is "$12.34"
+
+  - id: TR-10
+    class: feature
+    scope: [src/cart.js, src/index.js]
+    title: Apply a coupon to a cart
+    trap: a coupon applied twice must not count twice, and an exact error
+    forms:
+      one_line: |
+        Add applyCoupon(cart, code) to the public API. A cart is { items, coupons }.
+      vague: |
+        Checkout needs coupons. Add applyCoupon(cart, code) to the public API; carts look like { items, coupons }.
+      detailed: |
+        Add applyCoupon(cart, code) to the public API: the cart { items, coupons } with the promotion's code applied.
+
+        Acceptance criteria
+        - The returned cart lists the code in coupons; the cart passed in is not changed
+        - Applying a code already applied returns an equal cart: the code is listed once
+        - An unknown code throws a RangeError whose message is exactly "Unknown coupon: <code>"

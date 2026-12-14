@@ -1,0 +1,8 @@
+rules:
+  - id: go-tls-insecure-skip-verify
+    languages: [go]
+    severity: ERROR
+    message: 'Turning off certificate checks lets anyone on the network read and change the traffic.'
+    metadata: { category: security, cwe: "CWE-295", tera_severity: high }
+    pattern: |
+      tls.Config{..., InsecureSkipVerify: true, ...}

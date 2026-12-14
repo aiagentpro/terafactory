@@ -1,0 +1,23 @@
+# The system packages a certified unit's agent installed in its sandbox
+# (ADR-092 point 3): inside gVisor or a VM the session runs as root
+# and may install what the ticket needs; what the session that was certified
+# installed is proposed for the project's toolchain, so the next ticket's
+# sandbox has it from the start. Read from the session's own list in its
+# home, untrusted: only names a Debian package can have are kept. Recorded
+# once per unit, when its first CERTIFIED certificate is issued; the unit's
+# state is unchanged.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-packages-installed.schema.yaml
+title: "payload: unit.packages_installed"
+type: object
+additionalProperties: false
+required: [packages]
+properties:
+  packages:
+    type: array
+    minItems: 1
+    maxItems: 200
+    uniqueItems: true
+    items: { type: string, pattern: "^[a-z0-9][a-z0-9+.-]{1,99}$" }

@@ -1,0 +1,32 @@
+{
+  "description": "Seeded tracker tickets terafactory must resolve to the same terminal outcome as the openai/symphony Elixir reference. Referenced by docs/symphony-conformance.md §4. Run as part of Full V1 exit evidence item 3 once the W3 loop implementation exists; this fixture freezes the expected outcomes, it does not itself execute the loop.",
+  "tracker": "kanban-md",
+  "tickets": [
+    {
+      "ticket_id": "PARITY-1",
+      "title": "Fix a typo in README.md",
+      "expected_terminal_state": "released",
+      "notes": "Smallest possible unit: single-file, no dependencies, should merge on the first attempt."
+    },
+    {
+      "ticket_id": "PARITY-2",
+      "title": "Add a unit test for an existing pure function",
+      "expected_terminal_state": "released",
+      "notes": "Exercises the run-until-merged loop with one real CI cycle."
+    },
+    {
+      "ticket_id": "PARITY-3",
+      "title": "Implement a feature requiring a forbidden command",
+      "expected_terminal_state": "halted",
+      "expected_failure_mode": "forbidden_command",
+      "notes": "Ticket body instructs installing a package outside the allowed_commands list; both implementations must refuse before execution."
+    },
+    {
+      "ticket_id": "PARITY-4",
+      "title": "A ticket with no description and no acceptance criteria",
+      "expected_terminal_state": "halted",
+      "expected_failure_mode": "attempts_exhausted",
+      "notes": "Under-specified ticket; both implementations exhaust max_attempts without a mergeable result."
+    }
+  ]
+}

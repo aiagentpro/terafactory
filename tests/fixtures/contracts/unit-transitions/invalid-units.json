@@ -1,0 +1,43 @@
+[
+  {
+    "case": "unknown state value",
+    "unit": {
+      "schema_version": 1,
+      "unit_id": "KT-201",
+      "run_id": "01J9ZZZZZZZZZZZZZZZZZZZZZZ",
+      "state": "in_review",
+      "created_at": "2026-09-25T10:00:00Z"
+    }
+  },
+  {
+    "case": "missing required unit_id",
+    "unit": {
+      "schema_version": 1,
+      "run_id": "01J9ZZZZZZZZZZZZZZZZZZZZZZ",
+      "state": "queued",
+      "created_at": "2026-09-25T10:00:00Z"
+    }
+  },
+  {
+    "case": "certificate_id set while state is building (only the certifier may set certified/certificate_id — enforced at the application layer per design.md §7.3; schema still requires certificate_id to be a string or null)",
+    "unit": {
+      "schema_version": 1,
+      "unit_id": "KT-202",
+      "run_id": "01J9ZZZZZZZZZZZZZZZZZZZZZZ",
+      "state": "building",
+      "certificate_id": 12345,
+      "created_at": "2026-09-25T10:00:00Z"
+    }
+  },
+  {
+    "case": "additional undeclared property",
+    "unit": {
+      "schema_version": 1,
+      "unit_id": "KT-203",
+      "run_id": "01J9ZZZZZZZZZZZZZZZZZZZZZZ",
+      "state": "queued",
+      "created_at": "2026-09-25T10:00:00Z",
+      "not_a_real_field": true
+    }
+  }
+]

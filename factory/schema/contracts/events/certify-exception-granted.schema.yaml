@@ -1,0 +1,40 @@
+# A person granted a baseline exception (ADR-069): the unit may be merged by
+# a person past `gate_id`, which fails the same way on its base, while the
+# fix `fix` for it is open. Never a verdict: the unit is never CERTIFIED
+# and `terafactory/certify` stays failure. Bound to the subject, the base,
+# both runs' evidence digests and the policy digest; void once any of them
+# changes, once `expires_at` passes, or once the fix closes (D5). With
+# `certify.exceptions.two_person`, the first grant is `effective: false`
+# and a second grant by a different person makes it effective (D4).
+# `digest` is the canonical digest of every other field, so an edited
+# payload no longer matches it.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/certify-exception-granted.schema.yaml
+title: "payload: certify.exception_granted"
+type: object
+additionalProperties: false
+required: [exception_id, gate_id, subject, policy_digest, unit_evidence_digest, base_evidence_digest, fix, granted_by, effective, expires_at, digest]
+properties:
+  # The same for both grants of one exception: the digest of what it is bound to.
+  exception_id: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  gate_id: { type: string, minLength: 1 }
+  subject:
+    type: object
+    additionalProperties: false
+    required: [commit, tree, base]
+    properties:
+      commit: { type: string, pattern: "^[0-9a-f]{7,64}$" }
+      tree: { type: string, pattern: "^[0-9a-f]{7,64}$" }
+      base: { type: string, pattern: "^[0-9a-f]{7,64}$" }
+  policy_digest: { type: string, minLength: 1 }
+  unit_evidence_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  base_evidence_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  # The open File-a-fix ticket for the gate on the default branch (D1).
+  fix: { type: string, minLength: 1 }
+  # Everyone who has granted it so far, in order; this grant's person last.
+  granted_by: { type: array, minItems: 1, maxItems: 2, items: { type: string, minLength: 1 } }
+  effective: { type: boolean }
+  expires_at: { type: string, format: date-time }
+  digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }

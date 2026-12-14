@@ -1,0 +1,21 @@
+[
+  {
+    "schema_version": 1,
+    "scope": "run",
+    "subject_id": "01J9RUN00001",
+    "spent": { "tokens": 120000, "usd": 1.8, "wall_clock_seconds": 900, "attempts": 4 },
+    "limits": { "max_tokens": 5000000, "max_usd": null, "max_wall_clock_seconds": 14400 },
+    "exceeded": false,
+    "updated_at": "2026-09-25T10:00:00Z"
+  },
+  {
+    "schema_version": 1,
+    "scope": "unit",
+    "subject_id": "KT-104",
+    "spent": { "tokens": 2100000, "usd": 12.5, "wall_clock_seconds": 600, "attempts": 3 },
+    "limits": { "max_tokens": 2000000, "max_usd": 10, "max_wall_clock_seconds": null },
+    "exceeded": true,
+    "exceeded_reason": "max_tokens",
+    "updated_at": "2026-09-25T10:05:00Z"
+  }
+]

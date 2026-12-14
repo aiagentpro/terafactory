@@ -1,0 +1,19 @@
+# Payload of bootstrap.step_progress (docs/bootstrap-loop.md §12): a running test step has finished more of its files; told at most every few seconds, and only when the count moved.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-step-progress.schema.yaml
+title: "payload: bootstrap.step_progress"
+type: object
+additionalProperties: false
+required: [iteration, purpose, workspace, step, done, unit, elapsed_ms]
+properties:
+  iteration: { type: integer, minimum: 0 }
+  purpose: { type: string, enum: [probe, flaky_check, canary, build_check] }
+  workspace: { type: string, minLength: 1 }
+  step: { type: string, enum: [test] }
+  # How much had finished, in the unit the runner printed it in: test files, Go packages, or a percentage.
+  done: { type: integer, minimum: 0 }
+  unit: { type: string, enum: [files, packages, percent] }
+  elapsed_ms: { type: integer, minimum: 0 }

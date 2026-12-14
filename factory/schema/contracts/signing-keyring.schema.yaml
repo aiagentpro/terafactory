@@ -1,0 +1,32 @@
+# Public signing keyring (W2-CERT-010, FR-CERT-05, design.md §9.7).
+# Committed in the consumer repository and read by the certifier and
+# verifier from the trusted policy ref only, so a change cannot add the key
+# it signs with. Holds public keys only; private keys are referenced by
+# environment variable (TERA_SIGNING_SSH_KEY), never stored here.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/signing-keyring.schema.yaml
+title: Signing keyring
+type: object
+additionalProperties: false
+required: [schema_version, current, keys]
+properties:
+  schema_version: { type: integer, const: 1 }
+  # key_id used for new signatures.
+  current: { type: string, minLength: 1 }
+  keys:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [key_id, public_key, valid_from, revoked]
+      properties:
+        key_id: { type: string, pattern: "^[A-Za-z0-9._-]+$" }
+        # OpenSSH public key line, e.g. "ssh-ed25519 AAAA... comment".
+        public_key: { type: string, minLength: 1 }
+        valid_from: { type: string, format: date-time }
+        valid_until: { type: string, format: date-time }
+        # A revoked key verifies nothing, whenever the signature was made.
+        revoked: { type: boolean }

@@ -1,0 +1,10 @@
+rules:
+  - id: ruby-unsafe-deserialization
+    languages: [ruby]
+    severity: ERROR
+    message: 'Marshal.load and YAML.unsafe_load can build any object from their input; use JSON or YAML.safe_load.'
+    metadata: { category: security, cwe: "CWE-502", tera_severity: high }
+    pattern-either:
+      - pattern: Marshal.load(...)
+      - pattern: YAML.unsafe_load(...)
+      - pattern: Psych.unsafe_load(...)

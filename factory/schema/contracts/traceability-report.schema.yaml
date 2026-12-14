@@ -1,0 +1,42 @@
+# Traceability audit report for one unit (W4-PLAN-003, FR-PLAN-02,
+# design.md §18 v2). Every acceptance criterion maps to an executable
+# check or an explicit NOT_ASSESSED; the audit is a typed gate whose
+# outcome policy consumes (FR-VERIFY-03) — a must-priority criterion left
+# NOT_ASSESSED fails it, and so blocks certification by default.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/traceability-report.schema.yaml
+title: Traceability report
+type: object
+additionalProperties: false
+required: [schema_version, unit_id, outcome, reason, must_total, must_covered, coverage, entries, uncovered_must]
+properties:
+  schema_version: { type: integer, const: 1 }
+  unit_id: { type: string, minLength: 1 }
+  outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+  # Why the outcome is what it is — machine-readable, never prose to interpret.
+  reason: { type: string, enum: [all_must_covered, must_not_assessed, no_acceptance_criteria, criteria_not_mapped] }
+  must_total: { type: integer, minimum: 0 }
+  must_covered: { type: integer, minimum: 0 }
+  # must_covered / must_total; 1 when there is no must-priority criterion.
+  coverage: { type: number, minimum: 0, maximum: 1 }
+  entries:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [ac_id, priority, check, status]
+      properties:
+        ac_id: { type: string, minLength: 1 }
+        priority: { type: string, enum: [must, should, could] }
+        check: { type: string, minLength: 1 }
+        check_ref: { type: string, minLength: 1 }
+        status: { type: string, enum: [covered, not_assessed] }
+        # Additive: drafted by the inspector, shown for review in the QA view.
+        drafted_by: { type: string, enum: [inspector] }
+        # Additive: why it is not assessed, when it cannot be here.
+        reason: { type: string, enum: [legacy_runtime_unconnected] }
+  uncovered_must:
+    type: array
+    items: { type: string, minLength: 1 }

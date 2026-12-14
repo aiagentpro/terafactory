@@ -1,0 +1,331 @@
+# JSON Schema for epic-plan.yaml — the typed output of `terafactory plan`.
+# Plan workflow Phase 6 (risk + dependency + velocity) produces an
+# artifact validated against this shape; downstream workflows (build,
+# verify, release) consume it from the tracker.
+#
+# Schema versioning: schema_version is required on every artifact. When
+# fields are added, bump the minor comment; when fields are removed or
+# types change, increment schema_version and add a migration note below.
+#
+# Migration history:
+#   v1 — initial schema
+#   v2 — added story.nfrs, ac.test_design, ac.status, ac.affected_personas,
+#          story.checklist_refs, edge.conflict_type / .confidence / .mitigation_required,
+#          velocity_projection.per_story_estimates[].confidence_basis_detail (structured)
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/epic-plan.schema.yaml
+title: Terafactory epic plan
+type: object
+additionalProperties: false
+required: [epic_plan]
+properties:
+  epic_plan:
+    type: object
+    additionalProperties: false
+    required:
+      - epic_id
+      - trace_id
+      - generated_at
+      - schema_version
+      - stories
+      - dependency_graph
+      - velocity_projection
+      - recommendation
+    properties:
+      epic_id: { type: string }
+      trace_id: { type: string }
+      generated_at: { type: string, format: date-time }
+      schema_version: { type: integer, minimum: 1 }
+
+      stories:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [key, title, acs, estimate_points, predicted_files]
+          properties:
+            key: { type: string, pattern: "^[A-Z][A-Z0-9]*-[0-9]+$" }
+            title: { type: string }
+
+            acs:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, given, when, then, priority]
+                properties:
+                  id: { type: string }
+                  given: { type: string }
+                  when: { type: string }
+                  then: { type: string }
+                  priority:
+                    type: string
+                    enum: [P0, P1, P2, P3]
+                  # Populated by Phase 7 (readiness-check)
+                  status:
+                    type: string
+                    enum: [ready, ambiguous, blocked]
+                    default: ready
+                  # Populated by Phase 5 (ATDD) — seed for build's test phase.
+                  # See factory/schema/atdd-result.schema.yaml for the full
+                  # ATDD phase output; this is the per-AC excerpt embedded here
+                  # so build can load everything from one artifact.
+                  test_design:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      test_method:
+                        type: string
+                        enum: [unit, integration, e2e, manual, contract]
+                      scenario_sketch: { type: string }
+                      negative_scenarios:
+                        type: array
+                        items: { type: string }
+                      acceptance_signal: { type: string }
+                  # Personas that experience this AC's user-facing outcome.
+                  affected_personas:
+                    type: array
+                    items: { type: string }
+
+            estimate_points: { type: integer, minimum: 1 }
+
+            tags:
+              type: array
+              items: { type: string }
+
+            # Populated by Plan Phase 4 (story breakdown). Required —
+            # without ≥1 predicted file, build's G19 cross-chain
+            # file-touch registry runs with empty input (vacuous PASS),
+            # phase-3 (implement) has no file_exists exit_criterion to
+            # check against, and the harness can scaffold any file it
+            # likes without that being verified.
+            #
+            # Plan Phase 4 derives these from architect components +
+            # project file conventions. If the agent cannot produce ≥1
+            # path per story, it MUST HALT predicted_files_missing
+            # rather than emit an empty list.
+            predicted_files:
+              type: array
+              minItems: 1
+              items: { type: string, minLength: 1 }
+
+            # NFRs populated by Phase 6 (bmad:testarch-nfr invocation per story).
+            # Build's review phase loads these to apply per-dimension checklists.
+            nfrs:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [dimension, requirement, acceptance_criteria]
+                properties:
+                  dimension:
+                    type: string
+                    enum:
+                      - performance
+                      - security
+                      - reliability
+                      - scalability
+                      - accessibility
+                      - observability
+                      - compliance
+                      - maintainability
+                  requirement: { type: string }
+                  acceptance_criteria: { type: string }
+                  severity:
+                    type: string
+                    enum: [must, should, may]
+                    default: should
+
+            # Checklists build must load for this story's review phase.
+            # Populated by Phase 6 from risk_matrix.risks[*].required_checklists.
+            # Build reads this instead of re-deriving from the full risk matrix.
+            checklist_refs:
+              type: array
+              items:
+                type: string
+                enum:
+                  - security
+                  - performance
+                  - migrations
+                  - dependencies
+                  - errors
+                  - accessibility
+                  - observability
+                  - hard-rules
+
+      risk_matrix:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [story_id, risks]
+          properties:
+            story_id: { type: string }
+            risks:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [dimension, severity, rationale]
+                properties:
+                  dimension:
+                    type: string
+                    enum:
+                      - security
+                      - perf
+                      - migration
+                      - destructive_migration
+                      - breaking
+                      - external
+                      - compliance
+                  severity:
+                    type: string
+                    enum: [high, medium, low]
+                  rationale: { type: string }
+                  mitigation: { type: string }
+                  required_checklists:
+                    type: array
+                    items: { type: string }
+            cross_story_risks:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [with, risk]
+                properties:
+                  with: { type: string }
+                  risk: { type: string }
+
+      persona_impact_matrix:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [story_id, affects_personas]
+          properties:
+            story_id: { type: string }
+            affects_personas:
+              type: array
+              items: { type: string }
+            journey_segments_touched:
+              type: array
+              items: { type: string }
+            golden_path_affected: { type: boolean }
+
+      migrations_in_epic:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [story_id, additive_only]
+          properties:
+            story_id: { type: string }
+            tables_touched:
+              type: array
+              items: { type: string }
+            additive_only: { type: boolean }
+            destructive: { type: boolean, default: false }
+            promotion_script_required: { type: boolean }
+            auth_policy_audit_required: { type: boolean }
+
+      dependency_graph:
+        type: object
+        additionalProperties: false
+        required: [nodes, edges, topological_order, cycles_detected]
+        properties:
+          nodes:
+            type: array
+            items: { type: string }
+          edges:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [from, to, type]
+              properties:
+                from: { type: string }
+                to: { type: string }
+                type:
+                  type: string
+                  enum: [depends_on, file_touch_conflict]
+                reason: { type: string }
+                files:
+                  type: array
+                  items: { type: string }
+                # For file_touch_conflict edges: classification of the conflict
+                # so build's serialization scheduler can reason about severity.
+                conflict_type:
+                  type: string
+                  enum: [SERIALIZATION, RACE, DATA_INTEGRITY]
+                # 0-1 confidence in the conflict detection (1 = certain).
+                confidence: { type: number, minimum: 0, maximum: 1 }
+                # Whether the implicated stories must be sequenced or can run
+                # in parallel with the conflict explicitly accepted.
+                mitigation_required: { type: boolean }
+          topological_order:
+            type: array
+            items: { type: string }
+          cycles_detected: { type: boolean }
+
+      velocity_projection:
+        type: object
+        additionalProperties: false
+        required: [historical_basis, per_story_estimates, epic_total]
+        properties:
+          # Free-text summary; machine-readable basis is confidence_basis_detail below.
+          historical_basis: { type: string }
+          per_story_estimates:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [story_id, wall_clock_minutes_p50, token_cost_p50, confidence]
+              properties:
+                story_id: { type: string }
+                wall_clock_minutes_p50: { type: number, minimum: 0 }
+                wall_clock_minutes_p90: { type: number, minimum: 0 }
+                token_cost_p50: { type: number, minimum: 0 }
+                token_cost_p90: { type: number, minimum: 0 }
+                confidence:
+                  type: string
+                  enum: [high, medium, low]
+                # Deprecated free-text field; prefer confidence_basis_detail.
+                confidence_basis: { type: string }
+                # Structured basis so downstream workflows can introspect why
+                # confidence is low (e.g. warn operator before a long run).
+                confidence_basis_detail:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    basis_type:
+                      type: string
+                      enum: [historical, complexity_model, first_run]
+                    similar_story_count: { type: integer, minimum: 0 }
+                    filtering_tags:
+                      type: array
+                      items: { type: string }
+                    filters_applied: { type: string }
+          epic_total:
+            type: object
+            additionalProperties: false
+            properties:
+              wall_clock_minutes_p50: { type: number, minimum: 0 }
+              wall_clock_minutes_p90: { type: number, minimum: 0 }
+              token_cost_p50: { type: number, minimum: 0 }
+              token_cost_p90: { type: number, minimum: 0 }
+              halt_probability: { type: number, minimum: 0, maximum: 1 }
+
+      recommendation:
+        type: object
+        additionalProperties: false
+        required: [proceed, rationale]
+        properties:
+          proceed: { type: boolean }
+          rationale: { type: string }
+          blockers:
+            type: array
+            items: { type: string }
+          splits_suggested:
+            type: array
+            items: { type: string }

@@ -1,0 +1,29 @@
+# Payload of the attempt.finished event (design.md §11.1 step 5, §11.4).
+#
+# Migration history: v1 — initial schema; v1 (additive) — optional
+# duration_ms, the attempt's wall-clock time, folded into the budget ledger;
+# v1 (additive) — cost.usd_source.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/attempt-finished.schema.yaml
+title: "payload: attempt.finished"
+type: object
+additionalProperties: false
+required: [exit_code, terminal_state]
+properties:
+  exit_code: { type: ["integer", "null"] }
+  terminal_state: { type: string, minLength: 1 }
+  cost:
+    type: object
+    additionalProperties: false
+    properties:
+      tokens_in: { type: integer, minimum: 0 }
+      tokens_out: { type: integer, minimum: 0 }
+      usd: { type: number, minimum: 0 }
+      # Additive: false when the agent reported no dollar cost, so 0 reads as "not reported", not "free".
+      usd_reported: { type: boolean }
+      # Additive: reported, or rate_card when the tokens were priced from policy; absent when no dollars are known.
+      usd_source: { $ref: "../vocabulary.schema.yaml#/$defs/usd_source" }
+  duration_ms: { type: integer, minimum: 0 }
+  files_written:
+    type: array
+    items: { type: string }

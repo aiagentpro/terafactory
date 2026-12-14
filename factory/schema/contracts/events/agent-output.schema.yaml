@@ -1,0 +1,15 @@
+# The last lines an agent wrote to its own stderr before its session failed
+# (design.md §11.1): a crash on launch, a sign-in prompt, a missing
+# tool; at most five (HALT_OUTPUT_LINES). Redacted like the transcript and read at the same level
+# (redacted_transcript); the full tail is the attempt's agent-stderr file.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/agent-output.schema.yaml
+title: "payload: agent.output"
+type: object
+additionalProperties: false
+required: [lines]
+properties:
+  lines:
+    type: array
+    minItems: 1
+    items: { type: string, minLength: 1, maxLength: 500 }

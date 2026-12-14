@@ -1,0 +1,18 @@
+# learn.failed (W12-MEM-001, FR-LEARN-01, design.md §8.3, guardrails.md §8):
+# the learn step could not record a terminal outcome's delta, or refused the
+# builder's own lesson (too long, or carrying a secret shape) while
+# the delta itself was written. A failure to learn is a typed event, never silent.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/learn-failed.schema.yaml
+title: "payload: learn.failed"
+type: object
+additionalProperties: false
+required: [workflow, terminal_outcome, failure_mode, detail]
+properties:
+  workflow: { type: string }
+  terminal_outcome: { type: string, enum: [PASS, FAIL, HALT, NOT_RUN] }
+  failure_mode: { type: string, enum: ["learn.invalid_delta", "learn.write_failed", "learn.lesson_rejected"] }
+  # Redacted before it is recorded.
+  detail: { type: string }

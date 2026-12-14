@@ -1,0 +1,39 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/certify-decided.schema.yaml
+title: "payload: certify.decided"
+type: object
+additionalProperties: false
+required: [verdict, self_certified]
+properties:
+  verdict: { $ref: "../vocabulary.schema.yaml#/$defs/certificate_verdict" }
+  certificate_id: { type: ["string", "null"] }
+  self_certified: { type: boolean }
+  # Additive (W6-FLOOR-013): sha256 of the certificate file's bytes as written, so History can tell a
+  # certificate changed after its decision was chained.
+  certificate_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+  # Additive: whether the certificate carries a signature, so the floor never calls an unsigned one Signed.
+  signed: { type: boolean }
+  # Additive: the label.ts wording every surface shows ("self-certified", "independently inspected by codex").
+  assurance: { type: string, minLength: 1 }
+  # Additive: the certificate's recomputed inspection independence, when it has an inspection block.
+  independence: { type: string, enum: [different_vendor, different_session, none] }
+  # Additive: why the verdict is not CERTIFIED, as the decision table computed it; empty iff CERTIFIED.
+  reasons:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          # Additive (ADR-071): criterion_not_independent, criterion_passes_on_base. Additive: control_not_proven.
+          enum: [control_not_proven, no_required_gates, unsigned_refused, gate_fail, gate_inconclusive, gate_not_run, criteria_missing, inspection_not_independent, inspection_claim_contradicted, model_not_as_asked, criterion_not_assessed, criterion_test_not_found, criterion_no_test_report, criterion_not_independent, criterion_passes_on_base, criterion_check_fail, criterion_check_inconclusive, criterion_check_not_run]
+        gate_id: { type: string }
+        ac_id: { type: string }
+        test: { type: string }
+        # control_not_proven (additive): the pack control without its proof.
+        control_id: { type: string }
+        # model_not_as_asked (additive): what policy asked for and what the agent ran on.
+        asked: { type: string }
+        ran: { type: string }

@@ -1,0 +1,45 @@
+# A product plan's reading of its description (ADR-109): written as
+# `plan-triage.yaml` at the workspace root by the planning agent before
+# anything else, on every plan the person has not confirmed.
+# `software` asks for software: the plan follows, and `reason` says how it
+# serves what was asked. `research` is a question to answer or a task to do,
+# not a product, with the product that would serve it when one would;
+# `unclear` is too little to plan from, with the questions that would settle
+# it, drafted as the product the agent would plan with each answer assumed.
+# For those two the loop records plan.triaged and plans nothing; the
+# person edits the description, or confirms the words as they are.
+#
+# Migration history: v1 — initial schema; `software` added, additive;
+# `assumptions`, and `suggested_description` for unclear, additive.
+# The file lives only in the workspace between the attempt and the loop's read of it.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/plan-triage.schema.yaml
+title: Plan triage
+type: object
+additionalProperties: false
+required: [schema_version, kind, reason]
+properties:
+  schema_version: { type: integer, const: 1 }
+  kind: { enum: [software, research, unclear] }
+  # In a sentence or two a person reads: how the plan serves what was asked, or why no product is planned.
+  reason: { type: string, minLength: 1, maxLength: 1000 }
+  # The product that would serve the request (research), or as the agent would plan it with each answer assumed (unclear): a description the person can edit and plan.
+  suggested_description: { type: string, minLength: 40, maxLength: 4000 }
+  # What the person would answer for the description to be planned; `unclear` needs them (the reader refuses one without).
+  questions:
+    type: array
+    minItems: 1
+    maxItems: 5
+    items: { type: string, minLength: 1, maxLength: 300 }
+  # For unclear: one per question, the answer the suggested description assumed, for the person to check.
+  assumptions:
+    type: array
+    minItems: 1
+    maxItems: 5
+    items:
+      type: object
+      additionalProperties: false
+      required: [question, answer]
+      properties:
+        question: { type: string, minLength: 1, maxLength: 300 }
+        answer: { type: string, minLength: 1, maxLength: 500 }

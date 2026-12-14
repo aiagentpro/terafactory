@@ -1,0 +1,25 @@
+[
+  { "case": "budget ledger exceeded=true with no exceeded_reason", "schema": "budget-ledger", "doc": {
+    "schema_version": 1, "scope": "run", "subject_id": "01J9RUN00001",
+    "spent": { "tokens": 1, "usd": 0, "wall_clock_seconds": 0, "attempts": 0 },
+    "limits": { "max_tokens": null, "max_usd": null, "max_wall_clock_seconds": null },
+    "exceeded": true, "updated_at": "2026-09-25T10:00:00Z"
+  } },
+  { "case": "recovery refused=true with no refused_code", "schema": "recovery", "doc": {
+    "schema_version": 1, "recovery_id": "r1", "unit_id": "u1", "run_id": "run1", "trace_id": "t1",
+    "action": "resume", "requested_by": { "kind": "operator", "id": "x" }, "refused": true,
+    "decided_at": "2026-09-25T10:00:00Z"
+  } },
+  { "case": "recovery not refused with no effect recorded", "schema": "recovery", "doc": {
+    "schema_version": 1, "recovery_id": "r2", "unit_id": "u1", "run_id": "run1", "trace_id": "t1",
+    "action": "resume", "requested_by": { "kind": "operator", "id": "x" }, "refused": false,
+    "decided_at": "2026-09-25T10:00:00Z"
+  } },
+  { "case": "scheduler conflict edge with no files listed", "schema": "scheduler-state", "doc": {
+    "schema_version": 1, "run_id": "run1",
+    "wip_counts": { "per_station": {}, "per_harness": {} },
+    "frontier": [],
+    "conflict_edges": [ { "blocking_unit_id": "a", "blocked_unit_id": "b", "files": [] } ],
+    "updated_at": "2026-09-25T10:00:00Z"
+  } }
+]

@@ -1,0 +1,9 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/merge-queued.schema.yaml
+title: "payload: merge.queued"
+type: object
+additionalProperties: false
+required: [rank]
+properties:
+  # Topological rank the merge queue dequeued the unit by (design.md §11.5 step 1).
+  rank: { type: integer, minimum: 0 }

@@ -1,0 +1,40 @@
+# Output of `tera_tracker_list_comments <issue_key>` (ADR-093,
+# FR-INTAKE-02, design.md §7.2): a ticket's comments, oldest first, each
+# body as plain text, so the loop reads a person's reply to the builder's
+# questions without ever reading a provider payload. Every tracker
+# adapter's output validates against this contract in its golden suite.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/tracker-comments.schema.yaml
+title: Tracker comments
+type: object
+additionalProperties: false
+required: [ok, schema_version, operation, issue_key, comments]
+properties:
+  ok: { type: boolean, const: true }
+  schema_version: { type: integer, const: 1 }
+  operation: { type: string, const: list_comments }
+  issue_key: { type: string, minLength: 1 }
+  # Oldest first: a reply is a comment after the one it answers.
+  comments:
+    type: array
+    items: { $ref: "#/$defs/comment" }
+  # The tracker held more comments than the adapter read; the newest are the ones missing.
+  truncated: { type: boolean }
+$defs:
+  comment:
+    type: object
+    additionalProperties: false
+    required: [id, author, created_at, body]
+    properties:
+      # The tracker's own comment id, as a string.
+      id: { type: string, minLength: 1 }
+      # Who wrote it, in the form factory.assignee takes for this tracker (Jira account id, Linear email, GitHub login); null when the tracker names no person (an app or a deleted account).
+      author: { type: ["string", "null"], minLength: 1 }
+      # How the tracker shows the author to people, when it says.
+      author_name: { type: ["string", "null"] }
+      # ISO 8601, as the tracker reports it.
+      created_at: { type: string, minLength: 1 }
+      # Plain text: Jira's document format flattened, markdown kept as written.
+      body: { type: string }

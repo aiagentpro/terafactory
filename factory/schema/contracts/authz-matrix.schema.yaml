@@ -1,0 +1,51 @@
+# Validates the shape of factory/schema/authz-matrix.yaml, the
+# capability x persona decision matrix (PRD §9.5). Frozen contract
+# (W1-CONTRACT-009). Design: docs/design.md §13.3 (NFR-SECURITY-02).
+# Membership is evaluated before role, and role before this matrix
+# (§13.3) — a row here is the role decision only, never the full
+# authorization outcome by itself.
+#
+# Migration history: v1 — initial schema. v2 — the company roles of
+# ADR-078 (ten columns), decision words `neutral` and
+# `except_change_policy`, rows for targeting the backlog, approving
+# criteria, merging, and managing people and credentials.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/authz-matrix.schema.yaml
+title: Authorization matrix
+type: object
+additionalProperties: false
+required: [schema_version, capabilities]
+properties:
+  schema_version: { type: integer, const: 2 }
+  capabilities:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, decisions]
+      properties:
+        id:
+          type: string
+          pattern: "^[a-z][a-z0-9_]*$"
+        description: { type: string }
+        decisions:
+          type: object
+          description: Keyed by the roles of ADR-078; every role must have an explicit decision (no implicit deny).
+          additionalProperties: false
+          required: [admin, engineering_lead, delivery_lead, product_owner, engineer, qa, reviewer, auditor, executive, stakeholder]
+          properties:
+            admin: { $ref: "#/$defs/decision" }
+            engineering_lead: { $ref: "#/$defs/decision" }
+            delivery_lead: { $ref: "#/$defs/decision" }
+            product_owner: { $ref: "#/$defs/decision" }
+            engineer: { $ref: "#/$defs/decision" }
+            qa: { $ref: "#/$defs/decision" }
+            reviewer: { $ref: "#/$defs/decision" }
+            auditor: { $ref: "#/$defs/decision" }
+            executive: { $ref: "#/$defs/decision" }
+            stakeholder: { $ref: "#/$defs/decision" }
+$defs:
+  decision:
+    type: string
+    enum: [yes, no, read, assigned, relevant, aggregate, historical, summary, full, own, revision, closed_operator_set, assigned_recovery, none, neutral, except_change_policy]

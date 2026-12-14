@@ -1,0 +1,35 @@
+[
+  {
+    "ok": false,
+    "failure_mode": "budget_exceeded",
+    "trace_id": "trace-1",
+    "run_id": "01J9RUN00001",
+    "unit_id": "KT-104",
+    "attempt_no": 3,
+    "adapter": null,
+    "detail": "cumulative token ledger exceeded factory.budget.max_tokens_per_run",
+    "recovery_actions": ["change_policy"]
+  },
+  {
+    "ok": false,
+    "failure_mode": "recovery_no_relevant_change",
+    "trace_id": "trace-2",
+    "run_id": null,
+    "unit_id": "KT-105",
+    "attempt_no": null,
+    "adapter": null,
+    "detail": "no relevant input changed since the HALT",
+    "recovery_actions": []
+  },
+  {
+    "ok": false,
+    "failure_mode": "certify.trusted_policy_unresolvable",
+    "trace_id": "trace-3",
+    "run_id": "01J9RUN00001",
+    "unit_id": null,
+    "attempt_no": null,
+    "adapter": "tracker/jira",
+    "detail": "could not resolve refs/heads/main:agentic.config.yaml",
+    "recovery_actions": ["repair_environment"]
+  }
+]

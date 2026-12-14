@@ -1,0 +1,20 @@
+rules:
+  - id: php-sql-concat
+    languages: [php]
+    severity: ERROR
+    message: 'SQL built from strings with a value in it can be injected; use prepared statements.'
+    metadata: { category: security, cwe: "CWE-89", tera_severity: high }
+    # Taint mode, so a query built into a variable and run later is followed too.
+    mode: taint
+    pattern-sources:
+      - pattern: '"..." . $X'
+      - pattern: '$X . "..."'
+      - pattern: '"...$X..."'
+      - pattern: sprintf(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: mysqli_query($C, $Q, ...)
+              - pattern: $DB->query($Q, ...)
+              - pattern: $DB->exec($Q, ...)
+          - focus-metavariable: $Q

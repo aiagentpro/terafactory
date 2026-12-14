@@ -1,0 +1,20 @@
+rules:
+  - id: ruby-sql-interpolation
+    languages: [ruby]
+    severity: ERROR
+    message: 'SQL with a value interpolated into it can be injected; use placeholders (where("name = ?", name)).'
+    metadata: { category: security, cwe: "CWE-89", tera_severity: high }
+    # Taint mode, so a query built into a variable and run later is followed too.
+    mode: taint
+    pattern-sources:
+      - pattern: '"...#{...}..."'
+      - pattern: '"..." + $X'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $M.where($Q, ...)
+              - pattern: $M.find_by_sql($Q, ...)
+              - pattern: $M.order($Q)
+              - pattern: $M.execute($Q, ...)
+              - pattern: $M.exec_query($Q, ...)
+          - focus-metavariable: $Q

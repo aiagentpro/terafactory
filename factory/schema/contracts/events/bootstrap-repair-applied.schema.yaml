@@ -1,0 +1,15 @@
+# Payload of bootstrap.repair_applied (BOOT.6, docs/bootstrap-loop.md §12): a proposed patch was applied to the recipe.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-repair-applied.schema.yaml
+title: "payload: bootstrap.repair_applied"
+type: object
+additionalProperties: false
+required: [iteration, stage, source, ops]
+properties:
+  iteration: { type: integer, minimum: 0 }
+  stage: { type: string, enum: [repair, holdout] }
+  source: { type: string, enum: [known_tool, agent] }
+  ops: { type: array, maxItems: 200, items: { type: string, maxLength: 1000 } }

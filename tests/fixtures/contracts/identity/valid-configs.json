@@ -1,0 +1,13 @@
+[
+  { "provider": "local" },
+  {
+    "provider": "oidc",
+    "oidc": { "issuer": "https://idp.example.com", "client_id": "terafactory-floor", "client_secret_env": "TERA_FLOOR_OIDC_CLIENT_SECRET", "scopes": ["openid", "profile", "email", "groups"] },
+    "membership": { "source": "static", "static": [ { "id": "vks", "roles": ["admin", "engineering_lead", "engineer"] } ] }
+  },
+  {
+    "provider": "oidc",
+    "oidc": { "issuer": "https://idp.example.com", "client_id": "terafactory-floor", "client_secret_env": "TERA_FLOOR_OIDC_CLIENT_SECRET" },
+    "membership": { "source": "git_host_teams" }
+  }
+]

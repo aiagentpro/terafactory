@@ -1,0 +1,69 @@
+[
+  {
+    "case": "complete — ran through the loop",
+    "record": {
+      "schema_version": 1,
+      "provenance_id": "01J9PROV0001",
+      "unit_id": "KT-104",
+      "attempt_no": 1,
+      "run_id": "01J9RUN00001",
+      "trace_id": "trace-1",
+      "completeness": "complete",
+      "agent": { "id": "codex", "version": "1.4.0", "protocol": "codex-app-server" },
+      "model": { "provider": "openai", "name": "gpt-5.1-codex", "reasoning_effort": "high" },
+      "runner": { "kind": "local", "environment_id": "env-local-1" },
+      "inputs": {
+        "prompt_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "workflow_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "policy_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "context_providers": [ { "id": "codebase-memory", "version": "0.3.0" } ]
+      },
+      "execution": {
+        "transcript_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "tool_calls": { "count": 12, "by_kind": { "shell": 8, "edit": 4 }, "blocked_by_policy": 0 },
+        "files_written": ["src/index.ts"],
+        "commits": [ { "sha": "b2c3d4e", "message_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555" } ],
+        "cost": { "tokens_in": 12000, "tokens_out": 3400, "usd": 0.42, "duration_ms": 184000 }
+      },
+      "interventions": [],
+      "signature": { "key_id": "terafactory-ci-key-1", "sig": "base64:deadbeef" }
+    }
+  },
+  {
+    "case": "partial — external PR, agent co-author trailer only",
+    "record": {
+      "schema_version": 1,
+      "provenance_id": "01J9PROV0002",
+      "unit_id": "EXT-PR-42",
+      "attempt_no": 1,
+      "run_id": "01J9RUN00002",
+      "trace_id": "trace-2",
+      "completeness": "partial",
+      "agent": { "id": "claude-code" },
+      "execution": {
+        "tool_calls": { "count": 0, "blocked_by_policy": 0 },
+        "files_written": [],
+        "commits": [ { "sha": "aaaaaaa", "message_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666" } ],
+        "cost": { "tokens_in": 0, "tokens_out": 0, "usd": 0, "duration_ms": 0 }
+      }
+    }
+  },
+  {
+    "case": "unknown — no agent signal at all, capture.ts never infers from style",
+    "record": {
+      "schema_version": 1,
+      "provenance_id": "01J9PROV0003",
+      "unit_id": "EXT-PR-43",
+      "attempt_no": 1,
+      "run_id": "01J9RUN00003",
+      "trace_id": "trace-3",
+      "completeness": "unknown",
+      "execution": {
+        "tool_calls": { "count": 0, "blocked_by_policy": 0 },
+        "files_written": [],
+        "commits": [],
+        "cost": { "tokens_in": 0, "tokens_out": 0, "usd": 0, "duration_ms": 0 }
+      }
+    }
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "schema": "events/merge-queued.schema.yaml",
+    "valid": [{ "rank": 0 }, { "rank": 3 }],
+    "invalid": [
+      { "case": "missing rank", "payload": {} },
+      { "case": "negative rank", "payload": { "rank": -1 } },
+      { "case": "extra field", "payload": { "rank": 1, "base": "abc1234" } }
+    ]
+  },
+  {
+    "schema": "events/merge-rebased.schema.yaml",
+    "valid": [{ "base": "abc1234", "head": "0123456789abcdef0123456789abcdef01234567" }],
+    "invalid": [
+      { "case": "missing head", "payload": { "base": "abc1234" } },
+      { "case": "non-hex base", "payload": { "base": "main", "head": "abc1234" } }
+    ]
+  },
+  {
+    "schema": "events/merge-merged.schema.yaml",
+    "valid": [{ "commit": "abc1234" }, { "commit": "abc1234", "pr_number": 12 }, { "commit": "abc1234", "merge_commit": "def5678", "pr_number": 12 }],
+    "invalid": [
+      { "case": "missing commit", "payload": { "pr_number": 12 } },
+      { "case": "pr_number zero", "payload": { "commit": "abc1234", "pr_number": 0 } },
+      { "case": "pr_number as string", "payload": { "commit": "abc1234", "pr_number": "12" } },
+      { "case": "non-hex merge_commit", "payload": { "commit": "abc1234", "merge_commit": "HEAD" } }
+    ]
+  },
+  {
+    "schema": "events/gate-invalidated.schema.yaml",
+    "valid": [
+      { "gate_id": "unit-tests", "evidence_id": "ev-1", "reason": "base_changed" },
+      { "gate_id": "unit-tests", "evidence_id": "ev-1", "reason": "policy_changed" },
+      { "gate_id": "unit-tests", "evidence_id": "ev-1", "reason": "input_changed" }
+    ],
+    "invalid": [
+      { "case": "unknown reason", "payload": { "gate_id": "unit-tests", "evidence_id": "ev-1", "reason": "stale" } },
+      { "case": "missing evidence_id", "payload": { "gate_id": "unit-tests", "reason": "base_changed" } },
+      { "case": "empty gate_id", "payload": { "gate_id": "", "evidence_id": "ev-1", "reason": "base_changed" } }
+    ]
+  }
+]

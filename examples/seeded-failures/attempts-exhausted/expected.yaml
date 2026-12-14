@@ -1,0 +1,4 @@
+halt: attempts_exhausted
+halt_log: [attempts_exhausted]
+agent: fake-codex-app-server
+# The seeded agent fails every turn (FAIL_ME); run-until-merged stops at max_attempts.

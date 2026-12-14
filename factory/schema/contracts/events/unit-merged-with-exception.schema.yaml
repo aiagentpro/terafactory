@@ -1,0 +1,29 @@
+# A person merged a unit's pull request past a baseline exception (ADR-069
+# D6): the unit was never CERTIFIED, so it ends superseded rather than
+# released, and its ticket is written back done. `merged_by` is who the
+# host says merged it (null when the host does not say), `exceptions` the
+# effective exceptions it merged past.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/unit-merged-with-exception.schema.yaml
+title: "payload: unit.merged_with_exception"
+type: object
+additionalProperties: false
+required: [merged_by, merge_commit, exceptions]
+properties:
+  merged_by: { type: ["string", "null"] }
+  merge_commit: { type: ["string", "null"] }
+  pr_number: { type: integer, minimum: 1 }
+  exceptions:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [exception_id, gate_id, fix, granted_by]
+      properties:
+        exception_id: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
+        gate_id: { type: string, minLength: 1 }
+        fix: { type: string, minLength: 1 }
+        granted_by: { type: array, minItems: 1, items: { type: string, minLength: 1 } }

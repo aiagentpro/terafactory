@@ -1,0 +1,16 @@
+# The same config after migration: each check by name, the report on the check that writes it.
+project:
+  name: shop
+  languages: [typescript]
+  default_base: main
+  tracker: none
+  git_host: none
+  commands:
+    install: "cd web && pnpm install --frozen-lockfile"
+    test_unit:
+      run: "cd web && pnpm run test --reporter=junit --outputFile.junit=test-results.xml"
+      report: { format: junit-xml, path: web/test-results.xml }
+    type_check: "cd web && pnpm run typecheck"
+    lint: "cd web && pnpm run lint"
+certify:
+  required_gates: [command.install, command.type_check, command.lint, command.test_unit]

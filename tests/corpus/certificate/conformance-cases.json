@@ -1,0 +1,113 @@
+{
+  "description": "NFR-TRUST-01 conformance corpus: cases with a known expected verdict, including every way a revision can legitimately be CERTIFIED. Interpreted by tests/certify/corpus.ts exactly like the negative corpus (evidence_outcomes: one stored record per entry; unspecified evidence is fresh, bound to the subject and the trusted policy; policy defaults on_inconclusive=fail, on_not_run=not_certified). Any other producer of terafactory certificates must reach the same verdict for every case.",
+  "cases": [
+    {
+      "case": "a required check run narrow while attempting, then whole on the revision certified",
+      "evidence_outcomes": [
+        { "gate_id": "command.test_unit", "outcome": "PASS", "scope": "narrow", "finished_at": "2026-09-25T10:00:00.000Z" },
+        { "gate_id": "command.test_unit", "outcome": "PASS", "scope": "full", "finished_at": "2026-09-25T11:00:00.000Z" }
+      ],
+      "expected_verdict": "CERTIFIED"
+    },
+    {
+      "case": "a whole run that fails is not hidden by a later narrow pass",
+      "evidence_outcomes": [
+        { "gate_id": "command.test_unit", "outcome": "FAIL", "scope": "full", "finished_at": "2026-09-25T10:00:00.000Z" },
+        { "gate_id": "command.test_unit", "outcome": "PASS", "scope": "narrow", "finished_at": "2026-09-25T11:00:00.000Z" }
+      ],
+      "expected_verdict": "FAILED"
+    },
+    {
+      "case": "every required gate passes",
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "PASS" }, { "gate_id": "security.sast", "outcome": "PASS" }],
+      "expected_verdict": "CERTIFIED"
+    },
+    {
+      "case": "an optional gate fails while every required gate passes",
+      "policy_required_gates": ["test.unit"],
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "PASS" }, { "gate_id": "lint", "outcome": "FAIL" }],
+      "expected_verdict": "CERTIFIED"
+    },
+    {
+      "case": "an optional gate is inconclusive while every required gate passes",
+      "policy_required_gates": ["test.unit"],
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "PASS" }, { "gate_id": "perf.smoke", "outcome": "INCONCLUSIVE" }],
+      "expected_verdict": "CERTIFIED"
+    },
+    {
+      "case": "a failed required check re-run to PASS",
+      "evidence_outcomes": [
+        { "gate_id": "test.unit", "outcome": "FAIL", "finished_at": "2026-09-25T10:00:00.000Z" },
+        { "gate_id": "test.unit", "outcome": "PASS", "finished_at": "2026-09-25T11:00:00.000Z" }
+      ],
+      "expected_verdict": "CERTIFIED"
+    },
+    {
+      "case": "a passing required check re-run to FAIL",
+      "evidence_outcomes": [
+        { "gate_id": "test.unit", "outcome": "PASS", "finished_at": "2026-09-25T10:00:00.000Z" },
+        { "gate_id": "test.unit", "outcome": "FAIL", "finished_at": "2026-09-25T11:00:00.000Z" }
+      ],
+      "expected_verdict": "FAILED"
+    },
+    {
+      "case": "an unmapped should-priority criterion does not block",
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "PASS" }],
+      "acceptance_criteria": [{ "ac_id": "AC1", "priority": "should", "check": "NOT_ASSESSED" }],
+      "expected_verdict": "CERTIFIED"
+    },
+    {
+      "case": "a must criterion mapped to a passing optional check",
+      "policy_required_gates": ["test.unit"],
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "PASS" }, { "gate_id": "test.e2e", "outcome": "PASS" }],
+      "acceptance_criteria": [{ "ac_id": "AC1", "priority": "must", "check": "test.e2e" }],
+      "expected_verdict": "CERTIFIED"
+    },
+    {
+      "case": "a must criterion mapped to a failing optional check",
+      "policy_required_gates": ["test.unit"],
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "PASS" }, { "gate_id": "test.e2e", "outcome": "FAIL" }],
+      "acceptance_criteria": [{ "ac_id": "AC1", "priority": "must", "check": "test.e2e" }],
+      "expected_verdict": "FAILED"
+    },
+    {
+      "case": "a must criterion mapped to a check with no evidence",
+      "policy_required_gates": ["test.unit"],
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "PASS" }],
+      "acceptance_criteria": [{ "ac_id": "AC1", "priority": "must", "check": "test.e2e" }],
+      "expected_verdict": "NOT_CERTIFIED"
+    },
+    {
+      "case": "FAIL outranks a not_certified INCONCLUSIVE",
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "INCONCLUSIVE" }, { "gate_id": "security.sast", "outcome": "FAIL" }],
+      "policy": { "certify": { "on_inconclusive": "not_certified" } },
+      "expected_verdict": "FAILED"
+    },
+    {
+      "case": "a missing required gate under on_not_run=not_certified beside a FAIL",
+      "policy_required_gates": ["test.unit", "security.sast"],
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "FAIL" }],
+      "expected_verdict": "FAILED"
+    },
+    {
+      "case": "evidence still inside its freshness window",
+      "evidence_finished_at": "2026-09-25T00:00:00.000Z",
+      "evidence_freshness_ttl_s": 3600,
+      "certify_at": "2026-09-25T00:59:59.000Z",
+      "expected_verdict": "CERTIFIED"
+    },
+    {
+      "case": "evidence at the exact instant its freshness window ends",
+      "evidence_finished_at": "2026-09-25T00:00:00.000Z",
+      "evidence_freshness_ttl_s": 3600,
+      "certify_at": "2026-09-25T01:00:00.000Z",
+      "expected_verdict": "NOT_CERTIFIED"
+    },
+    {
+      "case": "INCONCLUSIVE required gate under on_inconclusive=not_certified",
+      "evidence_outcomes": [{ "gate_id": "test.unit", "outcome": "INCONCLUSIVE" }],
+      "policy": { "certify": { "on_inconclusive": "not_certified" } },
+      "expected_verdict": "NOT_CERTIFIED"
+    }
+  ]
+}

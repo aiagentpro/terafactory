@@ -1,0 +1,9 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/merge-rebased.schema.yaml
+title: "payload: merge.rebased"
+type: object
+additionalProperties: false
+required: [base, head]
+properties:
+  base: { type: string, pattern: "^[0-9a-f]{7,40}$" }
+  head: { type: string, pattern: "^[0-9a-f]{7,40}$" }

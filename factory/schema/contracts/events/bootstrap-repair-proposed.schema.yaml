@@ -1,0 +1,28 @@
+# Payload of bootstrap.repair_proposed (BOOT.6, docs/bootstrap-loop.md §12): a typed patch to the recipe, from a known tool or the agent, and the failing steps it is meant to fix.
+# Kept in the bootstrap's own log, runtime/bootstrap/runs/<trace_id>/events.jsonl.
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/bootstrap-repair-proposed.schema.yaml
+title: "payload: bootstrap.repair_proposed"
+type: object
+additionalProperties: false
+required: [iteration, source, ops, addressing]
+properties:
+  iteration: { type: integer, minimum: 1 }
+  source: { type: string, enum: [known_tool, agent] }
+  ops: { type: array, maxItems: 200, items: { type: string, maxLength: 1000 } }
+  # Programs or packages a known-tool repair adds.
+  programs: { type: array, items: { type: string } }
+  addressing:
+    type: array
+    maxItems: 50
+    items:
+      type: object
+      additionalProperties: false
+      required: [workspace, step, class, signature]
+      properties:
+        workspace: { type: string }
+        step: { type: string, enum: [install, build, test, holdout_canary] }
+        class: { type: string, enum: [pass, tests_failed, no_tests, environment, timeout, unfinished, skipped] }
+        signature: { type: ["string", "null"], maxLength: 500 }

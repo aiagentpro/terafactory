@@ -1,0 +1,19 @@
+rules:
+  - id: java-sql-string-concat
+    languages: [java]
+    severity: ERROR
+    message: 'SQL built from strings with a value in it can be injected; use a PreparedStatement with parameters.'
+    metadata: { category: security, cwe: "CWE-89", tera_severity: high }
+    # Taint mode, so a query built into a variable and run later is followed too.
+    mode: taint
+    pattern-sources:
+      - pattern: '"..." + $X'
+      - pattern: '$X + "..."'
+      - pattern: String.format(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $S.$M($Q, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(executeQuery|executeUpdate|execute|addBatch|prepareStatement)$
+          - focus-metavariable: $Q

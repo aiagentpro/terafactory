@@ -1,0 +1,11 @@
+rules:
+  - id: csharp-weak-hash
+    languages: [csharp]
+    severity: WARNING
+    message: 'MD5 and SHA-1 are broken for security use; use SHA256.'
+    metadata: { category: security, cwe: "CWE-328", tera_severity: medium }
+    pattern-either:
+      - pattern: MD5.Create()
+      - pattern: SHA1.Create()
+      - pattern: new MD5CryptoServiceProvider()
+      - pattern: new SHA1CryptoServiceProvider()

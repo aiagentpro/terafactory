@@ -1,0 +1,29 @@
+# The builder's explanation of tests its change removes or skips because the
+# ticket asks for it (ADR-072 D3): written as `removed-tests.yaml`
+# at the workspace root. The loop takes it out before committing (it never
+# ships) and keeps it with the run; test.integrity accepts a removal only
+# when the criterion it names is this unit's and asks to remove, retire,
+# replace or stop something. Design: docs/design.md "Test integrity".
+#
+# Migration history: v1 — initial schema.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/removed-tests.schema.yaml
+title: Removed tests
+type: object
+additionalProperties: false
+required: [schema_version, removed]
+properties:
+  schema_version: { type: integer, const: 1 }
+  removed:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [file, criterion, why]
+      properties:
+        # The test file, from the repository root, as the diff names it.
+        file: { type: string, minLength: 1, maxLength: 500 }
+        # The acceptance criterion that requires the removal, e.g. AW-100-AC1.
+        criterion: { type: string, minLength: 1, maxLength: 100 }
+        why: { type: string, minLength: 1, maxLength: 1000 }

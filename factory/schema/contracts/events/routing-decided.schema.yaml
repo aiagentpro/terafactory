@@ -1,0 +1,7 @@
+# A harness: auto choice for one unit (FR-ROUTE-01, design.md
+# §11.8): the routing-decision contract as an event payload, replayable
+# from the same telemetry window (NFR-DETERMINISM-01).
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://terafactory.dev/schema/contracts/events/routing-decided.schema.yaml
+title: "payload: routing.decided"
+$ref: "../routing-decision.schema.yaml"

@@ -1,0 +1,68 @@
+# Pre-commit hooks enforce CLAUDE.md principles before code reaches CI.
+# Install: `pip install pre-commit && pre-commit install`.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key      # principle B
+      - id: no-commit-to-branch
+        args: ["--branch", "main"]   # PR-only flow
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks                 # principle B (secret scan)
+
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.10.0
+    hooks:
+      - id: shellcheck               # principle C (bash adapters)
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff                     # principle C (Python)
+
+  # Local hooks — repo-specific principle enforcement.
+  - repo: local
+    hooks:
+      - id: forbidden-prefixes
+        name: Forbidden short-prefixes (ADR-015)
+        entry: |
+          bash -c '
+            v=$(grep -nE "\btf_[a-z]+\b|\bTF_[A-Z]+\b" "$@" 2>/dev/null || true);
+            if [ -n "$v" ]; then echo "Use tera_/TERA_ prefix per ADR-015:"; echo "$v"; exit 1; fi
+          ' --
+        language: system
+        files: '\.(ts|tsx|js|sh|py|md|yaml|yml)$'
+        exclude: 'docs/decisions\.md|docs/design\.md|docs/build-plan\.md|CLAUDE\.md|node_modules|\.terafactory/'
+
+      - id: legacy-command-names
+        name: Legacy command names (ADR-014)
+        entry: |
+          bash -c '
+            v=$(grep -nE "\bdev_auto\b|\bsit_auto\b|/agentic-dev" "$@" 2>/dev/null || true);
+            if [ -n "$v" ]; then echo "Use plan/build/verify/release, not legacy names:"; echo "$v"; exit 1; fi
+          ' --
+        language: system
+        files: '\.(ts|tsx|js|sh|py|md|yaml|yml)$'
+        exclude: 'docs/.*\.md|CLAUDE\.md|node_modules|\.terafactory/'
+
+      - id: untracked-todo
+        name: Untracked TODO/FIXME (principle I.1)
+        entry: |
+          bash -c '
+            v=$(grep -nE "^\s*(//|#)\s*(TODO|FIXME|XXX)([^(]|$)" "$@" 2>/dev/null | grep -v "TODO(" || true);
+            if [ -n "$v" ]; then echo "Untracked TODO. Use TODO(#issue): ..."; echo "$v"; exit 1; fi
+          ' --
+        language: system
+        files: '\.(ts|tsx|js|sh|py)$'
+        exclude: 'node_modules|\.terafactory/'
