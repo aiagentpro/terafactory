@@ -18,6 +18,15 @@ import type { InstallInput, InstallResult, SkillInstaller } from "./types.ts";
  */
 const VERSION_MARKER = ".terafactory-bmad-version";
 
+// BMad refuses a non-interactive install with no tool; the files it stages for that tool are moved into install_path and removed below.
+const DEFAULT_STAGING_TOOLS: readonly string[] = ["claude-code"];
+
+/** The `npx` arguments for a non-interactive BMad install; a project that names no tools gets the staging default. */
+export function bmadInstallArgs(version: string, consumerRoot: string, tools: readonly string[] | undefined): string[] {
+  const chosen = tools && tools.length > 0 ? tools : DEFAULT_STAGING_TOOLS;
+  return ["-y", `bmad-method@${version}`, "install", "--directory", consumerRoot, "--modules", "bmm,tea", "--tools", chosen.join(","), "--yes"];
+}
+
 class BmadInstaller implements SkillInstaller {
   readonly framework = "bmad";
 
@@ -44,17 +53,7 @@ class BmadInstaller implements SkillInstaller {
 
     // --directory is BMad's project root (not a subdir): it creates _bmad/,
     // .claude/skills/, .agents/skills/ relative to it.
-    const args = [
-      "-y",
-      `bmad-method@${version}`,
-      "install",
-      "--directory", input.consumerRoot,
-      "--modules", "bmm,tea",
-      ...(input.tools && input.tools.length > 0
-        ? ["--tools", input.tools.join(",")]
-        : []),
-      "--yes",
-    ];
+    const args = bmadInstallArgs(version, input.consumerRoot, input.tools);
 
     const code = await runProcess("npx", args, input.consumerRoot);
     if (code !== 0) {
