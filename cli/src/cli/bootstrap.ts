@@ -18,7 +18,7 @@ import { loadConfig } from "../config/config-loader.ts";
 import { redactText } from "../harness/redaction.ts";
 import { newTraceId } from "../runtime/runtime-state.ts";
 import { floorControls, readOnlyAgent } from "../services/control-context.ts";
-import type { ConfigChangeActor } from "../services/config-commit.ts";
+import { policyLanding, type ConfigChangeActor } from "../services/config-commit.ts";
 
 const HELP = `terafactory bootstrap — prove the project builds and tests, and record how
 
@@ -26,14 +26,14 @@ Usage:
   terafactory bootstrap [run] [flags]   run the project, repair its recipe, record the baseline
   terafactory bootstrap findings        list what could not be fixed, with fixes [--json | --markdown]
   terafactory bootstrap raise <id|--all>  raise a finding (or every open one) as a story in the tracker
-  terafactory bootstrap apply <id>      apply a finding's fix on the policy branch (when it has one)
+  terafactory bootstrap apply <id>      apply a finding's fix and commit it (on a policy branch for review when the project has a remote)
   terafactory bootstrap dismiss <id> --reason <why>
 
 Flags (run):
   --no-repair        probe the seed only; no agent is asked
   --no-holdout       do not derive holdout runners
   --from-config      start from runner.environment instead of a fresh seed
-  --write            write the proven recipe on the policy branch, and raise stories as bootstrap.recommendations says
+  --write            commit the proven recipe (on a policy branch for review when the project has a remote), and raise stories as bootstrap.recommendations says
   --require-sandbox  refuse to run the project's code on this machine (always set on the hosted platform)
   --base <ref>       the revision to prove (default: project.default_base)
   --json             print the result as JSON
@@ -94,9 +94,10 @@ export async function runBootstrapCommand(args: readonly string[], root = proces
     if (sub === "apply") {
       const f = byId(rest[0]);
       if (!f) return process.stderr.write(`no such finding: ${rest[0] ?? "(none)"}\n`), 2;
+      const landing = policyLanding(root);
       const r = await applyFinding(root, terafactoryRoot(), f, who());
       writeFindings(root, { ...file, findings: file.findings.map((x) => (x.id === f.id ? { ...x, status: "applied" as const } : x)) });
-      process.stdout.write(r.committed ? `${f.id} applied on the policy branch for review.\n` : `${f.id}: nothing to change.\n`);
+      process.stdout.write(r.committed ? `${f.id} applied ${landing}.\n` : `${f.id}: nothing to change.\n`);
       return 0;
     }
     if (sub === "dismiss") {
@@ -124,6 +125,8 @@ const OUTCOME_EXIT = { green: 0, green_with_baseline: 0, static_proven: 0, empty
 async function runProject(args: readonly string[], root: string): Promise<number> {
   const json = args.includes("--json");
   const trace = newTraceId();
+  // Read before the run, from the same facts the commit uses: afterwards the checkout may have moved.
+  const landing = args.includes("--write") ? policyLanding(root) : "";
   const out = await bootstrapProject({
     root,
     repair: !args.includes("--no-repair"),
@@ -158,9 +161,9 @@ async function runProject(args: readonly string[], root: string): Promise<number
   for (const b of r.verdict.blockers) w(`  needs input: ${b.name}: ${b.why}`);
   if (r.stopped) w(`  stopped: ${r.stopped.detail} (${r.stopped.failure_mode})`);
   if (r.baseline) w(`  baseline: ${r.baseline.tests_ran ? `tests ran, ${r.baseline.failing_tests.length} failing, ${r.baseline.flaky_tests.length} flaky` : "no test ran"}; recipe ${r.recipe.provenance?.recipe_digest?.slice(0, 19)}`);
-  if (out.persisted) w(out.persisted.committed ? `  recipe written on the policy branch for review${out.persisted.holdout_runners.length > 0 ? `; holdout runners: ${out.persisted.holdout_runners.join(", ")}` : ""}` : "  recipe already in the config: nothing to write");
+  if (out.persisted) w(out.persisted.committed ? `  recipe written ${landing}${out.persisted.holdout_runners.length > 0 ? `; holdout runners: ${out.persisted.holdout_runners.join(", ")}` : ""}` : "  recipe already in the config: nothing to write");
   else if (out.not_written) w(`  ${out.not_written}`);
-  else if (isReady(r.outcome)) w("  not written: run again with --write to put the proven recipe on the policy branch");
+  else if (isReady(r.outcome)) w("  not written: run again with --write to put the proven recipe in the project's policy");
   const open = out.findings.filter((f) => f.status === "open");
   if (open.length > 0) {
     w(`\n${open.length} finding${open.length === 1 ? "" : "s"}:`);
