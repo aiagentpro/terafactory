@@ -16,7 +16,7 @@ import type { TerafactoryProjectProfile } from "../types/generated/config/agenti
 type ConfigLanguage = TerafactoryProjectProfile["project"]["languages"][number];
 
 // Files a repository with no code yet may hold: its readme, licence, ignore file and docs, and terafactory's own settings.
-const NOT_CODE = /^(readme|license|licence|contributing|code_of_conduct|changelog|agents)(\.[\w.]+)?$|^\.git(ignore|attributes)$|^docs\/|^(agentic\.config\.yaml|WORKFLOW\.md|kanban\.md)$|^\.terafactory/i;
+const NOT_CODE = /^(readme|license|licence|contributing|code_of_conduct|changelog|agents)(\.[\w.]+)?$|^\.git(ignore|attributes)$|^docs\/|^(agentic\.config\.yaml|WORKFLOW\.md|kanban\.md)$|^\.terafactory|^renovate\.json$/i;
 // Listing a checkout's tracked files is local and quick.
 const LS_FILES_TIMEOUT_MS = 30_000;
 
