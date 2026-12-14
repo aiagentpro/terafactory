@@ -147,6 +147,18 @@ describe("resolveTrustedPolicy — a repository with no remote", () => {
     }
   });
 
+  it("treats the symbolic origin/HEAD a removed remote left behind as unset, and trusts the local base", async () => {
+    const f = localOnly();
+    try {
+      git(f.root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+      const resolved = await resolveTrustedPolicy({ repoRoot: f.root, localBaseBranch: "main" });
+      assert.equal(resolved.ref, "refs/heads/main:agentic.config.yaml");
+      assert.equal(resolved.commit, f.mainCommit);
+    } finally {
+      f.cleanup();
+    }
+  });
+
   it("still fails closed without a base to fall back to, and when a remote exists but records no HEAD", async () => {
     const f = localOnly();
     try {

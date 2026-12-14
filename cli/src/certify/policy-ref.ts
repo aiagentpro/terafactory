@@ -138,7 +138,8 @@ async function readManagedPolicy(opts: ResolveOptions, version: number): Promise
 
 function defaultPolicyBranch(opts: ResolveOptions): string {
   const target = git(opts.repoRoot, ["symbolic-ref", "--quiet", REMOTE_HEAD]);
-  if (target !== undefined) return target;
+  // A symbolic HEAD left behind by a removed remote points at nothing: it is no more a trusted ref than an unset one.
+  if (target !== undefined && git(opts.repoRoot, ["rev-parse", "--verify", "--quiet", "--end-of-options", `${target}^{commit}`]) !== undefined) return target;
   // Only a repository with no remote at all falls back; a remote with no HEAD recorded is a setup error.
   if (opts.localBaseBranch !== undefined && git(opts.repoRoot, ["remote"]) === "") return `refs/heads/${opts.localBaseBranch}`;
   throw new PolicyResolutionError(
