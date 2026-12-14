@@ -8,6 +8,7 @@ Which document to read, by what you need.
 |---|---|
 | [quickstart.md](quickstart.md) | From a clone to the first certified change, locally and in Docker |
 | [team-server.md](team-server.md) | Running the Team Server for a team: build, start, set up, back up |
+| [packs.md](packs.md) | Writing a pack of your own rules: manifest, oracle, pinning, what the certificate shows |
 | [connect-a-tracker.md](connect-a-tracker.md) | Jira, Linear and GitHub Issues, and how a ticket is sent |
 | [credentials.md](credentials.md) | Every credential, where to get it, the least it may do |
 | [sign-in.md](sign-in.md) | Signing in with your organization's identity provider |
