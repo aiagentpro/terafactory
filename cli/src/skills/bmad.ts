@@ -21,10 +21,31 @@ const VERSION_MARKER = ".terafactory-bmad-version";
 // BMad refuses a non-interactive install with no tool; the files it stages for that tool are moved into install_path and removed below.
 const DEFAULT_STAGING_TOOLS: readonly string[] = ["claude-code"];
 
+// The modules asked for; each must be on disk afterwards, since BMad has exited 0 over a module it could not fetch.
+const BMAD_MODULES: readonly string[] = ["bmm", "tea"];
+
+// How much of the installer's output is kept to name its failure.
+const OUTPUT_TAIL_BYTES = 16_000;
+
+/**
+ * Why an install did not take, or null when it did: a non-zero exit, the
+ * installer's own "Installation failed" line, or a requested module missing
+ * from the install path. Skill frameworks are optional, so the text says the
+ * loop does not need them.
+ */
+export function bmadInstallProblem(code: number, output: string, installPath: string, has: (path: string) => boolean = existsSync): string | null {
+  const reported = /Installation failed:?\s*(.+)/.exec(output)?.[1]?.trim();
+  const missing = BMAD_MODULES.filter((m) => !has(join(installPath, m)));
+  if (code === 0 && reported === undefined && missing.length === 0) return null;
+  const why = reported ?? (code !== 0 ? `bmad-method install exited with code ${code}` : `module ${missing.join(", ")} was not installed`);
+  const fix = /ENOENT|registry/i.test(output) ? " Check network access to the BMad registry and run install again." : "";
+  return `${why}${missing.length > 0 && reported !== undefined ? ` (missing under ${installPath}: ${missing.join(", ")})` : ""}.${fix} Skill frameworks are optional; the factory loop does not need BMad.`;
+}
+
 /** The `npx` arguments for a non-interactive BMad install; a project that names no tools gets the staging default. */
 export function bmadInstallArgs(version: string, consumerRoot: string, tools: readonly string[] | undefined): string[] {
   const chosen = tools && tools.length > 0 ? tools : DEFAULT_STAGING_TOOLS;
-  return ["-y", `bmad-method@${version}`, "install", "--directory", consumerRoot, "--modules", "bmm,tea", "--tools", chosen.join(","), "--yes"];
+  return ["-y", `bmad-method@${version}`, "install", "--directory", consumerRoot, "--modules", BMAD_MODULES.join(","), "--tools", chosen.join(","), "--yes"];
 }
 
 class BmadInstaller implements SkillInstaller {
@@ -55,15 +76,10 @@ class BmadInstaller implements SkillInstaller {
     // .claude/skills/, .agents/skills/ relative to it.
     const args = bmadInstallArgs(version, input.consumerRoot, input.tools);
 
-    const code = await runProcess("npx", args, input.consumerRoot);
-    if (code !== 0) {
-      return {
-        framework: this.framework,
-        version,
-        installPath,
-        status: "failed",
-        detail: `bmad-method install exited with code ${code}`,
-      };
+    const { code, output } = await runProcess("npx", args, input.consumerRoot);
+    const problem = bmadInstallProblem(code, output, installPath);
+    if (problem !== null) {
+      return { framework: this.framework, version, installPath, status: "failed", detail: problem };
     }
 
     // BMad puts skill files in tool-specific dirs (.claude/skills/, .agents/skills/).
@@ -101,11 +117,18 @@ function consolidateSkills(consumerRoot: string, installPath: string): void {
   }
 }
 
-function runProcess(cmd: string, args: readonly string[], cwd: string): Promise<number> {
-  return new Promise<number>((resolveProcess) => {
-    const proc = spawn(cmd, args, { cwd, stdio: "inherit" });
-    proc.on("close", (code: number | null) => resolveProcess(code ?? 1));
-    proc.on("error", () => resolveProcess(1));
+function runProcess(cmd: string, args: readonly string[], cwd: string): Promise<{ readonly code: number; readonly output: string }> {
+  return new Promise((resolveProcess) => {
+    let output = "";
+    const keep = (chunk: Buffer, to: NodeJS.WriteStream): void => {
+      to.write(chunk);
+      output = (output + chunk.toString("utf8")).slice(-OUTPUT_TAIL_BYTES);
+    };
+    const proc = spawn(cmd, args, { cwd, stdio: ["inherit", "pipe", "pipe"] });
+    proc.stdout.on("data", (c: Buffer) => keep(c, process.stdout));
+    proc.stderr.on("data", (c: Buffer) => keep(c, process.stderr));
+    proc.on("close", (code: number | null) => resolveProcess({ code: code ?? 1, output }));
+    proc.on("error", (err) => resolveProcess({ code: 1, output: `${output}\n${err.message}` }));
   });
 }
 

@@ -154,6 +154,7 @@ export async function runInstallCommand(args: readonly string[]): Promise<number
     });
     for (const f of initResult.created) process.stdout.write(`  created  ${f}\n`);
     for (const f of initResult.updated) process.stdout.write(`  updated  ${f}\n`);
+    for (const g of initResult.guidance) process.stdout.write(`\n${g}\n`);
     process.stdout.write("\n");
   }
 

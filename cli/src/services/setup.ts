@@ -69,7 +69,7 @@ export class SetupError extends Error {
 }
 
 // What init writes, as the page lists it; the commit holds exactly what init added or changed (see runSetup).
-const WRITES = ["agentic.config.yaml", "WORKFLOW.md", "AGENTS.md", "AGENTS.memory.md", ".gitignore", ".env.example.tera", "docs/decisions/", "renovate.json"] as const;
+const WRITES = ["agentic.config.yaml", "WORKFLOW.md", "AGENTS.md", "AGENTS.memory.md", ".gitignore", ".env.example.tera"] as const;
 
 function git(cwd: string, args: readonly string[]): { readonly ok: boolean; readonly out: string } {
   const r = spawnSync("git", args, { cwd, encoding: "utf8", timeout: GIT_TIMEOUT_MS });

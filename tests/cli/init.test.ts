@@ -38,7 +38,8 @@ describe("terafactory init", () => {
     assert.ok(result.created.includes(".gitignore"));
     assert.ok(result.created.includes(".env.example.tera"));
     assert.ok(result.created.includes(".terafactory/runtime/"));
-    assert.ok(result.created.includes("docs/decisions/"));
+    assert.ok(!existsSync(join(cwd, "docs")), "no decisions folder is made");
+    assert.ok(!existsSync(join(cwd, "renovate.json")), "no renovate.json is made");
     // no project scaffold files — those are built by `terafactory build`
     assert.ok(!result.created.includes("package.json"));
     assert.ok(!result.created.includes("tsconfig.json"));
@@ -166,31 +167,21 @@ describe("terafactory init", () => {
     assert.match(gi, /^\.env$/m, ".gitignore must ignore .env files");
   });
 
-  it("creates renovate.json with expected schema and ignorePaths on a fresh project", () => {
-    const renovatePath = join(cwd, "renovate.json");
-    assert.ok(existsSync(renovatePath), "renovate.json must be created");
-    const content = JSON.parse(readFileSync(renovatePath, "utf8")) as Record<string, unknown>;
-    assert.equal(content["$schema"], "https://docs.renovatebot.com/renovate-schema.json");
-    assert.ok(Array.isArray(content["ignorePaths"]), "ignorePaths must be an array");
-    const paths = content["ignorePaths"] as string[];
-    assert.ok(paths.includes("_bmad/**"), "ignorePaths must include _bmad/**");
-    assert.ok(paths.includes("_gstack/**"), "ignorePaths must include _gstack/**");
-    assert.ok(paths.includes(".terafactory/**"), "ignorePaths must include .terafactory/**");
-  });
-
-  it("does not overwrite an existing renovate.json", () => {
-    // The file was created in the first test run. Write a sentinel value.
-    const renovatePath = join(cwd, "renovate.json");
-    writeFileSync(renovatePath, JSON.stringify({ custom: true }));
-
-    const result = runInit({ cwd, projectName: "demo" });
-    assert.ok(
-      result.skipped.some((s) => s.includes("renovate.json")),
-      "second run must skip renovate.json",
-    );
-    // Original content must be intact.
-    const preserved = JSON.parse(readFileSync(renovatePath, "utf8")) as Record<string, unknown>;
-    assert.equal(preserved["custom"], true, "consumer content must not be overwritten");
+  it("never edits an existing AGENTS.md, and hands back the block to add instead", () => {
+    const other = mkdtempSync(join(tmpdir(), "tera-init-agents-"));
+    try {
+      const mine = "# Mine\n\nWrite tests first.\n";
+      writeFileSync(join(other, "AGENTS.md"), mine);
+      const result = runInit({ cwd: other, projectName: "demo" });
+      assert.equal(readFileSync(join(other, "AGENTS.md"), "utf8"), mine, "byte for byte");
+      assert.ok(result.skipped.some((s) => s.startsWith("AGENTS.md")));
+      assert.equal(result.guidance.length, 1);
+      assert.match(result.guidance[0] ?? "", /<!-- terafactory:start -->/);
+      assert.ok(!existsSync(join(other, "renovate.json")));
+      assert.ok(!existsSync(join(other, "docs", "decisions")));
+    } finally {
+      rmSync(other, { recursive: true, force: true });
+    }
   });
 });
 

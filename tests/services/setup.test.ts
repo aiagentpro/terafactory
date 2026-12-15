@@ -45,7 +45,7 @@ describe("setup from the browser (KT-175)", () => {
   it("reads the repository: its name, its branch, what is uncommitted, what setup writes", async () => {
     const r = repo();
     try {
-      assert.deepEqual(setupStatus(r.root), { git: true, configured: false, name: "billing", branch: "trunk", dirty: [], writes: ["agentic.config.yaml", "WORKFLOW.md", "AGENTS.md", "AGENTS.memory.md", ".gitignore", ".env.example.tera", "docs/decisions/", "renovate.json"], branches: [] });
+      assert.deepEqual(setupStatus(r.root), { git: true, configured: false, name: "billing", branch: "trunk", dirty: [], writes: ["agentic.config.yaml", "WORKFLOW.md", "AGENTS.md", "AGENTS.memory.md", ".gitignore", ".env.example.tera"], branches: [] });
     } finally {
       r.cleanup();
     }

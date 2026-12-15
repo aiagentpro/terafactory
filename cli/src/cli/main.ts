@@ -266,6 +266,7 @@ async function runInitCommand(args: readonly string[]): Promise<number> {
   for (const f of result.created) process.stdout.write(`created  ${f}\n`);
   for (const f of result.updated) process.stdout.write(`updated  ${f}\n`);
   for (const f of result.skipped) process.stdout.write(`skipped  ${f}\n`);
+  for (const g of result.guidance) process.stdout.write(`\n${g}\n`);
   const { configuredHarness, NO_AGENT_LINE, nextStepsAfterSetup } = await import("./next-steps.ts");
   process.stdout.write(`\n${configuredHarness(process.cwd()) === "none" ? `${NO_AGENT_LINE}\n\n` : ""}${nextStepsAfterSetup(configuredHarness(process.cwd()) !== "none")}\`terafactory install\` does this and installs the skill frameworks too.\n`);
   return 0;

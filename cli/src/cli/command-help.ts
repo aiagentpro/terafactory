@@ -7,7 +7,8 @@ export const COMMAND_HELP: Readonly<Record<string, string>> = {
   terafactory init [--name <name>] [--force]
 
 Writes agentic.config.yaml, WORKFLOW.md, AGENTS.md, AGENTS.memory.md,
-.env.example.tera and .gitignore entries. --name defaults to the directory's
+.env.example.tera and .gitignore entries. An existing AGENTS.md is never
+edited: the block to add is printed instead. --name defaults to the directory's
 name; --force overwrites an existing agentic.config.yaml.
 \`terafactory install\` does this and installs the skill frameworks too.
 `,
