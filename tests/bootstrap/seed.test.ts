@@ -30,6 +30,16 @@ describe("the seed finds a project wherever it is and whatever it is built with 
     assert.ok(r.workspaces.some((w) => w.dir === "services/payments/api" && w.stack === "python"), JSON.stringify(r.workspaces));
   });
 
+  it("gives a test report's path from the workspace it runs in, since the probe reads it there", () => {
+    const r = dirsOf({
+      "py-pkg/pyproject.toml": "[project]\nname='p'\ndependencies=['pytest']\n",
+      "py-pkg/tests/test_a.py": "def test_a(): pass\n",
+      "svc/go.mod": "module x\n", "svc/a_test.go": "package x\n",
+    });
+    assert.deepEqual(r.workspaces.find((w) => w.dir === "py-pkg")?.test?.report, { format: "junit-xml", path: "test-results.xml" });
+    assert.deepEqual(r.workspaces.find((w) => w.dir === "svc")?.test?.report, { format: "go-test", path: "test-results.txt" });
+  });
+
   it("knows stacks the survey does not: C/C++, Swift, Dart, Elixir, Scala, Haskell, Zig", () => {
     const r = dirsOf({
       "native/CMakeLists.txt": "project(x)\n", "native/main.c": "int main(){return 0;}\n",

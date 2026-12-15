@@ -169,8 +169,10 @@ function imageFor(stack: string, manager: string | null, version: string | undef
   }
 }
 
-function testFrom(report: { format: CheckReport["format"]; path: string } | undefined, run: string): RecipeTest {
-  return { run, ...(report ? { report } : {}) };
+// A check's report path is from the repository root; a recipe's is from its workspace, where the step runs and the probe reads it.
+function testFrom(report: { format: CheckReport["format"]; path: string } | undefined, run: string, dir: string): RecipeTest {
+  const inside = dir !== "." && report?.path.startsWith(`${dir}/`) ? report.path.slice(dir.length + 1) : report?.path;
+  return { run, ...(report ? { report: { ...report, path: inside! } } : {}) };
 }
 
 function workspaceFor(root: string, f: FoundDir, jsRootManagesMembers: boolean, rootVersions: ReadonlyMap<string, string>): RecipeWorkspace[] {
@@ -185,14 +187,14 @@ function workspaceFor(root: string, f: FoundDir, jsRootManagesMembers: boolean, 
       const c = packageChecksAt(root, f.dir);
       const install = c["install"] && !(jsRootManagesMembers && f.dir !== ".") ? { run: stripCd(c["install"].run, f.dir) } : undefined;
       const build = c["build"] ? { run: stripCd(c["build"].run, f.dir) } : undefined;
-      const test = c["test_unit"] ? testFrom(c["test_unit"].report, stripCd(c["test_unit"].run, f.dir)) : undefined;
+      const test = c["test_unit"] ? testFrom(c["test_unit"].report, stripCd(c["test_unit"].run, f.dir), f.dir) : undefined;
       const jsImage = imageFor(lang, s.manager, versions.get("javascript"));
       out.push({ ...base, ...(jsImage ? { image: jsImage } : {}), ...(install ? { install } : {}), ...(build ? { build } : {}), ...(test ? { test } : {}) });
       continue;
     }
     const checks = stackChecks(root, f.dir).find(([language]) => language === lang || (language === "gradle" && lang === "kotlin"))?.[1] ?? {};
     const install = checks["install"] ? { run: stripCd(checks["install"].run, f.dir) } : undefined;
-    const test = checks["test_unit"] ? testFrom(checks["test_unit"].report, stripCd(checks["test_unit"].run, f.dir)) : undefined;
+    const test = checks["test_unit"] ? testFrom(checks["test_unit"].report, stripCd(checks["test_unit"].run, f.dir), f.dir) : undefined;
     const image = imageFor(lang, s.manager, versions.get(lang));
     out.push({ ...base, ...(image ? { image } : {}), ...(install ? { install } : {}), ...(test ? { test } : {}) });
   }
@@ -317,7 +319,7 @@ function workspaceFromCi(root: string): { workspace: RecipeWorkspace; env: Recor
   if (!body) return null;
   const services: RecipeService[] = (check.needs ?? []).filter((n) => n.image).map((n) => ({ name: n.name, image: n.image!, container_port: n.container_port ?? n.port, port: n.port, ...(n.env ? { env: { ...n.env } } : {}) }));
   const stack = mapRepository(root).stacks[0]?.language ?? "unknown";
-  return { workspace: { dir: ".", stack, ...(install ? { install: { run: install } } : {}), test: testFrom(check.report, body) }, env, services, packages: machine.packages, mentions: `${install ?? ""}\n${body}` };
+  return { workspace: { dir: ".", stack, ...(install ? { install: { run: install } } : {}), test: testFrom(check.report, body, ".") }, env, services, packages: machine.packages, mentions: `${install ?? ""}\n${body}` };
 }
 
 // The port a data service's image listens on, for a compose service that publishes none.
