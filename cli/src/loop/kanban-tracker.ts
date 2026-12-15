@@ -26,7 +26,8 @@ import { MalformedTrackerRecordError } from "./tracker.ts";
 
 const HEADING_PATTERN = /^##\s+(.+?)\s*$/;
 const ITEM_PATTERN = /^-\s+\[([^\]]*)\]\s*(.*)$/;
-const LABEL_PATTERN = /#([a-zA-Z0-9][a-zA-Z0-9-]*)/g;
+// A label is a whole word that starts with #; `String#visible_length` and `#a_b` in a title are text, not labels.
+const LABEL_PATTERN = /(?<![^\s])#([a-zA-Z0-9][a-zA-Z0-9-]*)(?![^\s])/g;
 const PRIORITY_PATTERN = /\(p(\d+)\)/i;
 const DESCRIPTION_PATTERN = /^ {2,}(\S.*)$/;
 const BLOCKED_BY_PATTERN = /^Blocked by:\s*(.+)$/i;

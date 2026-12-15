@@ -104,6 +104,16 @@ describe("KanbanMdTracker — malformed-record handling (§11.1, §11.3)", () =>
     assert.deepEqual(issues.map((i) => i.identifier), ["KT-2"]);
   });
 
+  it("a # inside a word of the title is text, not a label", async () => {
+    const path = join(cwd, "hash-in-title.md");
+    writeFileSync(path, "## Ready\n- [KT-1] Fix String#visible_length for wide characters #bug\n- [KT-2] Handle #a_b and Foo#bar. #urgent\n");
+    const issues = await new KanbanMdTracker(path).fetchIssuesByStates(["Ready"]);
+    assert.deepEqual(issues.map((i) => [i.title, i.labels]), [
+      ["Fix String#visible_length for wide characters", ["bug"]],
+      ["Handle #a_b and Foo#bar.", ["urgent"]],
+    ]);
+  });
+
   it("an item before any heading is treated as malformed", async () => {
     const path = join(cwd, "no-heading.md");
     writeFileSync(path, "- [KT-1] Orphan item\n\n## Ready\n- [KT-2] Fine\n");
