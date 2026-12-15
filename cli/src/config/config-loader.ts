@@ -64,7 +64,7 @@ export interface EnvironmentDecl {
 
 /** A per-test report a check's runner writes, which a criterion's named test is judged by. */
 export interface CheckReport {
-  readonly format: "junit-xml" | "tap" | "json-test-reporter";
+  readonly format: "junit-xml" | "tap" | "json-test-reporter" | "go-test";
   readonly path: string;
 }
 

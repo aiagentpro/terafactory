@@ -12,7 +12,7 @@ import { join } from "node:path";
 
 import { parse as parseYaml } from "yaml";
 
-import { stepsScript } from "../config/config-loader.ts";
+import { stepsScript, type CheckReport } from "../config/config-loader.ts";
 import { detectSecretKinds } from "../harness/redaction.ts";
 import { detectChecks, packageChecksAt, stackChecks } from "../services/detect-checks.ts";
 import { fsView, mapRepository, MANIFEST_DEPTH, NOT_SERVICES, stacksIn, type StackFound } from "../services/repo-survey.ts";
@@ -169,7 +169,7 @@ function imageFor(stack: string, manager: string | null, version: string | undef
   }
 }
 
-function testFrom(report: { format: "junit-xml" | "tap" | "json-test-reporter"; path: string } | undefined, run: string): RecipeTest {
+function testFrom(report: { format: CheckReport["format"]; path: string } | undefined, run: string): RecipeTest {
   return { run, ...(report ? { report } : {}) };
 }
 

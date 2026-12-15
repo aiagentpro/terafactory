@@ -28,7 +28,7 @@ const INDEPENDENCE_WORDS: Readonly<Record<ProposedIndependence, string>> = {
   different_session: "an inspection by a different session of the same vendor's agent",
 };
 
-const TEST_REPORT_OPTIONS = [["none", "None: pass or fail for the whole check"], ["junit-xml", "JUnit XML"], ["tap", "TAP"], ["json-test-reporter", "JSON (Jest-style)"]] as const;
+const TEST_REPORT_OPTIONS = [["none", "None: pass or fail for the whole check"], ["junit-xml", "JUnit XML"], ["tap", "TAP"], ["go-test", "Go (go test -v)"], ["json-test-reporter", "JSON (Jest-style)"]] as const;
 // A new report is read from the check's folder by default; the person changes it when the runner writes elsewhere.
 const DEFAULT_REPORT_PATH = "test-results.xml";
 const gateOf = (name: string): string => `command.${name}`;

@@ -102,7 +102,7 @@ const SERVICE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/;
 const IMAGE = /^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$/;
 const VERSION = /^[0-9][0-9A-Za-z._+-]{0,31}$/;
 const TOOLCHAINS: ReadonlySet<string> = new Set(["node", "python", "go", "rust", "java", "dotnet", "ruby", "php"]);
-const REPORT_FORMATS: ReadonlySet<string> = new Set(["junit-xml", "tap", "json-test-reporter"]);
+const REPORT_FORMATS: ReadonlySet<string> = new Set(["junit-xml", "tap", "json-test-reporter", "go-test"]);
 const ENV_KINDS: ReadonlySet<string> = new Set(["dummy", "value", "derived_from_service", "external"]);
 const MAX_ENV_VALUE_CHARS = 500;
 

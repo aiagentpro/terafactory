@@ -105,11 +105,11 @@ describe("each CI job is a check, run as the job runs it (KT-197)", () => {
     }
   });
 
-  it("takes a job in a stack it has no pattern for as it is (go, cargo)", () => {
+  it("takes a job in a stack it has no pattern for as it is (go reports its tests, cargo is run as it is)", () => {
     const ci = "on: pull_request\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-go@v5\n      - uses: dtolnay/rust-toolchain@stable\n      - run: go test ./...\n      - run: cargo test --workspace\n";
     const r = repo({ ".github/workflows/test.yml": ci });
     try {
-      assert.deepEqual(detectChecks(r.root, "main").checks, { test: checkOf([{ name: "go test ./...", run: "go test ./..." }, { name: "cargo test --workspace", run: "cargo test --workspace" }]) });
+      assert.deepEqual(detectChecks(r.root, "main").checks, { test: checkOf([{ name: "go test ./...", run: "set -o pipefail && go test -v ./... 2>&1 | tee test-results.txt" }, { name: "cargo test --workspace", run: "cargo test --workspace" }], {}, { report: { format: "go-test", path: "test-results.txt" } }) });
     } finally {
       r.cleanup();
     }
@@ -284,6 +284,31 @@ describe("the unit test step's per-test report (KT-187, ADR-066 D5)", () => {
       const r = repo({ ".github/workflows/ci.yml": ci, Makefile: `test:\n\t${recipe}\n` });
       try {
         assert.deepEqual(detectChecks(r.root).checks["t"], checkOf([{ name: "make test", run: "make test" }]), recipe);
+      } finally {
+        r.cleanup();
+      }
+    }
+  });
+});
+
+describe("go's per-test report", () => {
+  it("lists each test with -v into a file and keeps go test's exit status, for the module's own check and for a CI step", () => {
+    const mod = repo({ "go.mod": "module example.com/m\n\ngo 1.21\n" });
+    const ci = repo({ "go.mod": "module example.com/m\n", ".github/workflows/ci.yml": "on: pull_request\njobs:\n  t:\n    steps:\n      - run: go test ./...\n" });
+    try {
+      assert.deepEqual(detectChecks(mod.root).checks["test_unit"], { run: "set -o pipefail && go test -v ./... 2>&1 | tee test-results.txt", report: { format: "go-test", path: "test-results.txt" } });
+      assert.deepEqual(detectChecks(ci.root).checks["t"]?.report, { format: "go-test", path: "test-results.txt" });
+    } finally {
+      mod.cleanup();
+      ci.cleanup();
+    }
+  });
+
+  it("leaves a go test that already pipes, writes json or chains commands as it is", () => {
+    for (const run of ["go test -json ./... > out.json", "go test ./... | cat", "go test ./... && go vet ./..."]) {
+      const r = repo({ ".github/workflows/ci.yml": `on: pull_request\njobs:\n  t:\n    steps:\n      - run: ${run}\n` });
+      try {
+        assert.equal(detectChecks(r.root).checks["t"]?.report, undefined, run);
       } finally {
         r.cleanup();
       }

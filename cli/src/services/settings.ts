@@ -389,7 +389,7 @@ function refuseSecurity(c: SecurityChoice): void {
 }
 
 /** The per-test report formats a check can declare. */
-export const REPORT_FORMATS: readonly CheckReport["format"][] = ["junit-xml", "tap", "json-test-reporter"];
+export const REPORT_FORMATS: readonly CheckReport["format"][] = ["junit-xml", "tap", "json-test-reporter", "go-test"];
 
 /** The checks this repository's CI or package.json shows (detect-checks.ts) that have no check of that name yet. */
 export function suggestChecks(current: readonly SettingsCheck[], detected: DetectedChecks): SettingsCheck[] {

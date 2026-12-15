@@ -140,7 +140,7 @@ properties:
                   additionalProperties: false
                   required: [format, path]
                   properties:
-                    format: { type: string, enum: [junit-xml, tap, json-test-reporter] }
+                    format: { type: string, enum: [junit-xml, tap, json-test-reporter, go-test] }
                     path: { type: string, minLength: 1 }
                 # While attempting, the command that runs only what covers the change (ADR-092): the
                 # tool's own affected-test selection, with {files} the changed files (quoted, from the repository
@@ -545,7 +545,7 @@ properties:
                       additionalProperties: false
                       required: [format, path]
                       properties:
-                        format: { type: string, enum: [junit-xml, tap, json-test-reporter] }
+                        format: { type: string, enum: [junit-xml, tap, json-test-reporter, go-test] }
                         path: { type: string, minLength: 1 }
                 # The command that runs one holdout test file for this workspace, with a canary proving it runs.
                 holdout:
@@ -666,7 +666,7 @@ properties:
           properties:
             artifact: { type: string, pattern: "^[A-Za-z0-9._-]{1,100}$" }
             file: { type: string, pattern: "^[A-Za-z0-9._-]{1,200}$" }
-            format: { type: string, enum: [junit-xml, tap, json-test-reporter] }
+            format: { type: string, enum: [junit-xml, tap, json-test-reporter, go-test] }
       review:
         type: object
         additionalProperties: false

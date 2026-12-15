@@ -46,7 +46,7 @@ const NARROW_FILES_MAX = 200;
 const NARROW_STEP = "narrow";
 /** The record summary reason for a check whose declared need does not answer. */
 export const ENVIRONMENT_UNAVAILABLE = "environment_unavailable";
-const REPORT_MEDIA_TYPE: Readonly<Record<string, string>> = { "junit-xml": "application/xml", tap: "text/plain; charset=utf-8", "json-test-reporter": "application/json" };
+const REPORT_MEDIA_TYPE: Readonly<Record<string, string>> = { "junit-xml": "application/xml", tap: "text/plain; charset=utf-8", "go-test": "text/plain; charset=utf-8", "json-test-reporter": "application/json" };
 
 export interface CommandGateOptions {
   readonly store: EvidenceStore;

@@ -94,7 +94,7 @@ project:
 
   # The project's checks by name; certify.required_gates lists command.<name> for each one
   # certification needs. A check is its command, or { run, report: { format, path } } when its
-  # test runner writes a per-test report (junit-xml | tap | json-test-reporter).
+  # test runner writes a per-test report (junit-xml | tap | json-test-reporter | go-test).
   # e.g.  lint: "npm run lint"
   #       unit: { run: "npm test", report: { format: junit-xml, path: test-results.xml } }
   commands: {}                    # run through \`terafactory run-command <name>\`

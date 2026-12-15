@@ -191,7 +191,7 @@ describe("setup finds checks for any stack and monorepo with no CI (KT-356)", ()
       { install: "poetry install --no-interaction", lint: "poetry run ruff check .", type_check: "poetry run mypy .", test_unit: "PYTEST_ADDOPTS=--junitxml=test-results.xml poetry run pytest" }],
     ["Python with uv and pytest only", { "pyproject.toml": "[project]\ndependencies=['pytest']\n", "uv.lock": "" }, { install: "uv sync", test_unit: "PYTEST_ADDOPTS=--junitxml=test-results.xml uv run pytest" }],
     ["Python with requirements and no tests", { "requirements.txt": "flask\n" }, { install: "python -m pip install -r requirements.txt" }],
-    ["Go", { "go.mod": "module x\n" }, { install: "go mod download", lint: "go vet ./...", test_unit: "go test ./..." }],
+    ["Go", { "go.mod": "module x\n" }, { install: "go mod download", lint: "go vet ./...", test_unit: "set -o pipefail && go test -v ./... 2>&1 | tee test-results.txt" }],
     ["a Rust workspace", { "Cargo.toml": "[workspace]\nmembers=['a']\n" }, { test_unit: "cargo test --workspace" }],
     ["Maven with its wrapper", { "pom.xml": "<project/>", mvnw: "" }, { test_unit: "./mvnw -B verify" }],
     ["Gradle", { "build.gradle.kts": "" }, { test_unit: "gradle check" }],
@@ -214,7 +214,7 @@ describe("setup finds checks for any stack and monorepo with no CI (KT-356)", ()
   it("names checks by stack when a repository has several, from the folder each lives in", () => {
     const t = tree({ "web/package.json": JSON.stringify({ scripts: { test: "vitest run" } }), "web/package-lock.json": "{}", "api/go.mod": "module api\n" });
     try {
-      assert.deepEqual(checksOf(t.root), { web_install: "cd web && npm ci --no-audit --no-fund", web_test_unit: "cd web && npm test -- --reporter=default --reporter=junit --outputFile.junit=test-results.xml", go_api_install: "cd api && go mod download", go_api_lint: "cd api && go vet ./...", go_api_test_unit: "cd api && go test ./..." });
+      assert.deepEqual(checksOf(t.root), { web_install: "cd web && npm ci --no-audit --no-fund", web_test_unit: "cd web && npm test -- --reporter=default --reporter=junit --outputFile.junit=test-results.xml", go_api_install: "cd api && go mod download", go_api_lint: "cd api && go vet ./...", go_api_test_unit: "cd api && set -o pipefail && go test -v ./... 2>&1 | tee test-results.txt" });
       assert.equal(detectChecks(t.root).source, "web/package.json, api/go.mod");
     } finally {
       t.cleanup();

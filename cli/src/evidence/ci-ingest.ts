@@ -23,7 +23,7 @@ import { testReportFrom, type TestReport } from "./test-results.ts";
 
 // A test report larger than this is not one a gate reads (command-gate.ts keeps the same bound).
 const MAX_REPORT_BYTES = 1024 * 1024;
-const REPORT_MEDIA_TYPE: Readonly<Record<CiReport["format"], string>> = { "junit-xml": "application/xml", tap: "text/plain; charset=utf-8", "json-test-reporter": "application/json" };
+const REPORT_MEDIA_TYPE: Readonly<Record<CiReport["format"], string>> = { "junit-xml": "application/xml", tap: "text/plain; charset=utf-8", "go-test": "text/plain; charset=utf-8", "json-test-reporter": "application/json" };
 
 /** One check run exactly as `tera_git_commit_check_runs` reports it (factory/adapters/git/CONTRACT.md). */
 export interface HostCheckRun {

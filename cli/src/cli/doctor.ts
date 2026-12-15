@@ -449,7 +449,7 @@ export function criteriaProofChecks(consumerRoot: string, loaded: LoadedConfig):
     const report = Object.hasOwn(loaded.certify.ci_reports, gate) ? loaded.certify.ci_reports[gate] : Object.hasOwn(loaded.project.commands, name) ? loaded.project.commands[name]!.report : undefined;
     if (!report) {
       unreported.push(gate);
-      checks.push({ name: `${gate} test report`, ok: true, detail: `none declared, so ${gate} cannot prove a criterion that names one of its tests; declare project.commands.${name}.report { format: junit-xml | tap | json-test-reporter, path } if its runner writes one` });
+      checks.push({ name: `${gate} test report`, ok: true, detail: `none declared, so ${gate} cannot prove a criterion that names one of its tests; declare project.commands.${name}.report { format: junit-xml | tap | json-test-reporter | go-test, path } if its runner writes one` });
       continue;
     }
     // The last run tells whether the check writes the report where it is declared.
