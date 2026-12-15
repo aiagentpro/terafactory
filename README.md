@@ -3,6 +3,7 @@
 [![ci](https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.1.0--alpha.4-orange.svg)](package.json)
+[![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#status)
 [![Node >=20.6](https://img.shields.io/badge/node-%3E%3D20.6-339933.svg)](package.json)
 
 **An autonomous software factory you run yourself.** terafactory polls a
@@ -19,9 +20,30 @@ stories certified: Backlog, Planned, Building, Testing, Certified. Local
 sign-in, one machine.*
 
 > **Alpha.** terafactory is pre-v1 (`0.1.0-alpha.4`). Read [Status](#status)
-> for what has been proven against real systems and what has not.
+> and [Known limitations](#known-limitations) for what has been proven
+> against real systems and what has not.
 
-## The problem
+## Contents
+
+- [Why terafactory, and when not](#why-terafactory-and-when-not)
+- [How it works](#how-it-works)
+- [What you get](#what-you-get)
+- [Quick start](#quick-start)
+- [Tested stacks](#tested-stacks)
+- [Supported agents, trackers, git hosts and runners](#supported-agents-trackers-git-hosts-and-runners)
+- [Guardrails, gates and packs](#guardrails-gates-and-packs)
+- [Configuration](#configuration)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [Known limitations](#known-limitations)
+- [Documentation](#documentation) and [How it compares](#how-it-compares)
+- [Status](#status) and [Roadmap](#roadmap)
+- [Community, Contributing, Security and Support](#community)
+- [Licensing](#licensing)
+
+## Why terafactory, and when not
+
+### The problem
 
 Coding agents now write code faster than people can review it, and when a
 change lands nobody can say what was checked, by whom, or under which rules.
@@ -33,6 +55,26 @@ agent owns the inner loop; terafactory decides what runs where, what proof a
 change must carry, and whether it is certified. `CERTIFIED` is never
 production approval, and certification fails closed: missing, stale,
 tampered or policy-mismatched evidence is refused.
+
+### Use it when
+
+- Several people or agents change a codebase and you want each change to
+  carry a record of what was checked, by whom, under which rules.
+- You already have tickets, tests and CI, and want an agent to work tickets
+  through them with typed stops instead of an unattended free-for-all.
+- You need evidence an auditor or a teammate can check offline: a signed
+  certificate and a hash-chained trail, not a chat transcript.
+
+### Do not use it when
+
+- You want a coding agent. terafactory ships none; it drives yours.
+- You want a hosted service with no setup. This edition runs on your
+  machine or your server; you build the package from a clone.
+- The project has no tests and you will not write any. Certification needs
+  checks to run; with none required a certificate says it proves almost
+  nothing (`project_checks: none_required`).
+- You need a stack the [tested stacks](#tested-stacks) table does not list
+  and cannot tolerate a gap in per-test evidence or independent inspection.
 
 ## How it works
 
@@ -70,6 +112,18 @@ flowchart LR
 7. A certified change gets a signed certificate (an in-toto predicate) and
    merges, unless policy leaves merging to a person. Anything else stops with
    a typed HALT that names its recovery.
+
+### Architecture at a glance
+
+| Part | What it does | Where |
+|---|---|---|
+| Loop | Polls the tracker, schedules by dependency, runs the builder and inspector sessions, publishes, merges | `cli/src/loop/` |
+| Harness clients | Talk to the coding agent over ACP or the Codex app-server, under permission tiers | `cli/src/harness/` |
+| Runners | Where a session runs: local worktree, Docker, Kubernetes (Fargate and GitHub Actions built, not claimed) | `cli/src/runtime/runner/` |
+| Evidence and certifier | Stores evidence, evaluates gates, recomputes the verdict, signs the certificate | `cli/src/evidence/`, `cli/src/certify/` |
+| Setup (bootstrap) | Runs the project's build and tests, repairs its recipe, records a baseline and findings | `cli/src/bootstrap/` |
+| Floor | Browser view per role over a deterministic projection of the event log | `cli/src/floor/`, `floor-client/` |
+| Adapters | Every external system (tracker, git host, scanners, notifications) behind one contract each | `factory/adapters/` |
 
 Every step appends to a validated event log; the floor is a deterministic
 projection of it and holds no lifecycle state of its own. The words are in
@@ -172,6 +226,42 @@ terafactory audit verify                                # every event chain inta
 [docs/quickstart.md](docs/quickstart.md) walks this step by step, then your
 own project, then stops and recovery.
 
+### Your own project
+
+From the root of an existing repository, on its default branch:
+
+```bash
+terafactory install                   # writes the project files; never edits an existing AGENTS.md
+terafactory signing init --commit     # before the first ticket, so its certificate is signed
+terafactory bootstrap run             # runs build and tests in a throwaway worktree, records the baseline
+terafactory bootstrap findings        # what it could not fix, each with a proposed fix
+terafactory doctor
+terafactory floor
+```
+
+Three things to know, each explained in
+[Part 2 of the quickstart](docs/quickstart.md#part-2-your-own-project):
+
+- `--policy-ref` must be the repository's default branch (`main` or
+  `master`). Certification reads policy and the signing keyring from there,
+  never from the change under test.
+- Bootstrap installs dependencies in its own worktree only. Your own checkout
+  needs its own install before you run the project's tests there.
+- Signing goes first: a certificate made before `terafactory signing init
+  --commit` is unsigned and reports `NOT VERIFIED`.
+
+On the local runner the project runs on your machine, so its toolchain (the
+JDK and Maven, Ruby and Bundler, the Python or Go version) must be installed;
+bootstrap reports a mismatch as a typed finding.
+
+**What was run for this section.** On Node 22.23 the engine was built from a
+clone, packed, and installed into a private prefix; the reference project was
+copied, committed, signed (`signing init --commit`, `signing status`), checked
+(`doctor`), and the floor started and answered. `run --once` and `audit verify`
+ran with no agent chosen. A certificate from a real agent was not produced for
+this README, so `certify verify` on one is documented from the quickstart, not
+re-run here. The Team Server image was not built here either (it runs in CI).
+
 ### Team Server in Docker
 
 One container serves the floor and the line to a team, with everything it
@@ -187,6 +277,32 @@ docker compose logs terafactory | grep "setup code"
 ```
 
 For a team on a VM with TLS and a domain, see [docs/team-server.md](docs/team-server.md).
+
+## Tested stacks
+
+Seven runs on the local runner (worktrees on one machine) took a real project
+through setup and then ticket by ticket. What each run showed is below; where
+a cell says a thing was not proven, it was not. Detected means what setup
+read from the repository's manifests; per-test report means setup can declare
+a report for the stack's usual runner, so a criterion can name the test that
+proves it (without one the criterion is judged by its whole check, or comes
+back not assessed); holdout means the independent inspector's hidden tests.
+
+| Stack | Project | Detected | Per-test report | Holdout (independent inspection) | Toolchain notes |
+|---|---|---|---|---|---|
+| Greenfield JavaScript | a CSV-to-JSON tool (`csv2json`), built from a brief on the floor | Node, npm | vitest, jest and `node --test` (JUnit or JSON) | Gate-level checks only in the run; the ticket was self-certified. Three stories were certified (the screenshot above) | Node 20.6 or newer |
+| Brownfield JavaScript | `p-map` | Node, npm; ava as the runner | None for ava: criteria are judged by the whole check | Gate-level checks only; self-certified | A TypeScript project that tests with `node --test` needs Node 22.6 or newer |
+| Python | `python-slugify` | pip or the lockfile's manager, pytest | `--junitxml` via pytest | pytest runner | Installs run in a virtual environment outside the checkout, never the machine's Python; the project's Python version must be installed |
+| Go | `go-humanize` | `go mod download`, `go vet`, `go test` | `go test -v` output (`go-test` format) | `go test` runner | The `go` on the machine must meet `go.mod`'s version |
+| Java (Maven) | `failsafe` | `mvn -B verify` (the wrapper when present) | Surefire and Failsafe JUnit XML, read by glob across modules | Maven Surefire runner (`-Dtest`) | A JDK of the stated version and Maven must be installed; a missing one is a `toolchain_mismatch` finding |
+| Ruby | `colorize` | Bundler, `rake` or rspec | None for minitest | None for minitest (a runner exists for rspec only): gate-level checks, self-certified | Ruby of the stated version and Bundler must be installed |
+| Polyglot | `p-map` and `python-slugify` in one repository | Two workspaces, each with its own install | As each stack above | As each stack above | Each workspace's checks run that workspace's install first |
+
+Not proven by these runs, and so not claimed: the **sandbox path** (gVisor or
+container runners with the egress proxy) was not exercised; every run was on
+the host. Per-run counts (baseline test totals, tickets certified per stack)
+are not published here because the run logs are not part of this repository.
+A stack not in the table may work; nothing here says it does.
 
 ## Supported agents, trackers, git hosts and runners
 
@@ -210,6 +326,123 @@ is not in this repository.
 Credentials for each: [docs/credentials.md](docs/credentials.md) and
 [docs/connect-a-tracker.md](docs/connect-a-tracker.md). The adapter
 contracts are under `factory/adapters/<category>/CONTRACT.md`.
+
+## Guardrails, gates and packs
+
+A gate is a named check whose result is `PASS`, `FAIL`, `INCONCLUSIVE` or
+`NOT_RUN`; policy says what each means for certification. Your own rules go in
+three places, from simplest to most capable.
+
+**A project check**, one command whose exit code decides, required to certify:
+
+```yaml
+# agentic.config.yaml, read from the default branch
+project:
+  commands:
+    lint: "npm run lint"
+    test_unit:
+      run: "npm test"
+      report: { format: junit-xml, path: test-results.xml }   # criteria can name a test
+certify:
+  required_gates: [command.lint, command.test_unit]
+  on_inconclusive: not_certified     # fail | not_certified
+  on_not_run: not_certified
+```
+
+**A scanner as a gate**, from the adapters in `factory/adapters/security/`:
+
+```yaml
+security:
+  secrets: gitleaks     # also: sast: semgrep, deps: trivy
+certify:
+  required_gates: [command.test_unit, security.secrets]
+```
+
+**A pack**, for a rule that needs a typed record, compares the change with its
+base, or proves a named control. A pack is a folder with a `pack.yaml` and one
+script per rule (an oracle), pinned from your config and read from the default
+branch:
+
+```yaml
+packs:
+  since-rule:
+    version: 0.1.0
+    source: path:local-packs/since-rule
+certify:
+  required_gates: [command.test_unit, pack.since-rule.since-tag]
+```
+
+The full manifest and an oracle are in [docs/packs.md](docs/packs.md). Runtime
+rules (HALT codes, permission tiers, budgets) are in
+[factory/guardrails.md](factory/guardrails.md).
+
+## Configuration
+
+Everything a project decides is in `agentic.config.yaml` (checks, policy,
+limits, adapters) and `WORKFLOW.md` (the instruction to the agent). Secrets
+are never in either: config names an environment variable.
+
+| Where | What |
+|---|---|
+| `agentic.config.yaml` | Project profile, `factory.*` loop policy, `certify.*` policy, scanners, packs. Schema: `factory/schema/agentic.config.schema.yaml` |
+| `WORKFLOW.md` | The standard work given to the builder, with tracker settings |
+| `.env.example.tera` | The environment variables each adapter reads; copy to `.env` (git-ignored) |
+| [docs/cli-reference.md](docs/cli-reference.md) | Every command, flag and exit code |
+| [docs/credentials.md](docs/credentials.md) | Each credential, where to get it, the least it may do |
+| [docs/connect-a-tracker.md](docs/connect-a-tracker.md) | Jira, Linear and GitHub Issues |
+
+## Troubleshooting
+
+The eight problems seen most in real runs; the full list, with every stop code,
+is in [docs/troubleshooting.md](docs/troubleshooting.md).
+
+| Symptom | Fix |
+|---|---|
+| `command not found` for `mvn`, `bundle`, `java`, or a `toolchain_mismatch` finding | The proof ran on this machine and the toolchain is missing or older than the project states. Install it (nvm, pyenv, rbenv, sdkman), or use a sandbox |
+| `node: bad option: --experimental-strip-types` | Node is older than 22.6; use Node 22 |
+| `certify verify` says `NOT VERIFIED` | The certificate is unsigned: run `terafactory signing init --commit` before the first ticket |
+| Verify reads the wrong policy | `--policy-ref` must be the default branch (`main` or `master`) |
+| `baseline_failing` in a monorepo | The base fails the same way before the change; read `terafactory bootstrap findings` for the failing step |
+| Tests fail in your checkout but bootstrap passed | Bootstrap installs in its own worktree; install in your checkout |
+| A criterion is `INCONCLUSIVE` with `passes_on_base` | It says something stays as it is: its test must be listed as a keep in `holdout/keeps.json` |
+| A ticket stops `agent_signin` or `agent_limit` | Sign in to the agent with its own tool, then `terafactory recover <unit> resume` |
+
+## FAQ
+
+Short answers on hosting, agents, safety, what `CERTIFIED` means, verifying a
+certificate without terafactory, adding checks and the licence are in
+[docs/faq.md](docs/faq.md). Words are defined in [docs/concepts.md](docs/concepts.md).
+
+## Known limitations
+
+- **Per-test reports.** No report for a JavaScript project that tests with ava,
+  or a Ruby project on minitest or rspec. A criterion naming one test of them
+  is judged by its whole check or comes back not assessed. Adding a runner's
+  report is a small change per runner but is not done.
+- **Holdout tests by runner.** The inspector's hidden tests need a runner the
+  stack's project already uses and that terafactory knows (vitest, jest,
+  mocha, ava, `node --test`, pytest, unittest, `go test`, Cargo, Maven,
+  Gradle, rspec, PHPUnit, `dotnet test`). Runs on JavaScript and Ruby here
+  were certified on gate-level checks only and labelled self-certified. Ruby
+  on minitest has no hidden-test runner.
+- **"Stays the same" criteria.** The inspector is told to write a
+  characterization test and list it in `holdout/keeps.json`; a passing test it
+  forgets to list is still `INCONCLUSIVE` (`passes_on_base`), never taken as
+  a keep from the criterion's words alone. Deciding that automatically stays
+  open because the words cannot tell "unchanged" from "changed, like before".
+- **The sandbox path** (gVisor, container runners, egress proxy) was not
+  exercised in the runs above. Fargate has golden tests only.
+- **On a host runner** the project runs on your machine under your user.
+  Python goes into a virtual environment outside the checkout; other
+  ecosystems' caches (npm, Maven, Go modules, gems) are shared with your own.
+- **Contributions.** [CLA.md](CLA.md) is a draft awaiting the maintainer's
+  approval and is not in force; there is no DCO sign-off requirement yet.
+- **`terafactory install` and BMad.** It also installs BMad, an optional skill
+  framework the loop does not use. BMad's `tea` module is fetched from its
+  registry; when that is unreachable the install exits 1 and names the cause
+  (the project files are still written). Run `terafactory init` for the
+  project files alone.
+- The package is not published to npm; you build it from a clone.
 
 ## Concepts
 
@@ -273,9 +506,14 @@ it from a clone.
 
 Real next steps, in no promised order:
 
+- Per-test reports and hidden-test runners for the stacks that lack them
+  (ava, minitest) and a way to decide "stays the same" criteria without the
+  inspector's declaration.
+- Prove the sandbox runners (gVisor, container with the egress proxy) on the
+  stacks in the table above, not only the host.
 - Publish the package to npm.
-- Prove more language stacks, and more of the built adapters against real
-  systems, moving them in the table above when they are.
+- Prove more of the built adapters against real systems, moving them in the
+  table above when they are.
 - A documentation site built from `docs/`.
 
 ## Community
@@ -283,25 +521,42 @@ Real next steps, in no promised order:
 - Questions and ideas: GitHub Discussions on the repository.
 - Bugs and feature requests: GitHub Issues, using the templates.
 - Help and what is supported: [SUPPORT.md](SUPPORT.md).
-- Vulnerabilities: privately, as [SECURITY.md](SECURITY.md) describes, never
-  in a public issue.
 - Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) (also the
-interface for coding agents working on this repository). Outside
-contributions come under the agreement in [CLA.md](CLA.md). How decisions
-are made is in [GOVERNANCE.md](GOVERNANCE.md).
+interface for coding agents working on this repository). How decisions are
+made is in [GOVERNANCE.md](GOVERNANCE.md). Run `npm run ci` (type check, lint,
+tests) before you open a pull request.
 
-## Licence
+Contributor terms: [CLA.md](CLA.md) is a **draft** that the maintainer has not
+yet approved, so it is not in force and no sign-off is required today; this
+section will say so when that changes.
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE); third-party
-components are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Security
 
-## Trademarks
+Report vulnerabilities privately, never in a public issue; the process and
+scope are in [SECURITY.md](SECURITY.md). terafactory keeps secrets in the
+environment, redacts logs and audit records before they are written, runs
+agents under permission tiers, and keeps routing and certification decisions
+out of anything a change under test can edit.
 
-The name "terafactory" and its logo are not licensed under Apache-2.0: the
-licence grants no right to use them (see NOTICE). You may say that your
-project works with terafactory, but not suggest that it is terafactory or
-is endorsed by it.
+## Support
+
+[SUPPORT.md](SUPPORT.md) says where to ask and what is supported. This is an
+alpha: support is best effort.
+
+## Licensing
+
+- **Open edition (this repository): Apache-2.0.** See [LICENSE](LICENSE) and
+  [NOTICE](NOTICE); third-party components and their licences are in
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Terafactory Enterprise is separate and proprietary**, under its own
+  agreement. Nothing in this repository grants rights to it.
+- **Trademarks are not licensed.** The name "terafactory" and its logo are
+  not covered by Apache-2.0 (see NOTICE). You may say that your project works
+  with terafactory, but not suggest that it is terafactory or is endorsed by
+  it.
+- **Contributions:** governed by [CLA.md](CLA.md) once the maintainer approves
+  it; until then it is a draft and not in force.

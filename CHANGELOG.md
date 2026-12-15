@@ -7,6 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Fixes from a brownfield run across Python, Go, Java, Ruby and a polyglot
+repository, 2026-12-15.
+
+### Changed
+
+- `terafactory install` and `terafactory init` never edit an existing
+  `AGENTS.md`: the block they would add is printed for you to paste. They no
+  longer create `renovate.json` or an empty decisions folder under `docs`.
+- A `#` inside a word of a `kanban.md` ticket title (`String#visible_length`) is
+  text, not a label; a label is a whole word that starts with `#`.
+- A criterion that reads as "stays the same" ("unchanged", "still works as
+  before", "no regression") is put to the inspector as a keep: write a
+  characterization test of today's behaviour and list it in
+  `holdout/keeps.json`. A passing proof left unlisted is told how to be
+  listed, and is still `INCONCLUSIVE` (`passes_on_base`); the words never make
+  a keep on their own.
+
+### Added
+
+- A bootstrap that runs on the machine itself compares its Node.js, Python, Go,
+  JDK and Ruby with the versions the project states, and checks that the
+  programs its commands call (Maven, Bundler, ...) are installed. A mismatch is
+  a typed `toolchain_mismatch` finding whose fix says to install the tool or
+  use a sandbox.
+- Docs: the quickstart's existing-project part says `--policy-ref` must be the
+  default branch, that bootstrap installs in its own worktree only, and where
+  signing fits; the README gains tested stacks, known limitations,
+  troubleshooting, configuration and licensing sections.
+
+### Fixed
+
+- A BMad install that did not take (its `tea` module could not be fetched) is
+  reported as failed with its cause and exits 1, instead of printing an ENOENT
+  under an exit 0.
+- Python installs and checks that run on the machine go into a virtual
+  environment kept outside the checkout, and `pip --user` is dropped; a
+  bootstrap on the host no longer writes into the machine's Python.
+- Repairs that only change a sandbox image (`add_system_package`, `set_image`,
+  `add_service`) are refused when the proof runs on the machine itself, since
+  they do nothing there.
+- A failure's signature is its message, not the stack frames under it, and
+  Ruby's location prefix is dropped, so a Ruby failure names its gem.
+
+### Not done
+
+- A per-test report and a hidden-test runner for JavaScript projects that test
+  with ava and for Ruby on minitest. Recorded under Known limitations in the
+  README.
+- Deciding "stays the same" criteria without the inspector's declaration.
+
 ## [0.1.0-alpha] - 2026-12-15
 
 First release of the open edition. It is pre-v1: interfaces may change
