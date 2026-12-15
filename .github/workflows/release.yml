@@ -1,0 +1,45 @@
+# Draft release workflow: runs when a version tag is pushed. It checks the tag, runs the CI steps, packs the
+# tarball and attaches it to a GitHub release. It does not publish to npm.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: The tag matches package.json
+        run: |
+          [ "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} does not match package.json"; exit 1; }
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: node scripts/check-links.mjs
+      - name: Pack the tarball
+        run: |
+          npm run build:floor:open
+          npm pack --ignore-scripts
+      - name: Create the GitHub release with the tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" ./terafactory-terafactory-*.tgz \
+            --title "${GITHUB_REF_NAME}" --generate-notes --prerelease
+      # Disabled until the package name and registry are decided. To enable, remove `if: false` and add an
+      # NPM_TOKEN secret; nothing publishes to npm today.
+      - name: Publish to npm
+        if: false
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public ./terafactory-terafactory-*.tgz

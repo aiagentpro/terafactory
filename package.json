@@ -1,18 +1,23 @@
 {
   "name": "@terafactory/terafactory",
   "version": "0.1.0-alpha.4",
-  "description": "Autonomous software factory you run yourself — installs into any repo via npx; plans, builds with your coding agents, verifies against typed gates, certifies with evidence, releases under policy.",
+  "description": "An autonomous software factory you run yourself: drives your coding agent on tickets and certifies each change with evidence, a signed certificate and an audit trail.",
   "keywords": [
-    "ai",
-    "agents",
-    "automation",
-    "autonomous",
-    "bmad",
-    "cli",
-    "sdlc",
-    "workflow"
+    "ai-agents",
+    "coding-agents",
+    "autonomous-software-factory",
+    "software-supply-chain",
+    "provenance",
+    "in-toto",
+    "agent-orchestration",
+    "claude-code",
+    "codex",
+    "symphony",
+    "developer-tools",
+    "ci-cd"
   ],
-  "homepage": "https://github.com/aiagentpro/terafactory",
+  "homepage": "https://github.com/aiagentpro/terafactory#readme",
+  "author": "aiagentpro",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aiagentpro/terafactory.git"
@@ -42,6 +47,7 @@
     "docs/credentials.md",
     "docs/troubleshooting.md",
     "docs/concepts.md",
+    "docs/faq.md",
     "docs/cli-reference.md"
   ],
   "scripts": {
@@ -49,6 +55,7 @@
     "docs:credentials": "node --import tsx scripts/credentials-doc.mjs",
     "bench:routing": "node --import tsx scripts/bench-routing-lift.ts",
     "lint": "eslint cli tests floor-client scripts",
+    "check:links": "node scripts/check-links.mjs",
     "lint:shell": "shellcheck $(find factory/adapters factory/skills -name '*.sh' 2>/dev/null) 2>/dev/null || true",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --import ./tests/support/no-real-agents.ts --test --test-concurrency=1 $(find tests -name '*.test.ts' -o -name '*.test.tsx')",
