@@ -179,6 +179,27 @@ never from a change under test); with no remote it goes straight onto the
 default branch. The command prints which. It needs the default branch (or an
 open policy branch) checked out, and refuses otherwise.
 
+Before the first ticket, turn signing on (`terafactory signing init --commit`) so
+its certificate is signed and `terafactory certify verify <file> --policy-ref
+<default branch>` can verify it; a certificate made before that is unsigned and
+reports `NOT VERIFIED`. `factory.max_concurrent` (default 5) is how many
+tickets build at once: set it to 1 on a small machine.
+
+A criterion may name the test that proves it, `(check: command.test_unit::<test
+name>)`, when the check writes a per-test report: `report: { format, path }` on
+the check, with `junit-xml`, `tap`, `json-test-reporter` or `go-test` (the
+output of `go test -v`, kept with `set -o pipefail && go test -v ./... 2>&1 | tee
+<file>`). The path may be a glob, read as every file it matches, for a build
+that writes one file per test class (Maven's `**/target/surefire-reports/TEST-*.xml`,
+Gradle's `**/build/test-results/test/TEST-*.xml`). Setup writes these for Python,
+Node, Go, Maven and Gradle projects; without a report a criterion is judged by
+its whole check, or `criterion_no_test_report` leaves it not assessed.
+
+On the local runner `bootstrap run` runs the project's install and tests on this
+machine, so the toolchain the project needs (its Java, Ruby or Node version, Maven)
+must be installed here; a missing one is a finding that names the failing step, and
+no repair can fix it.
+
 ### When a ticket stops
 
 A stop names one recovery. `terafactory status` lists the recent stops, and
