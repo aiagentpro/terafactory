@@ -329,3 +329,13 @@ describe("what the builder and inspector are shown (KT-164)", () => {
     assert.ok(statSync(resolve(REPO_ROOT, "factory/skills/acceptance-tests/SKILL.md")).isFile());
   });
 });
+
+import { readsAsKeep } from "../../cli/src/loop/keep-criteria.ts";
+
+describe("which criteria read as a keep", () => {
+  const c = (then: string) => ({ given: "the export", when: "it runs", then });
+  it("no-regression words are a hint; a change is not", () => {
+    for (const then of ["the output stays the same", "the output is unchanged", "it still works as before", "existing callers continue to work", "there is no regression", "it does not break the install", "it keeps working"]) assert.equal(readsAsKeep(c(then)), true, then);
+    for (const then of ["the output includes a new total", "built.txt says ok", "an error names the field", "the new flag is accepted"]) assert.equal(readsAsKeep(c(then)), false, then);
+  });
+});
