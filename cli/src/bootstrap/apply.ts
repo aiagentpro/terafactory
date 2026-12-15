@@ -107,7 +107,8 @@ export function configWithChange(configText: string, change: Exclude<ConfigChang
   }
   let text = configText;
   for (const [name, check] of Object.entries(change.checks)) {
-    text = check.report ? setYamlBlock(text, ["project", "commands", name], { run: check.run, report: check.report }) : setYamlBlock(text, ["project", "commands", name], check.run.includes("\n") ? { run: check.run } : check.run);
+    const block = { run: check.run, ...(check.report ? { report: check.report } : {}), ...(check.env ? { env: check.env } : {}) };
+    text = setYamlBlock(text, ["project", "commands", name], Object.keys(block).length > 1 || check.run.includes("\n") ? block : check.run);
   }
   const doc = (parseYaml(text) ?? {}) as { certify?: { required_gates?: unknown } };
   const current = Array.isArray(doc.certify?.required_gates) ? (doc.certify!.required_gates as string[]) : [];

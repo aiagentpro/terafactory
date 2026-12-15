@@ -5,6 +5,8 @@ import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
 
 import { blockedHosts, checksFromRecipe, findingsFrom, mergeFindings, scannersFor, type Finding } from "../../cli/src/bootstrap/findings.ts";
+import { parse as parseYaml } from "yaml";
+import { configWithChange } from "../../cli/src/bootstrap/apply.ts";
 import { runBootstrap } from "../../cli/src/bootstrap/loop.ts";
 import { parseRecipe, type Recipe } from "../../cli/src/bootstrap/recipe.ts";
 import { shippedSkillDir } from "../../cli/src/stations/skill.ts";
@@ -127,6 +129,16 @@ describe("findings say what could not be fixed, with a fix (BOOT.4)", () => {
     assert.deepEqual(Object.keys(c.checks).sort(), ["install", "services_api_install", "services_api_test_unit", "test_unit"]);
     assert.equal(c.checks["services_api_test_unit"]!.run, 'cd "services/api" && pytest');
     assert.deepEqual([...c.require].sort(), ["command.services_api_test_unit", "command.test_unit"]);
+  });
+
+  it("gives every check the plain values and placeholders the proof ran with, and writes them as the check's env", () => {
+    const r = parseOk({ schema_version: 1, workspaces: [{ dir: ".", stack: "ruby", install: { run: "bundle install" }, test: { run: "bundle exec rake" } }],
+      env: { BUNDLE_PATH: { kind: "value", value: "vendor/bundle" }, API_KEY: { kind: "dummy" }, DB_URL: { kind: "external" } } });
+    const c = checksFromRecipe(r);
+    assert.deepEqual(c.checks["test_unit"]!.env, { BUNDLE_PATH: "vendor/bundle", API_KEY: "dummy" });
+    assert.deepEqual(c.checks["install"]!.env, { BUNDLE_PATH: "vendor/bundle", API_KEY: "dummy" });
+    const text = configWithChange("project:\n  name: t\n  commands: {}\ncertify:\n  required_gates: []\n", c);
+    assert.deepEqual((parseYaml(text) as { project: { commands: Record<string, { run: string; env: Record<string, string> }> } }).project.commands["test_unit"], { run: "bundle exec rake", env: { BUNDLE_PATH: "vendor/bundle", API_KEY: "dummy" } });
   });
 
   // QA (acme-site shop-demo): src/loadgenerator's pytest collected nothing at setup, exit 5, yet was required, so SHOPDEMO-4 halted no_progress on a service it never touched.

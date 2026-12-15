@@ -60,7 +60,7 @@ export type ConfigChange =
   /** The commands of the recipe as the project's checks. */
   | {
     readonly kind: "set_checks";
-    readonly checks: Readonly<Record<string, { readonly run: string; readonly report?: { readonly format: string; readonly path: string } }>>;
+    readonly checks: Readonly<Record<string, { readonly run: string; readonly report?: { readonly format: string; readonly path: string }; readonly env?: Readonly<Record<string, string>> }>>;
     /** Added to certify.required_gates, as setup does for the checks it finds. */
     readonly require: readonly string[];
   }
@@ -177,7 +177,9 @@ export type Draft = Omit<Finding, "id" | "fingerprint" | "status" | "first_seen"
  * would hold every ticket on a failure that was there before it (ADR-097).
  */
 export function checksFromRecipe(recipe: Recipe, redBase: ReadonlySet<string> = new Set(), built: readonly BuiltOnly[] = [], ranNothing: ReadonlySet<string> = new Set()): Extract<ConfigChange, { kind: "set_checks" }> {
-  const checks: Record<string, { run: string; report?: { format: string; path: string } }> = {};
+  const checks: Record<string, { run: string; report?: { format: string; path: string }; env?: Record<string, string> }> = {};
+  // What the proof ran with (a plain value or a placeholder), so the ticket's checks run in the environment the proof did; a derived or external value is not one to write.
+  const env = Object.fromEntries(Object.entries(recipe.env).flatMap(([name, spec]) => (spec.kind === "value" ? [[name, spec.value]] : spec.kind === "dummy" ? [[name, "dummy"]] : [])));
   const slug = (dir: string): string => (dir === "." ? "" : `${dir.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase()}_`);
   const at = (dir: string, run: string): string => (dir === "." ? run : `cd ${JSON.stringify(dir)} && ${run}`);
   const passed = built.filter((b) => b.ok);
@@ -189,6 +191,7 @@ export function checksFromRecipe(recipe: Recipe, redBase: ReadonlySet<string> = 
     // A test step that found nothing to run exits non-zero on every revision (pytest's 5), so it is no check at all.
     if (w.test && !ranNothing.has(w.dir)) checks[`${prefix}test_unit`] = { run: at(w.dir, w.test.run), ...(w.test.report ? { report: { format: w.test.report.format, path: w.dir === "." ? w.test.report.path : `${w.dir}/${w.test.report.path}` } } : {}) };
   }
+  if (Object.keys(env).length > 0) for (const check of Object.values(checks)) check.env = env;
   // Only the tests are required to certify: an install or a build that has gone green is a precondition, and each test check's own steps carry it.
   const redNames = new Set(recipe.workspaces.filter((w) => redBase.has(w.dir)).map((w) => `${multi ? slug(w.dir) : ""}test_unit`));
   const require = Object.keys(checks).filter((n) => n.endsWith("test_unit") && !redNames.has(n)).map((n) => `command.${n}`);
