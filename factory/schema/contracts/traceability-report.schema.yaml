@@ -36,7 +36,7 @@ properties:
         # Additive: drafted by the inspector, shown for review in the QA view.
         drafted_by: { type: string, enum: [inspector] }
         # Additive: why it is not assessed, when it cannot be here.
-        reason: { type: string, enum: [legacy_runtime_unconnected] }
+        reason: { type: string, enum: [measurement_unavailable] }
   uncovered_must:
     type: array
     items: { type: string, minLength: 1 }

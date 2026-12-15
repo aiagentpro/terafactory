@@ -372,45 +372,11 @@ properties:
                     why: { type: string }
               # Additive: what the change reaches, as its last impact evidence recorded it.
               impact: { $ref: "#/$defs/change_impact" }
-              # Additive: on a legacy slice, each layer of equivalence and each run's baseline, as its certificate sealed them.
-              equivalence:
+              # Additive: the extension sections of the unit's certificate, by name, as it sealed them.
+              extensions:
                 type: object
-                additionalProperties: false
-                required: [layers, runs]
-                properties:
-                  layers:
-                    type: array
-                    items:
-                      type: object
-                      additionalProperties: false
-                      required: [layer, outcome]
-                      properties:
-                        layer: { type: string, enum: [parity, scenarios, golden, tables, online] }
-                        outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
-                  runs:
-                    type: array
-                    items:
-                      type: object
-                      additionalProperties: false
-                      required: [run, baseline_origin]
-                      properties:
-                        run: { type: string }
-                        baseline_origin: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
-              # Additive: what the change was measured to cost on the legacy platform, as its certificate sealed it.
-              measurements:
-                type: array
-                items:
-                  type: object
-                  additionalProperties: false
-                  required: [job, metric, runs, required_runs, before, after, outcome]
-                  properties:
-                    job: { type: string }
-                    metric: { type: string, enum: [cpu_s, elapsed_s] }
-                    runs: { type: integer, minimum: 0 }
-                    required_runs: { type: integer, minimum: 1 }
-                    before: { type: [number, "null"] }
-                    after: { type: [number, "null"] }
-                    outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                propertyNames: { pattern: "^[a-z][a-z0-9_]*$" }
+                additionalProperties: { type: object }
               # Additive: per control of the policy's packs, as the unit's certificate sealed it, and the sign-offs it waits for.
               controls:
                 type: array

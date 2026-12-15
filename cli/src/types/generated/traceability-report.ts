@@ -23,7 +23,7 @@ export interface TraceabilityReport {
     check_ref?: string;
     status: "covered" | "not_assessed";
     drafted_by?: "inspector";
-    reason?: "legacy_runtime_unconnected";
+    reason?: "measurement_unavailable";
   }[];
   uncovered_must: string[];
 }

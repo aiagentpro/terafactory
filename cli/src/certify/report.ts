@@ -67,8 +67,8 @@ const UNDECIDED_WHY: Readonly<Record<UndecidedReason, string>> = {
   proof_broken: "the test breaks in its own setup before it checks anything",
 };
 
-// Why a criterion measured on the legacy system is not assessed: the certificate claims no measurement it does not have.
-const UNMEASURED_WHY = "it is measured on the legacy system, and none is connected, so the certificate makes no performance claim; connect the system it runs on to measure it";
+// Why a criterion measured on an outside system is not assessed: the certificate claims no measurement it does not have.
+const UNMEASURED_WHY = "it is measured on a system that is not connected, so the certificate makes no claim about it; connect the system it runs on to measure it";
 
 /** Each criterion's text ("Given …, when …, then …"): from those approved at intake, else those the inspector drafted. */
 export function criterionTexts(runDir: string, unitId: string, events: readonly EventEnvelope[]): Map<string, string> {
@@ -154,7 +154,7 @@ export function buildReport(consumerRoot: string, runDir: string, unitId: string
     return {
       ac_id: c.ac_id, priority: c.priority, check: c.check, ...(c.check_ref && !isHoldoutGate(c.check) ? { test: c.check_ref } : {}), status,
       ...(gate ? { evidence_id: gate.evidence_id } : {}), ...(holdout.has(c.ac_id) ? { holdout: holdout.get(c.ac_id)! } : {}),
-      ...(texts.has(c.ac_id) ? { text: redactText(texts.get(c.ac_id)!) } : {}), ...(undecided.has(c.ac_id) ? { why: undecided.get(c.ac_id)! } : c.reason === "legacy_runtime_unconnected" ? { why: UNMEASURED_WHY } : {}),
+      ...(texts.has(c.ac_id) ? { text: redactText(texts.get(c.ac_id)!) } : {}), ...(undecided.has(c.ac_id) ? { why: undecided.get(c.ac_id)! } : c.reason === "measurement_unavailable" ? { why: UNMEASURED_WHY } : {}),
     };
   });
 
@@ -213,10 +213,8 @@ export function buildReport(consumerRoot: string, runDir: string, unitId: string
     ...(sealed && draftsFor(consumerRoot, sealed.subject.commit).length > 0 ? { documents: draftsFor(consumerRoot, sealed.subject.commit) } : {}),
     ...(removals.length > 0 ? { removals } : {}),
     ...added,
-    // A legacy slice's equivalence as its certificate sealed it.
-    ...(sealed?.equivalence ? { equivalence: { layers: sealed.equivalence.layers.map((l) => ({ layer: l.layer, outcome: l.outcome })), runs: sealed.equivalence.runs.map((r) => ({ ...r })) } } : {}),
-    // What the change was measured to cost on the legacy platform, as its certificate sealed it.
-    ...(sealed?.measurements ? { measurements: sealed.measurements.map((m) => ({ job: m.job, metric: m.metric, runs: m.runs, required_runs: m.required_runs, before: m.before, after: m.after, outcome: m.outcome })) } : {}),
+    // The extension sections of the certificate, as it sealed them.
+    ...(sealed?.extensions ? { extensions: sealed.extensions } : {}),
     gates: [...gates].sort(([a], [b]) => a.localeCompare(b)).map(([gate_id, g]) => ({ gate_id, outcome: g.outcome, evidence_id: g.evidence_id })),
     attempts,
     duration_ms: durationMs,

@@ -20,15 +20,6 @@ import { extensions } from "../extension/registry.ts";
 
 /** Protocol v0; becomes 1.0.0 after conformance. */
 export const CERTIFICATE_PROTOCOL_VERSION = "0.1.0";
-/** A certificate carrying an equivalence section: a verifier must recompute it, so one that cannot refuses it. */
-export const EQUIVALENCE_PROTOCOL_VERSION = "0.2.0";
-/** A certificate carrying measurements on the legacy platform, with or without equivalence. */
-export const MEASUREMENTS_PROTOCOL_VERSION = "0.3.0";
-
-/** The protocol a certificate's content needs: the newest section it carries decides. */
-export function protocolFor(certificate: Pick<Certificate, "equivalence" | "measurements">): string {
-  return certificate.measurements ? MEASUREMENTS_PROTOCOL_VERSION : certificate.equivalence ? EQUIVALENCE_PROTOCOL_VERSION : CERTIFICATE_PROTOCOL_VERSION;
-}
 export const IN_TOTO_STATEMENT_TYPE = "https://in-toto.io/Statement/v1";
 export const CERTIFICATE_PREDICATE_TYPE = "https://terafactory.dev/certificate/v1";
 
@@ -98,11 +89,12 @@ export function buildCertificate(evaluation: Evaluation, ctx: CertificateContext
     .filter((r): r is EvidenceRecord => r !== undefined);
   const freshness = used.map((r) => Date.parse(r.finished_at) + (r.freshness_ttl_s ?? 0) * 1000);
   const verifiedAt = used.length > 0 ? new Date(Math.max(...used.map((r) => Date.parse(r.finished_at)))) : ctx.certifiedAt;
-  const { equivalence, measurements } = extensions.certificateSections(used);
+  const sections = extensions.certificateSections(used);
+  const extensionSections = Object.keys(sections).length > 0 ? { extensions: sections } : {};
   const acceptance = evaluation.criteria.map((c) => ({ ac_id: c.ac_id, check: c.check, ...(c.check_ref !== undefined ? { check_ref: c.check_ref } : {}), ...(c.basis !== undefined && c.basis !== "gate" ? { basis: c.basis } : {}), outcome: c.outcome, ...(ctx.revealed?.includes(c.ac_id) ? { revealed: true as const } : {}) }));
 
   const body: Omit<Certificate, "certificate_id"> = {
-    schema_version: protocolFor({ ...(equivalence ? { equivalence } : {}), ...(measurements ? { measurements } : {}) }),
+    schema_version: CERTIFICATE_PROTOCOL_VERSION,
     subject: {
       commit: ctx.subject.commit,
       tree: ctx.subject.tree,
@@ -118,8 +110,7 @@ export function buildCertificate(evaluation: Evaluation, ctx: CertificateContext
     ...(ctx.noProjectChecks ? { project_checks: "none_required" as const } : {}),
     ...(ctx.exceptions ? { exceptions: ctx.exceptions.map((e) => ({ exception_id: e.exception_id, gate_id: e.gate_id, fix: e.fix, granted_by: [...e.granted_by] as [string, ...string[]], digest: e.digest })) } : {}),
     ...(evaluation.controls ? { controls: evaluation.controls.map((c) => ({ ...c, evidence: c.evidence.map((e) => ({ ...e })), attestations: c.attestations.map((a) => ({ ...a })) })) } : {}),
-    ...(equivalence ? { equivalence } : {}),
-    ...(measurements ? { measurements } : {}),
+    ...extensionSections,
     inputs_digest: canonicalDigest({
       subject: ctx.subject,
       policy_digest: ctx.policy.digest,
@@ -131,10 +122,8 @@ export function buildCertificate(evaluation: Evaluation, ctx: CertificateContext
       ...(ctx.exceptions ? { exceptions: ctx.exceptions.map((e) => e.digest).sort() } : {}),
       // Coverage is sealed with the verdict (design §12.7); bound only when the policy has controls.
       ...(evaluation.controls ? { controls: evaluation.controls } : {}),
-      // A legacy slice's equivalence is sealed with the verdict, bound only when its evidence holds a layer.
-      ...(equivalence ? { equivalence } : {}),
-      // A measurement on the legacy platform is sealed with the verdict, bound only when the evidence holds one.
-      ...(measurements ? { measurements } : {}),
+      // Extension sections are sealed with the verdict, bound only when an extension built any.
+      ...extensionSections,
     }),
     timestamps: {
       verified_at: verifiedAt.toISOString(),

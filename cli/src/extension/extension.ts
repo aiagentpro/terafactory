@@ -103,7 +103,7 @@ export interface Extension {
   report?(input: { readonly runDir: string; readonly unitId: string; readonly state: ExtensionState }): readonly ReportSection[];
   /** Answers a floor request and returns true, or returns false to leave it to the next route; its pages and actions sit behind the roles it names. */
   route?(ctx: FloorRouteContext): Promise<boolean>;
-  /** Gates whose evidence is a measurement, which the certificate's measurements section records. */
+  /** Gates whose evidence is a measurement, which an extension's certificate section records. */
   readonly measuredGates?: ReadonlySet<string>;
   /** Client routes it adds, which a signed-out request is sent to sign in for. */
   readonly appRoutes?: readonly RegExp[];
@@ -135,20 +135,20 @@ export interface Extension {
   reportFields?(records: readonly EvidenceRecord[]): Readonly<Record<string, unknown>>;
   /** Markdown lines for the fields it put in a report, where the report is rendered. */
   reportMarkdown?(report: UnitReport): readonly string[];
-  /** The certificate sections it builds from evidence and recomputes when verifying; the open edition does neither. */
+  /** The certificate sections it builds from evidence and recomputes when verifying; without one registered, a certificate carrying such a section is not verified. */
   readonly certificate?: CertificateExtension;
 }
 
-/** The sections of a certificate that only an extension can derive from evidence and check again. */
-export type CertificateSectionName = "equivalence" | "measurements";
+/** What an extension adds to a certificate: sections under `extensions`, by name. */
+export type CertificateExtensionSections = NonNullable<Certificate["extensions"]>;
 
 export interface CertificateExtension {
-  /** The sections this extension recomputes, so a verifier knows which it can vouch for. */
-  readonly sections: readonly CertificateSectionName[];
-  /** The sections the evidence a verdict rests on gives. */
-  build(records: readonly EvidenceRecord[]): Partial<Pick<Certificate, CertificateSectionName>>;
+  /** The section names this extension recomputes, so a verifier knows which it can vouch for. */
+  readonly sections: readonly string[];
+  /** The sections the evidence a verdict rests on gives, by name. */
+  build(records: readonly EvidenceRecord[]): CertificateExtensionSections;
   /** Why a certificate's sections do not follow from its evidence, in words; null when they do. */
-  recompute(certificate: Pick<Certificate, "equivalence" | "measurements" | "checks">, records: ReadonlyMap<string, EvidenceRecord>): string | null;
+  recompute(certificate: Pick<Certificate, "extensions" | "checks">, records: ReadonlyMap<string, EvidenceRecord>): string | null;
 }
 
 /** Runs a read-only agent session at the base revision and returns its answer, or why there is none. */
