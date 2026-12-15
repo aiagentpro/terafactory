@@ -190,7 +190,7 @@ describe("setup finds checks for any stack and monorepo with no CI (KT-356)", ()
     ["Python with poetry, ruff, mypy and pytest", { "pyproject.toml": "[tool.poetry]\n[tool.ruff]\n[tool.mypy]\n[tool.poetry.group.dev.dependencies]\npytest='8'\n", "poetry.lock": "" },
       { install: "poetry install --no-interaction", lint: "poetry run ruff check .", type_check: "poetry run mypy .", test_unit: "PYTEST_ADDOPTS=--junitxml=test-results.xml poetry run pytest" }],
     ["Python with uv and pytest only", { "pyproject.toml": "[project]\ndependencies=['pytest']\n", "uv.lock": "" }, { install: "uv sync", test_unit: "PYTEST_ADDOPTS=--junitxml=test-results.xml uv run pytest" }],
-    ["Python with requirements and no tests", { "requirements.txt": "flask\n" }, { install: "pip install -r requirements.txt" }],
+    ["Python with requirements and no tests", { "requirements.txt": "flask\n" }, { install: "python -m pip install -r requirements.txt" }],
     ["Go", { "go.mod": "module x\n" }, { install: "go mod download", lint: "go vet ./...", test_unit: "go test ./..." }],
     ["a Rust workspace", { "Cargo.toml": "[workspace]\nmembers=['a']\n" }, { test_unit: "cargo test --workspace" }],
     ["Maven with its wrapper", { "pom.xml": "<project/>", mvnw: "" }, { test_unit: "./mvnw -B verify" }],

@@ -664,7 +664,7 @@ export function stackChecks(root: string, dir: string): [string, Record<string, 
       : has("uv.lock") ? ["uv sync", "uv run "]
       : has("Pipfile") ? ["pipenv install --dev", "pipenv run "]
       : has("pdm.lock") ? ["pdm install", "pdm run "]
-      : [has("requirements.txt") ? `pip install -r requirements.txt${has("requirements-dev.txt") ? " -r requirements-dev.txt" : ""}` : "pip install -e .", "python -m "];
+      : [has("requirements.txt") ? `python -m pip install -r requirements.txt${has("requirements-dev.txt") ? " -r requirements-dev.txt" : ""}` : "python -m pip install -e .", "python -m "];
     const checks: Record<string, ProjectCheck> = { install: run(install) };
     if (/\bruff\b/.test(all) || has("ruff.toml") || has(".ruff.toml")) checks["lint"] = run(`${runner}ruff check .`);
     if (/\bmypy\b/.test(all) || has("mypy.ini")) checks["type_check"] = run(`${runner}mypy .`);
