@@ -23,7 +23,7 @@ test("an install that exited 0 with its modules on disk is not a problem", () =>
 });
 
 test("an installer that reports its own failure is a problem even when it exits 0, and the cause is named", () => {
-  const out = "■  Installation failed: ENOENT: no such file or directory, scandir '/x/tea/src'\n";
+  const out = "■  Installation failed\n│\n■  Installation failed: ENOENT: no such file or directory, scandir '/x/tea/src'\n";
   const problem = bmadInstallProblem(0, out, "/work/_bmad", (p) => p.endsWith("/bmm"));
   assert.match(problem ?? "", /ENOENT.*tea\/src/);
   assert.match(problem ?? "", /missing under \/work\/_bmad: tea/);

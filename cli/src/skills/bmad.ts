@@ -34,7 +34,7 @@ const OUTPUT_TAIL_BYTES = 16_000;
  * loop does not need them.
  */
 export function bmadInstallProblem(code: number, output: string, installPath: string, has: (path: string) => boolean = existsSync): string | null {
-  const reported = /Installation failed:?\s*(.+)/.exec(output)?.[1]?.trim();
+  const reported = /Installation failed:[ \t]*([^\n]+)/.exec(output)?.[1]?.trim();
   const missing = BMAD_MODULES.filter((m) => !has(join(installPath, m)));
   if (code === 0 && reported === undefined && missing.length === 0) return null;
   const why = reported ?? (code !== 0 ? `bmad-method install exited with code ${code}` : `module ${missing.join(", ")} was not installed`);
