@@ -44,7 +44,7 @@ const PAGE = `<!doctype html>
 </html>
 `;
 
-const LANDING = join(ROOT, "floor-client", "src", "legacy", "landing.ts");
+const LANDING = join(ROOT, "floor-client", "src", "extension", "landing.ts");
 
 /** The extra modules bundled ahead of the client, from TERA_FLOOR_ENTRIES (repository-relative paths). */
 export const floorEntries = (env: NodeJS.ProcessEnv = process.env): string[] => (env["TERA_FLOOR_ENTRIES"] ?? "").split(",").map((e) => e.trim()).filter((e) => e !== "");
@@ -85,7 +85,7 @@ export async function buildFloor(outDir: string = OUT, entries: readonly string[
   // Static files the pages reference as they are: the landing page's captures of the floor.
   cpSync(join(ROOT, "floor-client", "public"), assets, { recursive: true });
   // The registered pages bring their own styles with them, after the client's.
-  const registered = entries.length > 0 ? readFileSync(join(ROOT, "floor-client", "src", "legacy", "pages.css"), "utf8") : "";
+  const registered = entries.length > 0 ? readFileSync(join(ROOT, "floor-client", "src", "extension", "pages.css"), "utf8") : "";
   const css = FONT_FACES + tokenCss() + readFileSync(join(ROOT, "floor-client", "src", "styles.css"), "utf8") + registered;
   writeFileSync(join(assets, "app.css"), css);
   for (const [from, to] of FONTS) copyFileSync(from, join(assets, "fonts", to));

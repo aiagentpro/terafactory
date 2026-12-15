@@ -770,7 +770,7 @@ export function createFloorHandler(options: FloorServerOptions): (req: IncomingM
       if (days !== null && !TEAM_WINDOWS.has(days)) return sendError(res, 400, "floor.bad_request", `days is one of ${[...TEAM_WINDOWS].join(", ")}`);
       return sendJson(res, 200, buildTeamView({ state: full(), events: loadEvents(opts.consumerRoot), members: opts.auth.members(req), findings: integrityFindings(opts.consumerRoot), now: opts.now(), ...(days !== null ? { days: Number(days) } : {}) }));
     }
-    // The legacy extension's pages and actions (ADR-121): none registered, none answered, and the request falls through to the 404.
+    // A registered extension's pages and actions (ADR-121): none registered, none answered, and the request falls through to the 404.
     if (await extensions.route({ req, res, url, who, consumerRoot: opts.consumerRoot, config: () => loadConfig(opts.consumerRoot, terafactoryRoot()), traceId: newTraceId(), controls: opts.controls, settings: opts.settings, now: opts.now })) return;
     if (req.method === "GET" && url.pathname === "/api/portfolio") {
       const view = portfolioView(opts.consumerRoot, opts.projects, who, opts.now());
@@ -1427,7 +1427,6 @@ export function createFloorHandler(options: FloorServerOptions): (req: IncomingM
         throw e;
       }
     }
-    // Reverse-engineering tickets from the graph's domains: entering work, enter_work, checked here.
     // A new product described on the floor (J15): planned into the backlog by the project's agent; entering work.
     // The idea given when the project was started: read by the board to offer it, planned or not.
     if (req.method === "GET" && url.pathname === "/api/product/idea") {

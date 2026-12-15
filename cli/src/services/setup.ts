@@ -529,7 +529,7 @@ export interface ExampleInput {
 
 export interface ExampleDeps {
   readonly readiness?: (agent: string) => AgentReadiness;
-  /** On the hosted platform every project starts from an idea, a repository or legacy code (ADR-108): the example is not offered. */
+  /** On the hosted platform every project starts from an idea or a repository (ADR-108): the example is not offered. */
   readonly hosted?: boolean;
 }
 
@@ -553,7 +553,7 @@ export function exampleStatus(cwd: string, terafactoryRoot: string, deps: Exampl
   const s = setupStatus(cwd);
   const own = ownRepository(cwd);
   const tracked = own && git(cwd, ["ls-files"]).out !== "";
-  const reason = deps.hosted ? "on terafactory a project starts from an idea, a repository or legacy code"
+  const reason = deps.hosted ? "on terafactory a project starts from an idea or a repository"
     : !available ? "this installation does not include the example project"
     : s.configured ? "this repository is already set up"
     : tracked || !folderEmpty(cwd) ? "the example project goes into an empty folder or repository, so none of your files are overwritten; start terafactory in a new empty folder"

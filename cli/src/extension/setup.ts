@@ -1,4 +1,4 @@
-// What the open setup, survey and control plane ask of a legacy extension (ADR-121 D5): each is skipped when none is registered.
+// What the open setup, survey and control plane ask of an extension (ADR-121 D5): each is skipped when none is registered.
 
 import type { StagedWork } from "../services/backlog.ts";
 import type { LoadedConfig } from "../config/config-loader.ts";
@@ -81,7 +81,7 @@ export interface ControlsContext {
   readonly liveTracker: () => FloorControls["tracker"];
 }
 
-/** The settings fields an extension adds beside the core's, under its own names (a project's modernisation pair, for one). */
+/** The settings fields an extension adds beside the core's, under its own names (a project's paired project, for one). */
 export interface SettingsExtension {
   /** The fields it shows for this config. */
   read(config: LoadedConfig): Readonly<Record<string, unknown>>;

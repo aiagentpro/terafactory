@@ -194,13 +194,12 @@ describe("connecting GitHub several ways (ADR-108)", () => {
   });
 });
 
-describe("starting a project from an idea, a repository or legacy code (ADR-108, KT-653, KT-657)", () => {
+describe("starting a project from an idea or a repository (ADR-108, KT-653, KT-657)", () => {
   const none = { available: true, app: true, connections: [], waiting: [], appeared: [] };
   const projects = [{ id: "p1", slug: "web", name: "web", repo_url: "https://github.com/acme/web.git" }, { id: "p2", slug: "cards", name: "cards", repo_url: "platform:cards" }];
   it("fills a new organization's page with the open ways, each naming what it needs, with its steps", () => {
     const html = renderToString(<NewProject org="acme" view={{ projects: [] }} gh={none} repos={null} chosen="" onChosen={noop} onConnect={noop} onReread={noop} first />);
     for (const text of ["What do you want to start from?", "An idea", "A GitHub repository", "You bring an agent's model key (Anthropic or OpenAI).", "You bring a GitHub connection", "What should it do?", "Kept on terafactory: no GitHub needed", "Start the product", "Connect GitHub first"]) assert.ok(html.includes(text), `missing: ${text}`);
-    assert.doesNotMatch(html, /Legacy code|legacy-file/, "the open client offers no way to start from legacy code");
   });
 
   it("opens the same from New project on an organization with projects, and keeps its projects, GitHub and every option", () => {

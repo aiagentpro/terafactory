@@ -75,9 +75,9 @@ export interface FloorBootstrap {
   raise(id: string, who: ConfigChangeActor): Promise<{ readonly ok: boolean; readonly ticket?: string; readonly detail?: string; /** The story was created but not put in the backlog, and where it is. */ readonly note?: string }>;
   apply(id: string, who: ConfigChangeActor): Promise<{ readonly ok: boolean; readonly committed?: boolean; readonly detail?: string }>;
   dismiss(id: string, reason: string, who: ConfigChangeActor): Promise<{ readonly ok: boolean; readonly detail?: string }>;
-  /** Keeps an artefact a finding asked for, then proves the environment again so the graph reads it. */
+  /** Keeps an artefact a finding asked for, then proves the environment again so an extension reads it. */
   upload(kind: string, name: string, content: Buffer, who: ConfigChangeActor): Promise<{ readonly ok: boolean; readonly detail?: string; readonly started?: boolean }>;
-  /** Imports legacy source into the repository the platform keeps as one commit, then proves the environment again so the graph is rebuilt on it. */
+  /** Imports source into the repository the platform keeps as one commit, then proves the environment again so what an extension reads is rebuilt on it. */
   importSource(name: string, content: Buffer, o: Omit<ImportOptions, "by" | "now">, who: ConfigChangeActor): Promise<ImportResult & { readonly started?: boolean }>;
 }
 

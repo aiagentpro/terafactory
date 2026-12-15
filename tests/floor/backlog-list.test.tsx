@@ -138,6 +138,6 @@ describe("staged work with no registered grouping (ADR-121 D5)", () => {
     const staged = [t("W-1", { work: { kind: "stage", step: 1 } }), t("W-2", { priority: 1 })];
     assert.deepEqual(backlogGroups(staged, { ...DEFAULT_QUERY, group: "work" }).map((g) => [g.title, g.tickets.map((x) => x.key)]), [["Maintenance", ["W-2", "W-1"]]]);
     const html = renderToString(<BacklogList tickets={staged} onSend={() => undefined} onSendMany={async () => undefined} />);
-    assert.doesNotMatch(html, /Modernisation|Step 1/);
+    assert.doesNotMatch(html, /Step 1/);
   });
 });

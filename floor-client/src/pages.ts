@@ -1,5 +1,5 @@
 // The floor's page registry (ADR-121): pages the open client does not know are
-// registered by a module the build adds (floor-client/src/legacy/index.ts),
+// registered by a module the build adds (floor-client/src/extension/index.ts),
 // and routes, titles and navigation read them from here. The server still
 // authorizes every call; `view` only decides what the page offers.
 

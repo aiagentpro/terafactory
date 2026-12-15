@@ -1,4 +1,4 @@
-// The seam between the open core and what plugs into it (ADR-121 D5): legacy modernisation and Enterprise register here, and the core never imports them.
+// The hook between the open core and what plugs into it (ADR-121 D5): extensions register here, and the core never imports them.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { TrustedPolicy } from "../certify/policy-ref.ts";
@@ -34,7 +34,7 @@ export interface UnitInput {
 
 /** What an extension adds to a unit's session. */
 export interface UnitContribution {
-  /** Context providers the session's agent is given (the legacy graph, for one). */
+  /** Context providers the session's agent is given (a code graph, for one). */
   readonly contextProviders?: readonly ContextProvider[];
   /** Fields written into the attempt prompt. */
   readonly prompt?: Readonly<Record<string, unknown>>;
@@ -118,9 +118,9 @@ export interface Extension {
   /** CLI commands the extension adds, by name; the core's own commands win a clash. */
   readonly commands?: Readonly<Record<string, ExtensionCommand>>;
 
-  /** What setup, the survey and the control plane ask of legacy modernisation (ADR-121 D5). */
+  /** What setup, the survey and the control plane ask of an extension (ADR-121 D5). */
   readonly setup?: SetupExtension;
-  // Loop hooks, appended: each stands where the loop used to call legacy code directly.
+  // Loop hooks, appended: each stands where the loop would otherwise call extension code directly.
   /** What the ticket alone gives the unit before it is built: prompt fields and the state its gates and report read. */
   ticket?(input: TicketInput): TicketContribution | undefined;
   /** Roots of other repositories whose tickets this project's blockers may name. */

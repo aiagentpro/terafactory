@@ -1768,20 +1768,9 @@ button.brow__title[aria-expanded="true"] { color: var(--link); }
 .artefact__upload:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .artefact__upload.is-busy { opacity: 0.6; cursor: progress; }
 
-.domains { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-strong); background: var(--line); }
-.domain { padding: 12px 14px; background: var(--card); display: grid; gap: 3px; align-content: start; }
-.domain p { margin: 0; }
-.domain__name { font-weight: 650; overflow-wrap: anywhere; }
-.domain__holds { font-size: 12.5px; color: var(--text-2); }
-.domain__entry { font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
 .backlog { display: grid; gap: 10px; padding: 6px 0 12px; }
 .backlog__kind h4 { margin: 6px 0 4px; font-size: 13px; }
 .backlog__kind ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; }
-.brd { max-width: 72ch; padding: 8px 0; }
-.brd h4 { margin: 16px 0 6px; font-size: 15px; }
-.brd h5 { margin: 12px 0 4px; font-size: 13.5px; }
-.brd__muted { color: var(--text-3); }
-.brd__warning { color: var(--stop-text); }
 .feature { margin: 8px 0; }
 .feature__text { white-space: pre-wrap; font-family: "Geist Mono", monospace; font-size: 12.5px; background: var(--chip); padding: 10px 12px; border-radius: 6px; overflow-x: auto; }
 @media (max-width: 640px) {

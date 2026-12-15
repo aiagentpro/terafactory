@@ -937,7 +937,7 @@ function ProjectList({ org, view, canAdd, admin = false, onDeleted }: { org: str
     onDeleted?.();
   };
   const said = status && <p class={`connection__status connection__status--${status.tone}`} role="status" aria-live="polite">{status.text}</p>;
-  if (view.projects.length === 0) return <>{said}<p class="platform__empty">{canAdd ? "No projects yet: start one above, from an idea, a GitHub repository or legacy code." : "No projects yet. An Admin adds them."}</p></>;
+  if (view.projects.length === 0) return <>{said}<p class="platform__empty">{canAdd ? "No projects yet: start one above, from an idea or a GitHub repository." : "No projects yet. An Admin adds them."}</p></>;
   return (
     <>
       <ul class="org-cards">
@@ -1155,7 +1155,7 @@ export function NewProject({ org, view, gh, repos, chosen, onChosen, onConnect, 
 
 /**
  * The organization's projects: starting a new one from
- * an idea, a repository or legacy code; the projects with where each one's
+ * an idea or a repository; the projects with where each one's
  * code lives; and GitHub, as one line whose connections open for managing.
  */
 export function ProjectsArea({ org, view, gh, connect, admin, onChanged }: { org: string; view: OrgView | null; gh: OrgGithubView | null; connect: boolean; admin: boolean; onChanged: () => void }): JSX.Element {

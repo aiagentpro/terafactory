@@ -284,7 +284,7 @@ function ticketOverlaps(repoRoot: string, base: string, ready: readonly Issue[],
 
 /**
  * Blockers of `issue` that are neither certified on this floor nor in a terminal tracker state, by name or by its
- * tracker's category; a blocker that is the paired project's ticket (a modernisation's other side) is done
+ * tracker's category; a blocker that is the paired project's ticket (the other side of a pair) is done
  * when that project certified or merged it.
  */
 function blockersNotDone(consumerRoot: string, issue: Issue, terminalStates: readonly string[], paired: readonly string[] = []): string[] {
@@ -312,7 +312,7 @@ function blockersNotDone(consumerRoot: string, issue: Issue, terminalStates: rea
  *.
  */
 export function waitingOnBlockers(repoRoot: string, config: LoadedConfig, issues: readonly Issue[], terminalStates: readonly string[]): ReadonlyMap<string, readonly string[]> {
-  // A modernisation's other side, where a story's blocker may have been worked.
+  // A paired project's other side, where a story's blocker may have been worked.
   const paired = extensions.pairedRoots(repoRoot, config);
   // A unit granted an exception goes on without its check's fix, which it was linked to wait on (ADR-069).
   const excepted = fixesGrantedPast(repoRoot);
@@ -1013,7 +1013,7 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
   }
   // What the unit is held to, on record before it is built: the ticket text and its criteria mapped to checks (FR-PLAN-02).
   writeTicketText(run.runDir, unitId, issue);
-  // An extension marks what its project cannot assess, such as a criterion measured on a legacy system nothing connects.
+  // An extension marks what its project cannot assess, such as a criterion measured on an outside system nothing connects.
   const criteria = extensions.criteria(config, unitCriteriaFor(run.runDir, issue));
   writeTraceabilityReport(run.runDir, auditTraceability(unitId, criteria));
   const unitCriteria: AcceptanceCriterion[] = [...(criteria ?? [])];
@@ -1105,7 +1105,7 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
     registry,
     unitId,
     attemptsBefore,
-    // What each extension read from the ticket, for its gates (a legacy fence, golden runs, a seam; ).
+    // What each extension read from the ticket, for its gates (an extension's own checks).
     extension: ticket.state,
     // A gate is bounded like the attempt it checks.
     gateTimeoutMs: config.factory.timeout_minutes * 60_000,
@@ -1151,8 +1151,8 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
     const got = await extensions.unit({ unitId, repoRoot, workspacePath: workspace.path, issue: { description: issue.description ?? "", labels: issue.labels }, role, env: opts.env ?? process.env, config, runner, workspace, traceId: registry.runTraceId });
     return { providers: [...got.contextProviders], unavailable: got.unavailable ?? [] };
   };
-  const builderEstate = await sessionFor("builder");
-  const inspectorEstate = inspector && runner.agentHome ? await sessionFor("inspector") : builderEstate;
+  const builderSession = await sessionFor("builder");
+  const inspectorSession = inspector && runner.agentHome ? await sessionFor("inspector") : builderSession;
   const providersOf = (e: { readonly providers: readonly ContextProvider[] }): ContextProvider[] => [...e.providers];
   const providerIds = (e: { readonly providers: readonly ContextProvider[] }): string[] => [...ctx.context.available.map((p) => p.id), ...e.providers.map((p) => p.id)];
   // The policy says how holdout files run, or the base revision's own manifests do (ADR-083); never the change.
@@ -1161,7 +1161,7 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
   const signedResume = reentered && lastHaltCode(run.runDir, unitId) === "not_certified" && signedSinceHalt(run.runDir, unitId);
   // Stopped when the unit ends without needing the proofs, so a halted ticket never holds the slot for an inspector's session (ACQA-16).
   const inspectorStop = new AbortController();
-  // On a target, the scenarios of the rules the story carries, from the legacy code the graph read: the inspector's alone.
+  // On a target, the scenarios an extension reads from the ticket's own text: the inspector's alone.
   const scenarios = extensions.scenarios({ repoRoot, config, description: issue.description ?? "", ...(opts.env !== undefined ? { env: opts.env } : {}) });
   const inspectWith = (station: Station, client: HarnessClient, objection?: Objection) => runInspection({
     abort: inspectorStop.signal,
@@ -1172,7 +1172,7 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
     repository: inspectorBrief(baseAgentsMd(repoRoot, config.project.default_base)),
     base: config.project.default_base, policyDigest: ctx.policyDigest, registry, rateCard: config.factory.rate_card,
     runner: { kind: runner.kind, isolation: isolationOf(runner.kind, runner.containerRuntime), environmentId: environmentFingerprint(currentEnvironment()) },
-    contextProviders: providerIds(inspectorEstate), unitContextProviders: providersOf(inspectorEstate),
+    contextProviders: providerIds(inspectorSession), unitContextProviders: providersOf(inspectorSession),
     proofs: {
       consumerRoot: repoRoot, unitId, worktree: verification!.worktree, policy: verification!.policy, timeoutMs: verification!.gateTimeoutMs, ...(verification!.env !== undefined ? { env: verification!.env } : {}), ...(verification!.exec ? { exec: verification!.exec } : {}),
       // Each holdout copy's own services, fresh for its run: the same the change's runs get.
@@ -1280,9 +1280,9 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
       // The project's database and cache for the builder's session, as it would have them working alone.
       const builderServices = verification && runner.serviceNetwork ? await startBuilderServices(verification.policy, dockerServices({ unitId, network: runner.serviceNetwork(workspace), role: "builder", ...(runner.containerRuntime ? { runtime: runner.containerRuntime } : {}), ...(opts.env !== undefined ? { env: opts.env } : {}) })) : undefined;
       for (const f of builderServices?.failed ?? []) process.stderr.write(`${JSON.stringify({ event: "builder.service_unavailable", failure_mode: "service_unavailable", unit_id: unitId, service: f.name, detail: redactText(f.detail) })}\n`);
-      ctx.live.set(unitId, { recorder, env: writeHookConfig(repoRoot, agentId, unitId, run.runId), launch: (command, envNames, secrets) => runner.launch(workspace, command, envNames, secrets, builderServices?.env), sandboxed: isolationOf(runner.kind, runner.containerRuntime) !== "none", contextProviders: providersOf(builderEstate) });
+      ctx.live.set(unitId, { recorder, env: writeHookConfig(repoRoot, agentId, unitId, run.runId), launch: (command, envNames, secrets) => runner.launch(workspace, command, envNames, secrets, builderServices?.env), sandboxed: isolationOf(runner.kind, runner.containerRuntime) !== "none", contextProviders: providersOf(builderSession) });
       // A provider the session cannot have is noted, never fatal (FR-CONTEXT-01).
-      for (const u of [...ctx.context.unavailable, ...builderEstate.unavailable]) registry.recordUnitEvent(unitId, "context.unavailable", { provider_id: u.id, reason: u.reason }, SCHEDULER_WRITER);
+      for (const u of [...ctx.context.unavailable, ...builderSession.unavailable]) registry.recordUnitEvent(unitId, "context.unavailable", { provider_id: u.id, reason: u.reason }, SCHEDULER_WRITER);
       try {
       unitOutcome = await runUnitUntilMerged({
         unitId,
@@ -1355,7 +1355,7 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
           ...(agent !== "none" ? { agent: agent as AgentId } : {}),
           ...(workflowDigest(repoRoot) ? { workflowDigest: workflowDigest(repoRoot)! } : {}),
           policyDigest: ctx.trusted instanceof PolicyResolutionError ? ctx.policyDigest : ctx.trusted.digest,
-          contextProviders: providerIds(builderEstate),
+          contextProviders: providerIds(builderSession),
           lessons: promptLessons({ worktree: workspace.path, lessonsRoot: repoRoot }),
           ticketClass,
           permissionTier: builderStation(config).autonomy,
@@ -1859,7 +1859,7 @@ export async function runOnce(opts: RunOnceOptions): Promise<RunOnceSummary> {
   const trackerConfig = trackerConfigFrom(workflow);
   statusMapFrom(workflow); // a bad status_map is a configuration error before any ticket is touched
   const project = trackerFor(config, workflow, opts.repoRoot, opts.env, opts.terafactoryRoot);
-  // The factory's own work (a domain's recovery started on the floor) is read beside the tracker (ADR-104 §2).
+  // The factory's own work (work started on the floor) is read beside the tracker (ADR-104 §2).
   const tracker = { adapter: new WithFactoryQueue(opts.repoRoot, project.adapter), kind: project.kind };
   const live: LiveUnits = new Map();
   const admission = opts.admission ?? new LineAdmission();

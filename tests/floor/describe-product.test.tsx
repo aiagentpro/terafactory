@@ -38,7 +38,7 @@ describe("describing the product on its board", () => {
   });
 
   it("never asks a project that has code to describe a product, but still shows a plan from Ask for review (KT-678)", () => {
-    assert.equal(renderToString(<DescribeProduct initial={{ description: null, offer: false }} plan={{ kind: "none" }} />), "", "a legacy or GitHub project takes work through Ask, Add work and its Backlog");
+    assert.equal(renderToString(<DescribeProduct initial={{ description: null, offer: false }} plan={{ kind: "none" }} />), "", "an existing GitHub project takes work through Ask, Add work and its Backlog");
     const plan = { kind: "proposed", unit: "PLAN-1", skeleton: "WEB-1", stories: 2, epics: [{ title: "Card services", stories: 2 }] } as const;
     assert.match(renderToString(<DescribeProduct initial={{ description: null, offer: false }} plan={plan} noWork={false} canApprove />), /Approve/);
   });
