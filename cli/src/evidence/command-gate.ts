@@ -11,13 +11,14 @@
 // failure of the machine rather than of the change.
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { EvidenceRecord } from "../types/generated/evidence-record.ts";
 import { stepsScript, type CheckNeed, type CheckReport, type CheckStep, type ProjectCheck } from "../config/config-loader.ts";
 import type { TrustedPolicy } from "../certify/policy-ref.ts";
 import { redactText } from "../harness/redaction.ts";
+import { globToRegExp } from "../routing/ticket-class.ts";
 import { terafactoryVersion } from "../runtime/version.ts";
 import { currentEnvironment, environmentFingerprint } from "./binding.ts";
 import { runGate, type GateRunResult } from "./gate.ts";
@@ -248,6 +249,37 @@ function reportPath(opts: CommandGateOptions, check: CheckReport | undefined): s
   return rel.startsWith("..") || isAbsolute(rel) ? null : full;
 }
 
+// A build with a report per test class (Maven's surefire, Gradle) writes thousands of files; a few more than any real project's.
+const MAX_REPORT_FILES = 5_000;
+// Dependency and VCS folders never hold the check's own report, and walking them would dominate a glob's cost.
+const REPORT_WALK_SKIP: ReadonlySet<string> = new Set([".git", "node_modules"]);
+
+// Reports of a whole build together; as large as any real project's, bounded for the evidence store.
+const MAX_REPORT_BYTES = 16 * 1024 * 1024;
+const isGlob = (path: string): boolean => /[*?{]/.test(path);
+
+/** The files a report path names: the one file, or every file a glob (`*`, `**`) matches under the worktree. */
+function reportFiles(opts: CommandGateOptions, check: CheckReport | undefined): string[] {
+  if (!check) return [];
+  if (!isGlob(check.path)) {
+    const one = reportPath(opts, check);
+    return one ? [one] : [];
+  }
+  const root = realpathSync(opts.worktree);
+  const pattern = globToRegExp(check.path.replace(/^\.\//, ""));
+  const out: string[] = [];
+  const walk = (dir: string, rel: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (out.length >= MAX_REPORT_FILES || REPORT_WALK_SKIP.has(entry.name)) continue;
+      const entryRel = rel === "" ? entry.name : `${rel}/${entry.name}`;
+      if (entry.isDirectory()) walk(join(dir, entry.name), entryRel);
+      else if (entry.isFile() && pattern.test(entryRel)) out.push(join(dir, entry.name));
+    }
+  };
+  walk(root, "");
+  return out.sort();
+}
+
 /** A shell line that opens a TCP connection to the need, in sh or bash; exits PROBE_UNAVAILABLE_EXIT when it has no way to. Host and port are schema-checked. */
 function probeCommand(need: CheckNeed): string {
   return `if command -v bash >/dev/null 2>&1; then bash -c 'exec 3<>/dev/tcp/${need.host}/${need.port}' 2>/dev/null; elif command -v nc >/dev/null 2>&1; then nc -z -w ${Math.ceil(NEED_PROBE_TIMEOUT_MS / 1000)} ${need.host} ${need.port}; else exit ${PROBE_UNAVAILABLE_EXIT}; fi`;
@@ -346,17 +378,17 @@ async function executeWith(opts: CommandGateOptions, check: ProjectCheck, checkR
     const why = services && services.failed.length > 0 ? `; ${services.failed.map((f) => f.detail).join("; ")}` : "";
     return { outcome: "INCONCLUSIVE", summary: { reason: ENVIRONMENT_UNAVAILABLE, detail: `not reachable before the check ran: ${needsText(missing)}${why}`, unmet: missing.map(needRef), ...startedServices } };
   }
-  const report = reportPath(opts, checkReport);
   // A report left by an earlier run must never stand in for this one.
-  if (report) rmSync(report, { force: true });
+  for (const stale of reportFiles(opts, checkReport)) rmSync(stale, { force: true });
   const run = await runCheck(check, opts.worktree, opts.timeoutMs, opts.env ?? process.env, opts.exec, services ? (e) => services.env(e) : undefined);
   const output = redactText(run.output);
   const digest = opts.store.putBlob(output);
   const artifacts: { kind: "log" | "report"; uri: string; digest: string; media_type: string }[] = [{ kind: "log", uri: `blob:${digest}`, digest, media_type: LOG_MEDIA_TYPE }];
   let tests: TestReport | undefined;
-  if (report && checkReport) {
+  if (checkReport && (isGlob(checkReport.path) || reportPath(opts, checkReport) !== null)) {
     const format = checkReport.format;
-    const text = existsSync(report) && statSync(report).size <= MAX_OUTPUT_BYTES ? redactText(readFileSync(report, "utf8")) : null;
+    const files = reportFiles(opts, checkReport).filter((f) => existsSync(f) && statSync(f).size <= MAX_OUTPUT_BYTES);
+    const text = files.length > 0 ? redactText(files.map((f) => readFileSync(f, "utf8")).join("\n").slice(0, MAX_REPORT_BYTES)) : null;
     if (text !== null) {
       const reportDigest = opts.store.putBlob(text);
       artifacts.push({ kind: "report", uri: `blob:${reportDigest}`, digest: reportDigest, media_type: REPORT_MEDIA_TYPE[format] ?? LOG_MEDIA_TYPE });

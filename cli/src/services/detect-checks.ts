@@ -422,8 +422,22 @@ function withReport(root: string, step: Step): { readonly step: Step; readonly r
   const node = nodeTestReportCommand(text);
   if (node) return { step: as(node), report: { format: "junit-xml", path: at(JUNIT_FILE) } };
   if (pytestReportable(root, step)) return { step: as(`PYTEST_ADDOPTS=--junitxml=${JUNIT_FILE} ${step.run}`), report: { format: "junit-xml", path: at(JUNIT_FILE) } };
+  const jvm = jvmReportGlob(step.run);
+  if (jvm) return { step, report: { format: "junit-xml", path: at(jvm) } };
   const go = goTestReport(step.run);
   if (go) return { step: as(go), report: { format: "go-test", path: at(GO_TEST_FILE) } };
+  return undefined;
+}
+
+// Maven and Gradle write a JUnit XML per test class under each module's build folder; the report is all of them.
+const MAVEN_REPORTS = "**/target/{surefire,failsafe}-reports/TEST-*.xml";
+const GRADLE_REPORTS = "**/build/test-results/test/TEST-*.xml";
+
+/** Where a Maven or Gradle step that runs tests leaves its reports (a glob), or undefined for any other step. */
+function jvmReportGlob(run: string): string | undefined {
+  if (/[|>;&]/.test(run)) return undefined;
+  if (/^(\.\/mvnw|mvnw|mvn)\b.*\b(test|verify|install|package)\b/.test(run)) return MAVEN_REPORTS;
+  if (/^(\.\/gradlew|gradlew|gradle)\b.*\b(test|check|build)\b/.test(run)) return GRADLE_REPORTS;
   return undefined;
 }
 
@@ -692,8 +706,12 @@ export function stackChecks(root: string, dir: string): [string, Record<string, 
     out.push(["go", { install: run("go mod download"), lint: run("go vet ./..."), test_unit: { run: inDir(dir, (reported?.step ?? goTest).run), ...(reported ? { report: reported.report } : {}) } }]);
   }
   if (has("Cargo.toml")) out.push(["rust", { ...(has("clippy.toml") || has(".clippy.toml") ? { lint: run("cargo clippy --all-targets -- -D warnings") } : {}), test_unit: run(`cargo test${/^\[workspace\]/m.test(text("Cargo.toml")) ? " --workspace" : ""}`) }]);
-  if (has("pom.xml")) out.push(["java", { test_unit: run(has("mvnw") ? "./mvnw -B verify" : "mvn -B verify") }]);
-  else if (has("build.gradle") || has("build.gradle.kts")) out.push(["gradle", { test_unit: run(has("gradlew") ? "./gradlew check" : "gradle check") }]);
+  const jvmTest = (command: string): ProjectCheck => {
+    const report = withReport(root, { name: "test", setup: false, run: command, dir });
+    return { ...run(command), ...(report ? { report: report.report } : {}) };
+  };
+  if (has("pom.xml")) out.push(["java", { test_unit: jvmTest(has("mvnw") ? "./mvnw -B verify" : "mvn -B verify") }]);
+  else if (has("build.gradle") || has("build.gradle.kts")) out.push(["gradle", { test_unit: jvmTest(has("gradlew") ? "./gradlew check" : "gradle check") }]);
   if (readdirSync(join(root, dir)).some((f) => f.endsWith(".sln") || f.endsWith(".slnx") || f.endsWith(".slnf") || f.endsWith(".csproj"))) out.push(["dotnet", { test_unit: run("dotnet test") }]);
   if (has("Gemfile")) {
     const test = has(".rspec") || existsSync(at("spec")) ? "bundle exec rspec" : has("Rakefile") ? "bundle exec rake" : null;

@@ -316,6 +316,23 @@ describe("go's per-test report", () => {
   });
 });
 
+describe("the per-test reports of Maven and Gradle", () => {
+  it("reads every module's JUnit files by glob, for the module's own check and for a CI step, from the folder it is in", () => {
+    const maven = repo({ "pom.xml": "<project/>" });
+    const gradle = repo({ "svc/build.gradle.kts": "", "svc/gradlew": "" });
+    const ci = repo({ ".github/workflows/ci.yml": "on: pull_request\njobs:\n  t:\n    steps:\n      - run: mvn -B test\n" });
+    try {
+      assert.deepEqual(detectChecks(maven.root).checks["test_unit"], { run: "mvn -B verify", report: { format: "junit-xml", path: "**/target/{surefire,failsafe}-reports/TEST-*.xml" } });
+      assert.deepEqual(detectChecks(gradle.root).checks["test_unit"]?.report, { format: "junit-xml", path: "svc/**/build/test-results/test/TEST-*.xml" });
+      assert.deepEqual(detectChecks(ci.root).checks["t"]?.report, { format: "junit-xml", path: "**/target/{surefire,failsafe}-reports/TEST-*.xml" });
+    } finally {
+      maven.cleanup();
+      gradle.cleanup();
+      ci.cleanup();
+    }
+  });
+});
+
 describe("the narrow command a test check is proposed with (KT-468)", () => {
   it("proposes the runner's own related-test selection, with the whole run's report, for a root test script that is the runner alone", () => {
     const pkg = repo({ "package.json": JSON.stringify({ scripts: { test: "vitest run" } }), "package-lock.json": "{}" });
