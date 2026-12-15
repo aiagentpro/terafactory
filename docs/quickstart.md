@@ -179,11 +179,33 @@ never from a change under test); with no remote it goes straight onto the
 default branch. The command prints which. It needs the default branch (or an
 open policy branch) checked out, and refuses otherwise.
 
-Before the first ticket, turn signing on (`terafactory signing init --commit`) so
-its certificate is signed and `terafactory certify verify <file> --policy-ref
-<default branch>` can verify it; a certificate made before that is unsigned and
-reports `NOT VERIFIED`. `factory.max_concurrent` (default 5) is how many
-tickets build at once: set it to 1 on a small machine.
+Three things to know before the first ticket:
+
+- **`--policy-ref` is the repository's default branch.** Certification reads
+  policy and the signing keyring from a trusted ref, never from the change under
+  test, so `terafactory certify verify <file> --policy-ref main` (or `master`,
+  whichever your default branch is called) must name that branch. Any other
+  ref reads whatever policy and keyring it holds, which is not what the
+  certifier used, so a good certificate can fail to verify, or verify against a
+  policy nobody reviewed. Left out, the flag defaults to the remote's default
+  branch; in a repository with no remote, name it.
+- **Bootstrap installs dependencies in its own worktree, not in your checkout.**
+  `terafactory bootstrap run` proves the project in a throwaway worktree of the
+  default branch and removes it afterwards; nothing it installs lands in the
+  folder you are standing in. To run the project's tests there yourself,
+  install its dependencies there (`npm ci`, `pip install -r requirements.txt`
+  in your own virtual environment, `bundle install`, ...) as you normally would.
+  Python installs that bootstrap and the local runner make themselves go into a
+  virtual environment kept outside the checkout, never the machine's own Python.
+- **Signing comes before the first ticket.** Turn it on with
+  `terafactory signing init --commit` so the first certificate is signed and
+  `terafactory certify verify` can say `VERIFIED`; a certificate made before
+  that is unsigned and reports `NOT VERIFIED`. The private key stays outside the
+  repository; the public key goes into `.terafactory-keyring.json` on the
+  default branch, which is where verification reads it from.
+
+`factory.max_concurrent` (default 5) is how many tickets build at once: set it
+to 1 on a small machine.
 
 A criterion may name the test that proves it, `(check: command.test_unit::<test
 name>)`, when the check writes a per-test report: `report: { format, path }` on
@@ -196,9 +218,22 @@ Node, Go, Maven and Gradle projects; without a report a criterion is judged by
 its whole check, or `criterion_no_test_report` leaves it not assessed.
 
 On the local runner `bootstrap run` runs the project's install and tests on this
-machine, so the toolchain the project needs (its Java, Ruby or Node version, Maven)
-must be installed here; a missing one is a finding that names the failing step, and
-no repair can fix it.
+machine, so the toolchain the project needs (its Java, Ruby, Python, Go or Node
+version, Maven) must be installed here. Bootstrap compares each runtime with the
+version the project states and checks that the programs its commands call exist;
+a mismatch is a `toolchain_mismatch` finding whose fix is to install the tool or
+use a sandbox. No repair can fix a missing program on a host, so none is tried.
+
+`terafactory install` and `terafactory init` write `agentic.config.yaml`,
+`WORKFLOW.md`, `AGENTS.memory.md`, `.env.example.tera` and `.gitignore` entries,
+and create `AGENTS.md` only when there is none. An `AGENTS.md` you already have
+is never edited: the block terafactory would add is printed for you to paste.
+Neither makes a `renovate.json` or an empty decisions folder under `docs`.
+
+Known limits for existing projects (see the README's tested stacks): a project
+whose test runner writes no per-test report (Ruby's minitest, Node's ava) is
+judged by its whole check, and a criterion that names a single test of it comes
+back not assessed.
 
 ### When a ticket stops
 
