@@ -19,7 +19,7 @@ import { loadFactoryEvents } from "../../cli/src/readmodel/load.ts";
 import { fixtureRepo, REPO_ROOT } from "../examples/fixture-repo.ts";
 
 const PROJECT = resolve(import.meta.dirname, "../fixtures/loop/certifiable");
-const WORK = { identifier: "RECOVER-POSTING-abc1234", title: "Recover the business rules of the Posting domain", description: "Recover the rules.\nDomain: Posting", labels: ["reverse"] };
+const WORK = { identifier: "REFRESH-DOCS-abc1234", title: "Refresh the generated documents", description: "Refresh the documents.\nTopic: Docs", labels: ["refresh"] };
 
 function writingAgent(): HarnessClient {
   const none = new NoneHarnessClient();
@@ -44,7 +44,7 @@ describe("the factory's own work queue (KT-629)", () => {
       const both = new WithFactoryQueue(repo.root, new KanbanMdTracker(join(repo.root, "kanban.md")));
       assert.deepEqual((await both.fetchIssuesByStates(["Ready"])).map((i) => i.identifier), ["CERT-1", WORK.identifier]);
       const [queued] = await both.fetchIssuesByIds([WORK.identifier]);
-      assert.deepEqual([queued?.labels, queued?.description], [["reverse"], "Recover the rules.\nDomain: Posting"]);
+      assert.deepEqual([queued?.labels, queued?.description], [["refresh"], "Refresh the documents.\nTopic: Docs"]);
       assert.equal(execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: repo.root, encoding: "utf8" }).split("\n").filter((l) => l !== "" && !l.includes(".terafactory/runtime/")).join("\n"), "", "the queue is runtime state, never in the repository");
     } finally {
       repo.cleanup();
@@ -61,9 +61,9 @@ describe("the factory's own work queue (KT-629)", () => {
       await runOnce({ repoRoot: repo.root, terafactoryRoot: REPO_ROOT, harness: writingAgent() });
       const state = projectFactoryState(loadFactoryEvents(repo.root), { now: new Date() });
       assert.equal(state.units[WORK.identifier]?.state, "certified");
-      assert.doesNotMatch(readFileSync(join(repo.root, "kanban.md"), "utf8"), /RECOVER-/, "the project's tracker never hears of it");
+      assert.doesNotMatch(readFileSync(join(repo.root, "kanban.md"), "utf8"), /REFRESH-/, "the project's tracker never hears of it");
       const queue = readFileSync(join(repo.root, FACTORY_QUEUE_PATH), "utf8");
-      assert.match(queue, /## Certified\n- \[RECOVER-POSTING-abc1234\]/, "its card moved to the mapped status in the queue");
+      assert.match(queue, /## Certified\n- \[REFRESH-DOCS-abc1234\]/, "its card moved to the mapped status in the queue");
     } finally {
       repo.cleanup();
     }
