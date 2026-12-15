@@ -25,7 +25,7 @@ export type Decision =
 export type Capability =
   | "own_ticket_status" | "all_active_units" | "redacted_transcript" | "diff_and_files" | "gate_evidence" | "policy"
   | "stop_own_unit" | "stop_factory" | "typed_recovery" | "evidence_export" | "enter_work" | "target_backlog" | "approve_criteria" | "raise_limit" | "merge_pull_request"
-  | "configure_connections" | "manage_credentials" | "manage_people" | "configure_policy" | "grant_exception" | "sign_control" | "routing_telemetry" | "signed_history" | "team_view" | "estate_view" | "estate_source";
+  | "configure_connections" | "manage_credentials" | "manage_people" | "configure_policy" | "grant_exception" | "sign_control" | "routing_telemetry" | "signed_history" | "team_view" | "extension_view" | "extension_source";
 
 /** The roles in the matrix's order (ADR-078). */
 export const PERSONAS: readonly Persona[] = ["admin", "engineering_lead", "delivery_lead", "product_owner", "engineer", "qa", "reviewer", "auditor", "executive", "stakeholder"];

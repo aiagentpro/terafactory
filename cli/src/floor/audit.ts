@@ -20,7 +20,7 @@ export const SENSITIVE_CLASS_OF: Readonly<Partial<Record<Capability, SensitiveFi
   redacted_transcript: "transcript",
   gate_evidence: "evidence_full",
   policy: "policy",
-  estate_source: "source",
+  extension_source: "source",
 };
 
 function runTrace(consumerRoot: string, runId: string): string {

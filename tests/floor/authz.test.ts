@@ -22,7 +22,7 @@ const GATE = { kind: "adapter" as const, component: "ci" };
 describe("authz engine: decision words", () => {
   it("loads the matrix with a row for every capability the floor checks, including the new views", () => {
     const ids = authzMatrix().capabilities.map((c) => c.id);
-    for (const id of ["own_ticket_status", "all_active_units", "redacted_transcript", "diff_and_files", "gate_evidence", "policy", "stop_own_unit", "stop_factory", "typed_recovery", "evidence_export", "routing_telemetry", "signed_history", "team_view", "estate_view"]) {
+    for (const id of ["own_ticket_status", "all_active_units", "redacted_transcript", "diff_and_files", "gate_evidence", "policy", "stop_own_unit", "stop_factory", "typed_recovery", "evidence_export", "routing_telemetry", "signed_history", "team_view", "extension_view", "extension_source"]) {
       assert.ok(ids.includes(id), `missing row ${id}`);
     }
     assert.equal(decisionFor("routing_telemetry", "executive"), "read");
