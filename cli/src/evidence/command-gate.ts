@@ -162,14 +162,15 @@ async function runEach(opts: CommandGateOptions): Promise<readonly EvidenceRecor
   const records: EvidenceRecord[] = [];
   const required = commandGateIds(opts.policy);
   const ids = [...required, ...(opts.preChecks ? preCheckIds(opts.policy) : [])];
-  const install = passInstall(opts.policy);
-  let installed = false;
+  const installs = passInstalls(opts.policy);
+  const installed = new Set<string>();
   for (const gateId of ids.filter((id) => !opts.only || opts.only.includes(id))) {
     const name = gateId.slice(COMMAND_GATE_PREFIX.length);
     const declared = Object.hasOwn(opts.policy.config.project.commands, name) ? opts.policy.config.project.commands[name] : undefined;
     const narrow = declared && opts.changedFiles ? narrowed(declared, opts.changedFiles) : null;
     const own = narrow ?? declared;
-    const check = own && install && !installed && name !== INSTALL_CHECK ? afterInstall(own, install) : own;
+    const install = installFor(installs, name);
+    const check = own && install && !installed.has(install.name) && name !== INSTALL_CHECK && !installs.has(name) ? afterInstall(own, install.check) : own;
     const command = check?.run ?? "";
     records.push(
       await runGate(
@@ -193,7 +194,7 @@ async function runEach(opts: CommandGateOptions): Promise<readonly EvidenceRecor
       ),
     );
     const steps = records.at(-1)!.summary?.["steps"];
-    if (Array.isArray(steps) && (steps as StepResult[]).some((s) => s.name === INSTALL_CHECK && s.setup && s.outcome === "PASS")) installed = true;
+    if (install && Array.isArray(steps) && (steps as StepResult[]).some((s) => s.name === INSTALL_CHECK && s.setup && s.outcome === "PASS")) installed.add(install.name);
   }
   return records;
 }
@@ -203,11 +204,21 @@ const INSTALL_CHECK = "install";
 // A Node install: its dependencies come from the dependency layer; every other stack's from the pass's install.
 const NODE_INSTALL = /\b(npm|pnpm|yarn|bun|corepack)\b/;
 
-/** The project's declared install, unless it installs Node dependencies; null when there is none. */
-function passInstall(policy: TrustedPolicy): ProjectCheck | null {
-  const commands = policy.config.project.commands;
-  const install = Object.hasOwn(commands, INSTALL_CHECK) ? commands[INSTALL_CHECK]! : null;
-  return install && install.run.trim() !== "" && !NODE_INSTALL.test(install.run) ? install : null;
+/**
+ * The project's declared installs by check name: `install`, and a monorepo's `<workspace>_install`, each used by the
+ * checks of its own workspace. A Node install is left out where a dependency layer provides it, which the local runner has not.
+ */
+function passInstalls(policy: TrustedPolicy): ReadonlyMap<string, ProjectCheck> {
+  const layered = policy.config.factory.runner !== "local";
+  return new Map(Object.entries(policy.config.project.commands).filter(([name, check]) =>
+    (name === INSTALL_CHECK || name.endsWith(`_${INSTALL_CHECK}`)) && check.run.trim() !== "" && !(layered && NODE_INSTALL.test(check.run))));
+}
+
+/** The install a check runs after: the one whose workspace prefix its name starts with, the longest first. */
+function installFor(installs: ReadonlyMap<string, ProjectCheck>, name: string): { readonly name: string; readonly check: ProjectCheck } | null {
+  const best = [...installs.entries()].map(([key, check]) => ({ name: key, check, prefix: key.slice(0, key.length - INSTALL_CHECK.length) }))
+    .filter((i) => name.startsWith(i.prefix)).sort((a, b) => b.prefix.length - a.prefix.length)[0];
+  return best ?? null;
 }
 
 /**
