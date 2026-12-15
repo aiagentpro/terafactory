@@ -28,6 +28,7 @@ import { testReportFrom, type TestReport } from "./test-results.ts";
 import type { ServiceProvider, StartedServices } from "../runtime/runner/services.ts";
 import { parseDiagnostics, type Diagnostic } from "./diagnostics.ts";
 import { COMMAND_GATE_PREFIX, toolsOf } from "../config/checks.ts";
+import { hostVenvDir, inHostVenv } from "./host-python.ts";
 import { toolchainMismatch } from "./toolchain-mismatch.ts";
 export { COMMAND_GATE_PREFIX };
 // Output kept per gate: enough for a failing test report, bounded so a chatty build cannot fill the disk.
@@ -443,8 +444,10 @@ export async function runCheck(check: ProjectCheck, worktree: string, timeoutMs:
   const withCheckEnv = pointAt({ ...env, ...(check.env ?? {}) });
   // Its CI environment and the secrets it declares reach it in a sandbox too; nothing else of this process's environment does.
   const names = [...new Set([...Object.keys(check.env ?? {}), ...(check.secrets ?? [])])];
-  if (check.steps) return runSteps(check.steps, worktree, timeoutMs, withCheckEnv, exec, names);
-  return { ...(await exec(check.run, worktree, timeoutMs, withCheckEnv, undefined, undefined, names)), steps: undefined, setupFailed: undefined };
+  // On this machine the project's Python goes into a virtual environment, never the machine's own.
+  const prepared: (script: string) => string = exec === runShell ? (script) => inHostVenv(script, hostVenvDir(worktree)) : (script) => script;
+  if (check.steps) return runSteps(check.steps, worktree, timeoutMs, withCheckEnv, exec, names, prepared);
+  return { ...(await exec(prepared(check.run), worktree, timeoutMs, withCheckEnv, undefined, undefined, names)), steps: undefined, setupFailed: undefined };
 }
 
 // Diagnostics kept in a record's summary: enough to compare, bounded for the evidence store.
@@ -470,7 +473,7 @@ export interface StepResult {
  * one failed, except that a setup step that fails, or running out of time,
  * leaves the rest NOT_RUN. The check's exit is the first failing step's.
  */
-async function runSteps(steps: readonly CheckStep[], worktree: string, timeoutMs: number, env: NodeJS.ProcessEnv, exec: GateExec, names: readonly string[]): Promise<CheckRun> {
+async function runSteps(steps: readonly CheckStep[], worktree: string, timeoutMs: number, env: NodeJS.ProcessEnv, exec: GateExec, names: readonly string[], prepared: (script: string) => string): Promise<CheckRun> {
   const deadline = Date.now() + timeoutMs;
   const results: StepResult[] = [];
   const outputs: string[] = [];
@@ -485,7 +488,7 @@ async function runSteps(steps: readonly CheckStep[], worktree: string, timeoutMs
       continue;
     }
     // As the CI runs a step (bash -e): its first failing line fails it.
-    const r = await exec(`set -e\n${step.run}`, step.dir ? resolve(worktree, step.dir) : worktree, left, env, undefined, undefined, names);
+    const r = await exec(`set -e\n${prepared(step.run)}`, step.dir ? resolve(worktree, step.dir) : worktree, left, env, undefined, undefined, names);
     outputs.push(`### ${step.name}\n${r.output}`);
     stepOutputs[step.name] = r.output;
     const outcome = r.timedOut || r.exitCode === null ? "INCONCLUSIVE" : r.exitCode === 0 ? "PASS" : "FAIL";
