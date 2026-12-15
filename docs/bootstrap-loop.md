@@ -208,6 +208,7 @@ finding:
   id: "…"
   kind: red_base | no_tests | flaky_tests | unpinned_toolchain | missing_external_input
         | ci_job_not_reproducible | matrix_not_gated | no_holdout_runner | uncovered_workspace
+        | toolchain_mismatch   # proof ran on this machine: runtime older than stated, or a program not installed
   severity: high | medium | low
   evidence: [ { probe: "…", excerpt: "…" } ]          # redacted
   proposed_fix:
@@ -248,6 +249,15 @@ through the tracker adapter (`tera_tracker_create_issue`; the local `none`
 tracker keeps it as a file); it never enters the factory's active state.
 A finding terafactory applies itself (`no_checks`) is not raised: applying
 it is the fix.
+
+When the proof runs on the machine itself (no sandbox), it compares the
+machine's Node.js, Python, Go, JDK and Ruby with the versions the project
+states and checks that the programs its commands call (Maven, Bundler, ...)
+are installed; a mismatch is a `toolchain_mismatch` finding whose fix is to
+install the tool or use a sandbox. Repairs that change a sandbox image
+(`add_system_package`, `set_image`, `add_service`) are refused there, since
+they would do nothing, and Python installs go into a virtual environment
+kept outside the checkout, never the machine's own Python.
 
 ## 10. Persistence and trust boundary
 

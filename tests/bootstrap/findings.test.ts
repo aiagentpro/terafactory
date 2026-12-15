@@ -4,11 +4,12 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
 
-import { blockedHosts, checksFromRecipe, findingsFrom, mergeFindings, scannersFor, type Finding } from "../../cli/src/bootstrap/findings.ts";
+import { compareVersions, detectHostToolchain, versionIn } from "../../cli/src/bootstrap/host-toolchain.ts";
+import { blockedHosts, checksFromRecipe, findingsFrom, mergeFindings, scannersFor, toolchainDrafts, type Finding } from "../../cli/src/bootstrap/findings.ts";
 import { parse as parseYaml } from "yaml";
 import { configWithChange } from "../../cli/src/bootstrap/apply.ts";
 import { runBootstrap } from "../../cli/src/bootstrap/loop.ts";
-import { parseRecipe, type Recipe } from "../../cli/src/bootstrap/recipe.ts";
+import { emptyRecipe, parseRecipe, type Recipe } from "../../cli/src/bootstrap/recipe.ts";
 import { shippedSkillDir } from "../../cli/src/stations/skill.ts";
 import { makeProject, repo } from "./helpers.ts";
 
@@ -282,5 +283,46 @@ describe("a required check no sandbox of the project can run is a finding with a
     assert.match(f.title, /command\.helm-chart-ci is required but needs helm, kustomize, which the sandbox does not have/);
     assert.deepEqual([f.fix.type, f.fix.auto_applicable, f.fix.change], ["config_change", true, { kind: "drop_required_gates", gates: ["command.helm-chart-ci"] }]);
     assert.equal(findingsFrom(r, ctx()).some((x) => x.kind === "required_check_unrunnable"), false);
+  });
+});
+
+describe("a proof that ran on this machine compares its toolchain with the project's (host mode)", () => {
+  const recipe = (toolchains: Recipe["toolchains"]): Recipe => ({ ...emptyRecipe(), toolchains });
+
+  it("an older runtime than the project states is a typed finding whose fix says install it or use a sandbox", () => {
+    const drafts = toolchainDrafts(recipe([{ name: "java", version: "17", source: "pom.xml" }]), { runtimes: { java: "11.0.2" }, missing: [] });
+    assert.equal(drafts.length, 1);
+    assert.equal(drafts[0]!.kind, "toolchain_mismatch");
+    assert.match(drafts[0]!.title, /the JDK 11\.0\.2.*17/);
+    assert.match(drafts[0]!.fix.detail, /Install the JDK 17 on this machine.*or run the checks in a sandbox/);
+    assert.equal(drafts[0]!.fix.auto_applicable, false);
+  });
+
+  it("a newer runtime than a stated minimum is fine; a different exact pin is a low finding", () => {
+    assert.deepEqual(toolchainDrafts(recipe([{ name: "go", version: "1.21", source: "go.mod" }]), { runtimes: { go: "1.23.4" }, missing: [] }), []);
+    const pinned = toolchainDrafts(recipe([{ name: "node", version: "20", source: ".nvmrc" }]), { runtimes: { node: "22.1.0" }, missing: [] });
+    assert.equal(pinned[0]!.severity, "low");
+  });
+
+  it("a runtime that is not installed, and programs the commands call that are missing, are findings", () => {
+    const drafts = toolchainDrafts(recipe([{ name: "ruby", version: "3.2" }]), { runtimes: { ruby: null }, missing: ["mvn"] });
+    assert.deepEqual(drafts.map((d) => d.title), ["Ruby 3.2 is not installed on this machine", "mvn is not installed on this machine"]);
+    assert.match(drafts[1]!.fix.detail, /Install mvn on this machine, or run the checks in a sandbox/);
+  });
+
+  it("versions are read from each tool's own words", () => {
+    assert.equal(versionIn("go version go1.22.1 darwin/arm64"), "1.22.1");
+    assert.equal(versionIn('openjdk version "17.0.9" 2023-10-17'), "17.0.9");
+    assert.equal(versionIn("v22.1.0"), "22.1.0");
+    assert.equal(versionIn("Python 3.12.1"), "3.12.1");
+    assert.equal(versionIn("ruby 3.2.2p53 (2023-03-30 revision e51014f9c0) [arm64-darwin23]"), "3.2.2");
+    assert.equal(compareVersions("java", "1.8.0", { name: "java", version: "11" }), "older");
+    assert.equal(versionIn("zsh: command not found: java"), null);
+  });
+
+  it("a probe of this machine reports what is missing", async () => {
+    const r = recipe([{ name: "node", version: "20" }]);
+    const found = await detectHostToolchain({ ...r, workspaces: [{ dir: ".", stack: "java", install: { run: "mvn -B install" }, test: { run: "mvn -B verify" } }] as Recipe["workspaces"] }, async (command) => (command.startsWith("node") ? { exitCode: 0, timedOut: false, output: "v22.1.0\n" } : { exitCode: 1, timedOut: false, output: "" }));
+    assert.deepEqual(found, { runtimes: { node: "22.1.0" }, missing: ["mvn"] });
   });
 });

@@ -16,6 +16,7 @@ import { runtimeDir } from "../runtime/runtime-state.ts";
 import type { BootstrapResult, BuiltOnly } from "./loop.ts";
 import { PACKAGE_REGISTRIES } from "../runtime/runner/docker.ts";
 import type { Recipe } from "./recipe.ts";
+import { compareVersions, type HostToolchain } from "./host-toolchain.ts";
 import type { CiReport } from "../config/config-loader.ts";
 import type { CiProposal } from "../services/ci-proposal.ts";
 import { ciGaps, type CheckKind, type CiCoverage } from "../services/ci-pipelines.ts";
@@ -45,6 +46,8 @@ export const FINDING_KINDS = [
   "ci_report_upload",
   "duplicated_check",
   "required_check_unrunnable",
+  // The checks run on this machine and its runtime is older than the project states, or a program they call is not installed.
+  "toolchain_mismatch",
 ] as const;
 /** Finding kinds a registered extension adds; it declares them by merging into this interface (ADR-121 D5). */
 export interface ExtensionFindingKinds {}
@@ -146,6 +149,8 @@ export interface FindingContext {
   readonly extension?: unknown;
   /** Stacks the survey found that no sandbox of terafactory carries yet, with their folders. */
   readonly unsupported?: readonly { readonly stack: string; readonly dirs: readonly string[] }[];
+  /** What this machine has, when the proof ran on it (no sandbox): compared with the versions the project states. */
+  readonly host?: HostToolchain;
   /** The scanner each security gate runs now; absent or all none, setup proposes them. */
   readonly security?: { readonly sast: string; readonly secrets: string; readonly deps: string };
   readonly now: Date;
@@ -415,6 +420,7 @@ export function findingsFrom(result: BootstrapResult, ctx: FindingContext): Find
       fix: { type: "recipe_patch", detail: `If ${dir} is part of the product, add a test command for it to the recipe.`, auto_applicable: false },
     });
   }
+  if (result.probe.execution === "host" && ctx.host) drafts.push(...toolchainDrafts(recipe, ctx.host));
   const unpinned = [...new Set(recipe.workspaces.map((w) => w.stack))].filter((s) => ["javascript", "typescript", "python", "go", "rust", "ruby", "java", "dotnet"].includes(s)).filter((s) => {
     const name = s === "javascript" || s === "typescript" ? "node" : s;
     return !recipe.toolchains.some((t) => t.name === name);
@@ -470,6 +476,54 @@ export function findingsFrom(result: BootstrapResult, ctx: FindingContext): Find
   }
   if (ctx.extension !== undefined) drafts.push(...(extensions.setup()?.drafts?.(ctx.extension) ?? []));
   return asFindings(drafts, ctx.now);
+}
+
+const RUNTIME_WORDS: Readonly<Record<string, string>> = { node: "Node.js", python: "Python", go: "Go", java: "the JDK", ruby: "Ruby", dotnet: ".NET", rust: "Rust", php: "PHP" };
+
+/**
+ * Findings for a proof that ran on this machine: a runtime older than the
+ * project states (or missing), and programs its commands call that are not
+ * installed. The fix is the machine's, said as such: install it, or use a
+ * sandbox, where a package or an image would have been the answer.
+ */
+export function toolchainDrafts(recipe: Recipe, host: HostToolchain): Draft[] {
+  const drafts: Draft[] = [];
+  const sandbox = "or run the checks in a sandbox (runner.checks_container), where the image carries it";
+  for (const t of recipe.toolchains) {
+    const have = host.runtimes[t.name];
+    if (have === undefined) continue;
+    const name = RUNTIME_WORDS[t.name] ?? t.name;
+    const where = t.source ? ` (${t.source})` : "";
+    if (have === null) {
+      drafts.push({
+        scope: `toolchain:${t.name}`, kind: "toolchain_mismatch", severity: "high",
+        title: `${name} ${t.version} is not installed on this machine`,
+        detail: `The project states ${name} ${t.version}${where}; this proof ran on the machine itself and found no ${name}. A failure here is the machine's, not the project's.`,
+        evidence: [`stated: ${name} ${t.version}${where}`, `installed: none`],
+        fix: { type: "external_input", detail: `Install ${name} ${t.version} on this machine (a version manager such as nvm, pyenv, rbenv or sdkman does it without touching the system's), ${sandbox}.`, auto_applicable: false },
+      });
+      continue;
+    }
+    const verdict = compareVersions(t.name, have, t);
+    if (verdict === "ok") continue;
+    drafts.push({
+      scope: `toolchain:${t.name}`, kind: "toolchain_mismatch", severity: verdict === "older" ? "medium" : "low",
+      title: `This machine has ${name} ${have}, and the project states ${t.version}`,
+      detail: `${verdict === "older" ? `${name} ${have} is older than the ${t.version} the project states${where}, so its build or tests can fail here for that reason alone.` : `The project pins ${name} ${t.version}${where} and this machine runs ${have}; a result here may differ from the one the project was written on.`}`,
+      evidence: [`stated: ${name} ${t.version}${where}`, `installed: ${name} ${have}`],
+      fix: { type: "external_input", detail: `Install ${name} ${t.version} on this machine and put it first on PATH, ${sandbox}.`, auto_applicable: false },
+    });
+  }
+  if (host.missing.length > 0) {
+    drafts.push({
+      scope: `toolchain:missing:${[...host.missing].sort().join(",")}`, kind: "toolchain_mismatch", severity: "high",
+      title: `${host.missing.join(", ")} ${host.missing.length === 1 ? "is" : "are"} not installed on this machine`,
+      detail: `The project's commands call ${host.missing.join(", ")}, which this machine does not have, and this proof ran on the machine itself. Nothing the proof ran could use it, so its result says nothing about the project.`,
+      evidence: host.missing.map((m) => `not found: ${m}`),
+      fix: { type: "external_input", detail: `Install ${host.missing.join(", ")} on this machine, ${sandbox}.`, auto_applicable: false },
+    });
+  }
+  return drafts;
 }
 
 // How each kind of check is said in a finding.

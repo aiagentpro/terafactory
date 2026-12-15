@@ -28,6 +28,7 @@ import { refreshSurveyNotes } from "../services/agent-notes.ts";
 import { readDefaultBranchCi, type CiRead } from "./ci-read.ts";
 import { ciCoverage } from "../services/ci-pipelines.ts";
 import { readBaseline, writeBaseline } from "./baseline.ts";
+import { detectHostToolchain } from "./host-toolchain.ts";
 import { findingsFrom, mergeFindings, readFindings, writeFindings, type Finding } from "./findings.ts";
 import { runBootstrap, type BootstrapResult, type LoopDeps } from "./loop.ts";
 import { parseRecipe, recipeDigest } from "./recipe.ts";
@@ -275,8 +276,10 @@ async function bootstrapRecorded(o: BootstrapRunOptions, emit: (event: Bootstrap
   const proposal = readCiProposal(o.root);
   const pending = proposal && Object.keys(proposal.reports).some((g) => !Object.hasOwn(config.certify.ci_reports, g)) ? proposal : null;
   // The tests were sampled, so the whole suite's result is the CI's: read from the default branch, never a reason to stop.
+  const host = sandbox.execution === "host" ? await detectHostToolchain(result.recipe) : undefined;
   const fresh = findingsFrom(result, {
     ci,
+    ...(host ? { host } : {}),
     noAgentStep,
     duplicatedChecks: duplicatedLocalChecks(detected, config.certify.declared_required_gates),
     ...(pending ? { ciProposal: { proposal: pending, uploaded: reportsUploadedAt(o.root, base, pending) } } : {}),
