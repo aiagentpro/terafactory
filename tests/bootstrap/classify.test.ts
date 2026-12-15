@@ -70,6 +70,23 @@ describe("how a step ended is read from the project's own output (BOOT.1)", () =
     assert.notEqual(failureSignature(maven("a:b:1:compile")), failureSignature(maven("a:b:1:test")), "two Maven failures that differ are not the same failure");
   });
 
+  it("a Ruby failure is named by its message, with the gem, not by the backtrace under it or the file it came from", () => {
+    const bundler = [
+      "/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/bundler/resolver.rb:287:in `block in verify_gemfile_dependencies_are_found!': Could not find gem 'colorize-nonexistent (~> 0.8)' in any of the gem sources listed in your Gemfile. (Bundler::GemNotFound)",
+      "\tfrom /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/bundler/resolver.rb:255:in `each'",
+      "\tfrom /System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/rubygems/core_ext/kernel_require.rb:54:in `require'",
+      "\tfrom -e:1:in `<main>'",
+    ].join("\n");
+    assert.match(failureSignature(bundler)!, /^Could not find gem 'colorize-nonexistent \(~> N\)' in any of the gem sources/);
+    const load = "/usr/lib/ruby/2.6.0/rubygems/core_ext/kernel_require.rb:54:in `require': cannot load such file -- colorize (LoadError)\n\tfrom -e:1:in `<main>'";
+    assert.match(failureSignature(load)!, /cannot load such file -- colorize \(LoadError\)/);
+    assert.notEqual(failureSignature(bundler), failureSignature(bundler.replace("colorize-nonexistent", "other-gem")));
+  });
+
+  it("a Java or Node stack frame is not the reason a step failed", () => {
+    assert.match(failureSignature("Error: boom happened\n    at Object.<anonymous> (/work/a.js:1:7)\n    at Module._compile (node:internal/modules/cjs/loader:1:1)")!, /^Error: boom happened/);
+  });
+
   it("recognizes a dependency that wants a credential only a person has", () => {
     assert.equal(needsCredential("npm ERR! code E401\nnpm ERR! Unable to authenticate"), true);
     assert.equal(needsCredential("fatal: could not read Username for 'https://github.com'"), true);

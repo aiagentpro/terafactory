@@ -306,8 +306,8 @@ describe("a proof that ran on this machine compares its toolchain with the proje
 
   it("a runtime that is not installed, and programs the commands call that are missing, are findings", () => {
     const drafts = toolchainDrafts(recipe([{ name: "ruby", version: "3.2" }]), { runtimes: { ruby: null }, missing: ["mvn"] });
-    assert.deepEqual(drafts.map((d) => d.title), ["Ruby 3.2 is not installed on this machine", "mvn is not installed on this machine"]);
-    assert.match(drafts[1]!.fix.detail, /Install mvn on this machine, or run the checks in a sandbox/);
+    assert.deepEqual(drafts.map((d) => d.title), ["Ruby 3.2 is not installed on this machine", "Maven (mvn) is not installed on this machine"]);
+    assert.match(drafts[1]!.fix.detail, /Install Maven \(mvn\) on this machine, or run the checks in a sandbox/);
   });
 
   it("versions are read from each tool's own words", () => {

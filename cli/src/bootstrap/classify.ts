@@ -77,7 +77,11 @@ const CREDENTIAL: readonly RegExp[] = [
   /fatal: could not read (Username|Password)/i,
 ];
 
-const FAILURE_LINE = /error|fail|not found|cannot|unable|no such|refused|denied|missing|unsupported|incompatible/i;
+const FAILURE_LINE = /error|fail|not found|cannot|could not|unable|no such|refused|denied|missing|unsupported|incompatible|NotFound|LoadError/i;
+// A stack frame (Ruby `from file:12:in ...`, Java and JS `at ...`) says where, never why; a backtrace ends output and must not be taken for its reason.
+const FRAME_LINE = /^(?:from\s+\S+:\d+|at\s+\S+.*[(:]\S*\d)/;
+// The location Ruby puts before a message (`file.rb:287:in `block in x': Could not find gem ...`) is noise ahead of the words that name the gem.
+const RUBY_LOCATION = /^\S+:\d+:in `[^']*': /;
 // Lines that mention an error only to say where its log is: never the reason.
 const HINT_LINE = /rerun the command|complete log|log (can be found|is |was )|for more information|see the (full|complete)|run `?npm|--loglevel|npm notice|npm warn|re-run maven|resume the build|after correcting the problems|-rf :|^\[error\] \[help \d+\]|build failure|^\[error\]$/i;
 
@@ -162,7 +166,7 @@ export function classifyStep(input: {
  * retry that fails identically has an identical signature.
  */
 export function failureSignature(output: string): string | null {
-  const lines = withoutAnsi(output).split("\n").map((l) => l.trim()).filter((l) => l !== "");
+  const lines = withoutAnsi(output).split("\n").map((l) => l.trim()).filter((l) => l !== "" && !FRAME_LINE.test(l)).map((l) => l.replace(RUBY_LOCATION, ""));
   const line = [...lines].reverse().find((l) => FAILURE_LINE.test(l) && !HINT_LINE.test(l)) ?? [...lines].reverse().find((l) => !HINT_LINE.test(l)) ?? lines.at(-1);
   if (!line) return null;
   return line

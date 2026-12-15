@@ -478,6 +478,7 @@ export function findingsFrom(result: BootstrapResult, ctx: FindingContext): Find
   return asFindings(drafts, ctx.now);
 }
 
+const PROGRAM_WORDS: Readonly<Record<string, string>> = { mvn: "Maven (mvn)", gradle: "Gradle", bundle: "Bundler (bundle)", gem: "RubyGems (gem)", composer: "Composer", cargo: "Cargo", pnpm: "pnpm", yarn: "Yarn" };
 const RUNTIME_WORDS: Readonly<Record<string, string>> = { node: "Node.js", python: "Python", go: "Go", java: "the JDK", ruby: "Ruby", dotnet: ".NET", rust: "Rust", php: "PHP" };
 
 /**
@@ -515,12 +516,13 @@ export function toolchainDrafts(recipe: Recipe, host: HostToolchain): Draft[] {
     });
   }
   if (host.missing.length > 0) {
+    const named = host.missing.map((m) => PROGRAM_WORDS[m] ?? m).join(", ");
     drafts.push({
       scope: `toolchain:missing:${[...host.missing].sort().join(",")}`, kind: "toolchain_mismatch", severity: "high",
-      title: `${host.missing.join(", ")} ${host.missing.length === 1 ? "is" : "are"} not installed on this machine`,
-      detail: `The project's commands call ${host.missing.join(", ")}, which this machine does not have, and this proof ran on the machine itself. Nothing the proof ran could use it, so its result says nothing about the project.`,
+      title: `${named} ${host.missing.length === 1 ? "is" : "are"} not installed on this machine`,
+      detail: `The project's commands call ${named}, which this machine does not have, and this proof ran on the machine itself. Nothing the proof ran could use it, so its result says nothing about the project.`,
       evidence: host.missing.map((m) => `not found: ${m}`),
-      fix: { type: "external_input", detail: `Install ${host.missing.join(", ")} on this machine, ${sandbox}.`, auto_applicable: false },
+      fix: { type: "external_input", detail: `Install ${named} on this machine, ${sandbox}.`, auto_applicable: false },
     });
   }
   return drafts;
