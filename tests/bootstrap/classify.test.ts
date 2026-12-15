@@ -65,6 +65,9 @@ describe("how a step ended is read from the project's own output (BOOT.1)", () =
     assert.equal(a, b);
     assert.notEqual(a, failureSignature("ModuleNotFoundError: No module named 'x'"));
     assert.equal(failureSignature(""), null);
+    const maven = (goal: string) => `[ERROR] BUILD FAILURE\n[ERROR] Failed to execute goal ${goal} on project app: boom -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException\n[ERROR] \n[ERROR] After correcting the problems, you can resume the build with the command\n[ERROR]   mvn <args> -rf :app\n`;
+    assert.match(failureSignature(maven("org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile)"))!, /^\[ERROR\] Failed to execute goal org\.apache\.maven\.plugins:maven-compiler-plugin/, "a Maven failure is named by its goal, not by the advice that closes every Maven failure");
+    assert.notEqual(failureSignature(maven("a:b:1:compile")), failureSignature(maven("a:b:1:test")), "two Maven failures that differ are not the same failure");
   });
 
   it("recognizes a dependency that wants a credential only a person has", () => {

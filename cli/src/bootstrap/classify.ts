@@ -79,7 +79,7 @@ const CREDENTIAL: readonly RegExp[] = [
 
 const FAILURE_LINE = /error|fail|not found|cannot|unable|no such|refused|denied|missing|unsupported|incompatible/i;
 // Lines that mention an error only to say where its log is: never the reason.
-const HINT_LINE = /rerun the command|complete log|log (can be found|is |was )|for more information|see the (full|complete)|run `?npm|--loglevel|npm notice|npm warn/i;
+const HINT_LINE = /rerun the command|complete log|log (can be found|is |was )|for more information|see the (full|complete)|run `?npm|--loglevel|npm notice|npm warn|re-run maven|resume the build|after correcting the problems|-rf :|^\[error\] \[help \d+\]|build failure|^\[error\]$/i;
 
 const withoutAnsi = stripAnsi;
 
