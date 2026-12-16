@@ -29,6 +29,7 @@ const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css; charset=utf-8",
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
   ".webp": "image/webp",
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",

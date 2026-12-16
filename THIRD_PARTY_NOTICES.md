@@ -3,7 +3,7 @@
 terafactory is proprietary software (see `LICENSE`). It installs the
 third-party packages below, each under its own licence, which applies to
 that package only. The floor's browser assets carry their own notices in
-`factory/floor/assets/THIRD_PARTY_NOTICES.txt`.
+`factory/floor/assets/THIRD_PARTY_NOTICES.txt` (the Geist and JetBrains Mono fonts, SIL OFL 1.1).
 
 Generated from `package-lock.json` by `npm run notices`; 77 packages, of which 26 are esbuild's per-platform binaries.
 

@@ -1,6 +1,6 @@
 // Builds the floor client into factory/floor/:
 // one bundled module, one stylesheet, the landing page's script and its
-// captures of the floor, the self-hosted Geist fonts and the notices their
+// captures of the floor, the self-hosted Geist and JetBrains Mono fonts, the brand marks and the notices their
 // licences require. Deterministic: the same sources give
 // the same bytes (CLAUDE.md M.3), so no timestamps or hashes of the clock.
 // The open client is main.tsx alone (ADR-121); TERA_FLOOR_ENTRIES, a comma list of
@@ -14,18 +14,22 @@ import { tokenCss } from "../floor-client/src/tokens.ts";
 const ROOT = resolve(import.meta.dirname, "..");
 const OUT = join(ROOT, "factory", "floor");
 const GEIST = join(ROOT, "node_modules", "geist");
+const JETBRAINS = join(ROOT, "node_modules", "@fontsource-variable", "jetbrains-mono");
+const BRAND = join(ROOT, "docs", "brand");
 
 const FONTS: readonly [string, string][] = [
   [join(GEIST, "dist", "fonts", "geist-sans", "Geist-Variable.woff2"), "geist.woff2"],
-  [join(GEIST, "dist", "fonts", "geist-mono", "GeistMono-Variable.woff2"), "geist-mono.woff2"],
+  [join(JETBRAINS, "files", "jetbrains-mono-latin-wght-normal.woff2"), "jetbrains-mono-latin.woff2"],
+  [join(JETBRAINS, "files", "jetbrains-mono-latin-ext-wght-normal.woff2"), "jetbrains-mono-latin-ext.woff2"],
 ];
 
-const FONT_FACES = `@font-face{font-family:"Geist";src:url("/assets/fonts/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url("/assets/fonts/geist-mono.woff2") format("woff2");font-weight:100 900;font-display:swap}
-`;
+/** The logo and mark the floor draws, copied from the brand folder so the floor and the documentation share one source. */
+const BRAND_FILES: readonly string[] = ["terafactory-primary.svg", "terafactory-inverse.svg", "terafactory-mark.svg", "favicon.svg", "favicon-16.png", "favicon-32.png", "favicon-64.png"];
 
-/** The brand mark: hazard tape in a rounded square, the andon colour on the page colour. */
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><pattern id="t" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="10" fill="#F2C230"/></pattern></defs><rect width="24" height="24" rx="6" fill="#101318"/><rect width="24" height="24" rx="6" fill="url(#t)"/><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="#F2C230" stroke-width="2"/></svg>
+// Unicode ranges as the fontsource stylesheet declares them, so a browser fetches the extended face only for text that needs it.
+const FONT_FACES = `@font-face{font-family:"Geist";src:url("/assets/fonts/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("/assets/fonts/jetbrains-mono-latin.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";src:url("/assets/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 `;
 
 const PAGE = `<!doctype html>
@@ -33,8 +37,10 @@ const PAGE = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>terafactory floor</title>
+<title>Terafactory floor</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/favicon-32.png" type="image/png" sizes="32x32">
+<meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="/assets/app.css">
 <script type="module" src="/assets/app.js"></script>
 </head>
@@ -89,12 +95,17 @@ export async function buildFloor(outDir: string = OUT, entries: readonly string[
   const css = FONT_FACES + tokenCss() + readFileSync(join(ROOT, "floor-client", "src", "styles.css"), "utf8") + registered;
   writeFileSync(join(assets, "app.css"), css);
   for (const [from, to] of FONTS) copyFileSync(from, join(assets, "fonts", to));
-  writeFileSync(join(assets, "favicon.svg"), FAVICON);
+  mkdirSync(join(assets, "brand"), { recursive: true });
+  for (const f of BRAND_FILES) copyFileSync(join(BRAND, f), join(assets, "brand", f));
+  copyFileSync(join(BRAND, "favicon.svg"), join(assets, "favicon.svg"));
   const notices = [
-    "Third-party software shipped in the terafactory floor client.",
+    "Third-party software shipped in the Terafactory floor client.",
     "",
-    "Geist and Geist Mono fonts (geist@1.7.2)",
+    "Geist font (geist@1.7.2)",
     readFileSync(join(GEIST, "LICENSE.txt"), "utf8"),
+    "",
+    "JetBrains Mono font (@fontsource-variable/jetbrains-mono@5.3.1)",
+    readFileSync(join(JETBRAINS, "LICENSE"), "utf8"),
     "",
     "Preact (preact@10.29.8)",
     readFileSync(join(ROOT, "node_modules", "preact", "LICENSE"), "utf8"),
