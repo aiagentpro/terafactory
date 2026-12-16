@@ -20,7 +20,9 @@ repository, 2026-12-15.
   service is called; the JetBrains Mono licence is in the floor's notices).
   The wordmark, the `tf` mark and the favicons are in `docs/brand`, not
   under Apache-2.0 (see its README). The name is "Terafactory" in prose;
-  the command, package and paths stay `terafactory`.
+  the command, package and paths stay `terafactory`. The README shows the
+  branded floor from a real run of Claude Code, Codex and OpenCode on the
+  reference project, with a "Works with your agent" section stating what ran.
 
 - Contributor and security terms: `SECURITY.md` names GitHub's private
   vulnerability reporting (Security tab, "Report a vulnerability") with

@@ -20,16 +20,17 @@
 
 Terafactory polls a
 tracker (GitHub, Jira or Linear), gives each ticket its own workspace, runs
-your coding agent (Claude Code, Codex) in it, publishes the change as a pull
+your coding agent (Claude Code, Codex, OpenCode) in it, publishes the change as a pull
 request, and certifies it with evidence: typed gates, independent holdout
 tests, a signed certificate and a provenance record for every attempt. A
 floor in the browser shows the line, with a view per role.
 
-![The floor: tickets by station, three certified, with the agent's first-pass rate and cost](docs/images/floor-board.png)
+![The Terafactory floor: three tickets certified and merged, each built and inspected by a different agent (Claude Code, Codex, OpenCode), with the policy gate, per-agent first-pass rate and cost](docs/images/floor-board.png)
 
-*The floor on a small CSV-to-JSON project the factory built, with three
-stories certified: Backlog, Planned, Building, Testing, Certified. Local
-sign-in, one machine.*
+*The floor on the reference project (`examples/demo-spec`) after one real run
+of each agent: DEMO-1 by Claude Code, DEMO-2 by Codex, DEMO-3 by OpenCode
+(two attempts). Each was certified and merged. Local sign-in, one machine.
+Details under [Works with your agent](#works-with-your-agent).*
 
 > **Alpha.** Terafactory is pre-v1 (`0.1.0-alpha.4`). Read [Status](#status)
 > and [Known limitations](#known-limitations) for what has been proven
@@ -40,6 +41,7 @@ sign-in, one machine.*
 - [Why Terafactory, and when not](#why-terafactory-and-when-not)
 - [How it works](#how-it-works)
 - [What you get](#what-you-get)
+- [Works with your agent](#works-with-your-agent)
 - [Quick start](#quick-start)
 - [Tested stacks](#tested-stacks)
 - [Supported agents, trackers, git hosts and runners](#supported-agents-trackers-git-hosts-and-runners)
@@ -176,10 +178,48 @@ orchestration contract is in [docs/symphony-conformance.md](docs/symphony-confor
 - **Secrets stay in the environment.** Config names a variable, and logs and
   audit records are redacted before they are written.
 
+## Works with your agent
+
+Terafactory ships no coding agent. It talks to yours through a runner client
+and gives each ticket a workspace, permission tiers and proof of the result.
+
+| Agent | Client | What ran here |
+|---|---|---|
+| Claude Code | ACP (`cli/src/harness/acp-client.ts`) | Proven against the real agent. Reference ticket DEMO-1 certified and merged in one attempt (Claude Code 2.1.335) |
+| Codex | app-server (`cli/src/harness/codex-client.ts`) | Proven against the real agent. DEMO-2 certified and merged in one attempt (Codex CLI 0.154.0) |
+| OpenCode | ACP (same client, `opencode acp`) | DEMO-3 certified and merged on the second attempt (OpenCode 1.18.34). One manual run: there is no integration test for it yet, so it stays under "built, not claimed proven" in the table below |
+
+Those three runs came from one session on one machine on 2026-12-16, each
+agent on its own ticket of the account-free reference project: builder and
+inspector were the same agent, the gates passed, and the certificate is signed.
+They show that each agent can drive the loop, not how they compare: a ticket
+each is no benchmark. The Agents view reads the same records:
+
+![The Agents view: Claude Code, Codex and OpenCode with tickets certified, first-pass rate, cost and what each inspected](docs/images/floor-agents.png)
+
+*The Agents view for that run. Codex's cost shows as not recorded: it reports
+tokens, not dollars, until a rate card is set.*
+
+A change's certificate lists its criteria, the tests that proved them and who
+inspected it:
+
+![A certified ticket: the acceptance criteria, the tests that proved each, and the inspection by a separate session](docs/images/floor-certificate.png)
+
+*DEMO-1 as the floor shows it: both criteria proven by named tests with the
+holdout passed, signed, with "Certified is not a release decision" stated.*
+
+**Adding another agent.** An agent that speaks the Agent Client Protocol (ACP)
+needs an entry in the ACP client's agent set and its launch command; one with
+a Codex-style app-server needs a client of its own beside
+`cli/src/harness/codex-client.ts`. Either implements the harness contract in
+[`cli/src/harness/CONTRACT.md`](cli/src/harness/CONTRACT.md) and runs under the
+same permission tiers, allowlist and redaction. Cline, Kimi Code and DSH are
+wired this way and selectable in config; none is claimed proven.
+
 ## Quick start
 
 Needs Node 20.6 or newer, git, and a coding agent you are signed in to
-(Claude Code or Codex). No tracker, git host or other account.
+(Claude Code, Codex or OpenCode). No tracker, git host or other account.
 
 ### On your machine
 
@@ -331,7 +371,7 @@ is not in this repository.
 
 | Area | Proven | Built, not claimed proven | Not built |
 |---|---|---|---|
-| Coding agents | Claude Code (ACP), Codex (app-server) | Cline, OpenCode, Kimi Code, DSH (ACP, selectable in config) | An agent with neither an ACP nor an app-server interface |
+| Coding agents | Claude Code (ACP), Codex (app-server) | OpenCode (ACP; one reference ticket certified in a manual run, no integration test yet), Cline, Kimi Code, DSH (ACP, selectable in config) | An agent with neither an ACP nor an app-server interface |
 | Trackers | GitHub Issues, Jira, `kanban.md` or none (account-free) | Linear | GitLab, Azure DevOps |
 | Git hosts | GitHub | | GitLab, Bitbucket |
 | Runners | Local worktree, Docker, Kubernetes | Fargate (golden tests only), GitHub Actions | |

@@ -10,8 +10,11 @@ key. A hosted service belongs to the commercial edition, Terafactory Enterprise.
 ## Which agents does it run?
 
 Claude Code (over ACP) and Codex (the app-server) are proven against the real
-agents. Cline, OpenCode, Kimi Code and DSH can be selected in config but are
-not claimed as proven. Terafactory ships no coding agent of its own. See the
+agents. OpenCode (over ACP) has certified a reference ticket in a manual run,
+without an integration test yet, so it is not claimed as proven. Cline, Kimi
+Code and DSH can be selected in config but are not claimed as proven. Another
+agent that speaks ACP or has an app-server can be added as a runner client
+under `cli/src/harness/` (see the contract there). Terafactory ships no coding agent of its own. See the
 table in the [README](../README.md#supported-agents-trackers-git-hosts-and-runners).
 
 ## Is it safe to let an agent run unattended?
