@@ -89,5 +89,9 @@ Commit messages state why, not what.
 ## Licence and the agreement
 
 terafactory is Apache-2.0. Outside contributions come under the agreement
-in `CLA.md`; a pull request is merged only after it is signed. Report
-vulnerabilities as `SECURITY.md` describes, never in a public issue.
+in `CLA.md`, which you accept through the CLA Assistant check on your first
+pull request; an outside pull request is merged only after that check passes.
+CLA Assistant is not enabled on the repository yet and will be before the
+first outside pull request is accepted, so until then the agreement is not in
+force. Report vulnerabilities as `SECURITY.md` describes (the Security tab,
+"Report a vulnerability"), never in a public issue.

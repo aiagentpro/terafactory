@@ -10,4 +10,4 @@
 - [ ] One concern only; no refactor bundled with a feature
 - [ ] No secrets, tokens or real project names in code, fixtures or logs
 - [ ] No `TODO` without an issue reference; no commented-out code
-- [ ] I have signed the agreement in `CLA.md` (outside contributors)
+- [ ] Outside contributors: I have agreed to `CLA.md` through the CLA Assistant check on this pull request (the maintainer enables it before the first outside pull request is accepted)

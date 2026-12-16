@@ -440,8 +440,10 @@ certificate without terafactory, adding checks and the licence are in
 - **On a host runner** the project runs on your machine under your user.
   Python goes into a virtual environment outside the checkout; other
   ecosystems' caches (npm, Maven, Go modules, gems) are shared with your own.
-- **Contributions.** [CLA.md](CLA.md) is a draft awaiting the maintainer's
-  approval and is not in force; there is no DCO sign-off requirement yet.
+- **Contributions.** [CLA.md](CLA.md) is accepted through the CLA Assistant
+  check on a pull request, and that app is not enabled yet, so the agreement
+  is not collected from anyone today; it will be before the first outside pull
+  request is accepted. There is no DCO sign-off requirement.
 - **`terafactory install` and BMad.** It also installs BMad, an optional skill
   framework the loop does not use. BMad's `tea` module is fetched from its
   registry; when that is unreachable the install warns with the cause, still
@@ -536,14 +538,16 @@ interface for coding agents working on this repository). How decisions are
 made is in [GOVERNANCE.md](GOVERNANCE.md). Run `npm run ci` (type check, lint,
 tests) before you open a pull request.
 
-Contributor terms: [CLA.md](CLA.md) is a **draft** that the maintainer has not
-yet approved, so it is not in force and no sign-off is required today; this
-section will say so when that changes.
+Contributor terms: outside contributions come under [CLA.md](CLA.md), accepted
+through the CLA Assistant check on a pull request. That check is not enabled
+yet, so nothing is collected today; it will be before the first outside pull
+request is accepted.
 
 ## Security
 
-Report vulnerabilities privately, never in a public issue; the process and
-scope are in [SECURITY.md](SECURITY.md). terafactory keeps secrets in the
+Report vulnerabilities privately, never in a public issue, through the
+Security tab's "Report a vulnerability"; the process and scope are in
+[SECURITY.md](SECURITY.md). terafactory keeps secrets in the
 environment, redacts logs and audit records before they are written, runs
 agents under permission tiers, and keeps routing and certification decisions
 out of anything a change under test can edit.
@@ -564,5 +568,5 @@ alpha: support is best effort.
   not covered by Apache-2.0 (see NOTICE). You may say that your project works
   with terafactory, but not suggest that it is terafactory or is endorsed by
   it.
-- **Contributions:** governed by [CLA.md](CLA.md) once the maintainer approves
-  it; until then it is a draft and not in force.
+- **Contributions:** outside contributions come under [CLA.md](CLA.md), which
+  is accepted through CLA Assistant once that app is enabled (it is not yet).

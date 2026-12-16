@@ -12,6 +12,14 @@ repository, 2026-12-15.
 
 ### Changed
 
+- Contributor and security terms: `SECURITY.md` names GitHub's private
+  vulnerability reporting (Security tab, "Report a vulnerability") with
+  response targets a single maintainer can keep; `CLA.md` is version 1.0,
+  modelled on the Apache individual agreement (copyright and patent licence,
+  right to relicense, original-work and authority representations), accepted
+  through the CLA Assistant app, which is not enabled yet, and says it has not
+  had legal review. README, CONTRIBUTING, GOVERNANCE and the pull request
+  template no longer call it a draft and do not claim it is enforced.
 - Approving the codebase narrative on the floor writes terafactory's own file,
   `.terafactory-narrative.md`, and commits it; it never edits `AGENTS.md`. Setup's
   first narrative goes there too, and the builder prompt, the inspector's brief
