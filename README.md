@@ -219,7 +219,12 @@ wired this way and selectable in config; none is claimed proven.
 ## Quick start
 
 Needs Node 20.6 or newer, git, and a coding agent you are signed in to
-(Claude Code, Codex or OpenCode). No tracker, git host or other account.
+(Claude Code, Codex or OpenCode; OpenCode's free models need no sign-in).
+Terafactory never signs in for you: the agent's own login is used, and a
+missing one shows in Settings and `terafactory doctor` with the vendor's own
+command (`claude auth login`, `codex login`). API keys are optional; see
+[docs/credentials.md](docs/credentials.md). No tracker, git host or other
+account.
 
 ### On your machine
 
@@ -462,7 +467,7 @@ is in [docs/troubleshooting.md](docs/troubleshooting.md).
 | `baseline_failing` in a monorepo | The base fails the same way before the change; read `terafactory bootstrap findings` for the failing step |
 | Tests fail in your checkout but bootstrap passed | Bootstrap installs in its own worktree; install in your checkout |
 | A criterion is `INCONCLUSIVE` with `passes_on_base` | It says something stays as it is: its test must be listed as a keep in `holdout/keeps.json` |
-| A ticket stops `agent_signin` or `agent_limit` | Sign in to the agent with its own tool, then `terafactory recover <unit> resume` |
+| A ticket stops `agent_signin` or `agent_limit` | Locally, sign in with the agent's own tool (`terafactory doctor` names the command), then `terafactory recover <unit> resume`; on a Team Server save its credential on Connections. See [docs/credentials.md](docs/credentials.md) |
 
 ## FAQ
 

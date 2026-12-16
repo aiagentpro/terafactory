@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Credentials wording for the open edition. docs/credentials.md has a
+"Running locally" section (the agent's own sign-in, with each vendor's own
+check and fix command, keys optional) and an "On a Team Server" section
+(credentials the organization saves, tested before saving, stored
+encrypted), and notes that vendor subscription terms are the operator's to
+check. The README, quickstart, FAQ, Team Server guide and troubleshooting
+agree.
+
 Fixes from a brownfield run across Python, Go, Java, Ruby and a polyglot
 repository, 2026-12-15.
 

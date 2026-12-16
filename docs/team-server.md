@@ -89,7 +89,11 @@ The first person signs in with the setup code as the first Admin and, on
    API key or a cloud account. Each is tested with its provider before it
    is saved, kept encrypted with `TERA_CREDENTIALS_KEY`, and given only to
    that agent's sessions. Claude Code and Codex refuse to start on a Team
-   Server without one.
+   Server without one (Claude Code also runs when the server's own
+   environment sets `ANTHROPIC_API_KEY` or a cloud switch); a person's
+   sign-in to the server's CLI is not used. Using a vendor's subscription
+   login in automated or shared use is governed by that vendor's terms, which
+   you must check. See `credentials.md`.
 
 Credentials are listed in `credentials.md`. Connect Jira or Linear with a
 service account's token: tickets are assigned to that account and updated

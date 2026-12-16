@@ -4,8 +4,9 @@
 
 No. This repository is software you build and run yourself: on one machine,
 or as a Team Server container you build from the repository. It needs no
-account with Terafactory, and the agent runs on your own subscription or API
-key. A hosted service belongs to the commercial edition, Terafactory Enterprise.
+account with Terafactory. On one machine the agent uses its own sign-in (or a
+key of yours); on a Team Server it runs on credentials your organization saves
+(`credentials.md`). A hosted service belongs to the commercial edition, Terafactory Enterprise.
 
 ## Which agents does it run?
 

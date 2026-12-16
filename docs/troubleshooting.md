@@ -54,7 +54,7 @@ These came up in real runs on Node, Python, Go, Java, Ruby and mixed repositorie
 | A ticket in one folder of a monorepo halts `baseline_failing` | The base failed the same way before the change. A check's own install runs first for its workspace; if it still fails, the base is red: read `terafactory bootstrap findings` for the failing step and fix the base |
 | The project's tests fail in your own checkout though bootstrap passed | Bootstrap installs in a throwaway worktree, never in your checkout. Install the dependencies in your checkout yourself |
 | A criterion's hidden test is `INCONCLUSIVE` with `passes_on_base` | The criterion says something stays as it is ("unchanged", "still works as before") and the inspector's test already passes before the change. Such a test is a keep: the inspector lists its criterion id in `holdout/keeps.json`, and it must hold before and after. An unlisted passing test proves nothing and stays `INCONCLUSIVE` |
-| A ticket stops `agent_signin`, or the agent cannot start | The agent's own sign-in is missing or refused: sign in with its tool (`claude auth login`, `codex login`) and `terafactory recover <unit> resume` |
+| A ticket stops `agent_signin`, or the agent cannot start | The agent's own sign-in is missing or refused: on a local run sign in with its tool (`claude auth login`, `codex login`) and `terafactory recover <unit> resume`; on a Team Server save the agent's credential on Connections ([credentials](credentials.md)) |
 
 ## Settings and sign-in
 

@@ -9,7 +9,10 @@ nothing here needs an account with terafactory.
 - Node 20.6 or newer, npm and git.
 - A coding agent you are signed in to: Claude Code (run over its ACP
   adapter, fetched by `npx`) or Codex (`codex app-server`). The agent runs
-  on your own subscription or API key; Terafactory resells no model usage.
+  on its own sign-in (`claude auth login`, `codex login`) or an optional key of
+  yours; Terafactory never signs in for you, and resells no model usage. A
+  missing sign-in shows in Settings and `terafactory doctor` with the vendor's
+  own command. See `credentials.md`.
 - Docker, only for the Team Server in Part 3.
 
 ## Part 1: run the reference project locally
