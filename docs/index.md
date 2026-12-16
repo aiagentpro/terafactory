@@ -16,8 +16,8 @@ the quickstart.
 | Document | What it covers |
 |---|---|
 | [concepts.md](concepts.md) | The words the product uses |
-| [team-journey.md](team-journey.md) | A two-week sprint on terafactory, role by role |
-| [symphony-conformance.md](symphony-conformance.md) | Where terafactory meets and departs from the OpenAI Symphony contract |
+| [team-journey.md](team-journey.md) | A two-week sprint on Terafactory, role by role |
+| [symphony-conformance.md](symphony-conformance.md) | Where Terafactory meets and departs from the OpenAI Symphony contract |
 | [bootstrap-loop.md](bootstrap-loop.md) | How setup proves a project builds and tests |
 
 ## Guides

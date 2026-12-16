@@ -104,7 +104,7 @@ floor:
 ## Any other OIDC provider
 
 The platform's Sign-on tab takes GitHub or one of the three providers
-above. The engine's own floor, which terafactory's team runs for
+above. The engine's own floor, which Terafactory's team runs for
 development, also takes any OIDC provider: set
 `floor.identity.provider: oidc` with its `issuer`, `client_id` and
 `client_secret_env`. Name the ID token claim that lists groups in

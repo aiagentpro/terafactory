@@ -1,7 +1,7 @@
 # Quickstart
 
 From a clone to a first certified change on your own machine, then your
-own project, then the same on a Docker Team Server. terafactory is software you run yourself:
+own project, then the same on a Docker Team Server. Terafactory is software you run yourself:
 nothing here needs an account with terafactory.
 
 ## Before you start
@@ -9,7 +9,7 @@ nothing here needs an account with terafactory.
 - Node 20.6 or newer, npm and git.
 - A coding agent you are signed in to: Claude Code (run over its ACP
   adapter, fetched by `npx`) or Codex (`codex app-server`). The agent runs
-  on your own subscription or API key; terafactory resells no model usage.
+  on your own subscription or API key; Terafactory resells no model usage.
 - Docker, only for the Team Server in Part 3.
 
 ## Part 1: run the reference project locally
@@ -25,7 +25,7 @@ npm install -g ./terafactory-terafactory-*.tgz
 terafactory --help
 ```
 
-To work on terafactory itself, `npm link` from the checkout instead of
+To work on Terafactory itself, `npm link` from the checkout instead of
 installing the tarball, and read `CONTRIBUTING.md`.
 
 Without a global install (no permission to write where npm's global
@@ -107,7 +107,7 @@ writes a plan, a backlog of stories whose first is a walking skeleton, and
 nothing is built until a person approves the plan.
 
 Describe the product is offered only while the repository has no code (docs
-and terafactory's own files do not count) or when the project was started
+and Terafactory's own files do not count) or when the project was started
 from an idea. A repository that has code takes work through **Add work**, its
 Backlog, or a ticket in its tracker instead. The equivalents outside the
 browser:
@@ -227,7 +227,7 @@ use a sandbox. No repair can fix a missing program on a host, so none is tried.
 `terafactory install` and `terafactory init` write `agentic.config.yaml`,
 `WORKFLOW.md`, `AGENTS.memory.md`, `.env.example.tera` and `.gitignore` entries,
 and create `AGENTS.md` only when there is none. An `AGENTS.md` you already have
-is never edited: the block terafactory would add is printed for you to paste.
+is never edited: the block Terafactory would add is printed for you to paste.
 Neither makes a `renovate.json` or an empty decisions folder under `docs`.
 
 Known limits for existing projects (see the README's tested stacks): a project

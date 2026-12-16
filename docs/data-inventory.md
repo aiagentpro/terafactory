@@ -1,6 +1,6 @@
 # Data inventory: provenance and telemetry
 
-FR-REG-06. Every field terafactory records about how a change was
+FR-REG-06. Every field Terafactory records about how a change was
 made (the session provenance record, `factory/schema/contracts/provenance.schema.yaml`)
 and every field that can leave a repository as shared telemetry
 (`factory/schema/contracts/telemetry.schema.yaml`), with its purpose,
@@ -8,7 +8,7 @@ whether it is personal data, the lawful basis for processing it, where it
 is kept and for how long. `tests/schema/data-inventory.test.ts` fails when a
 field is added to either schema without a row here.
 
-You run terafactory, so you are the controller of everything below and it
+You run Terafactory, so you are the controller of everything below and it
 stays in the stores below. The repository itself receives only the factory's branches, pull
 requests and its records branch. The run-directory paths below are where
 the engine keeps each record inside the project's checkout on the
@@ -59,7 +59,7 @@ made, for supply-chain integrity, audit and incident response.
 | `completeness` | Whether the loop saw the whole session or it was reconstructed | No | |
 | `agent.id` | Which agent made the change | No | |
 | `agent.version` | Its version | No | |
-| `agent.protocol` | How terafactory talked to it | No | |
+| `agent.protocol` | How Terafactory talked to it | No | |
 | `model.provider` | The model's vendor | No | |
 | `model.name` | The model | No | |
 | `model.reasoning_effort` | Its effort setting | No | |

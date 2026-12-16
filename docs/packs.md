@@ -60,7 +60,7 @@ controls:
 
 `id`, `version`, `engine` and `permissions` are required. A pack that fails
 the schema, whose id or version differs from its pin, or that needs another
-terafactory version, is refused at load with a typed `pack.*` failure, and
+Terafactory version, is refused at load with a typed `pack.*` failure, and
 nothing is certified until it is fixed.
 
 A control names what proves it: oracle gates in `checks`, and optionally

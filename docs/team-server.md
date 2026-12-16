@@ -1,6 +1,6 @@
 # Running a Team Server
 
-The Team Server is terafactory for a whole team: one container on one
+The Team Server is Terafactory for a whole team: one container on one
 machine, used from the browser. It runs the floor and the line for one or
 more projects, with the coding agents' command-line programs installed in it
 and everything it keeps on one data volume.

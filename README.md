@@ -1,4 +1,14 @@
-# terafactory
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/terafactory-primary.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/terafactory-inverse.svg">
+    <img src="docs/brand/terafactory-inverse.svg" alt="Terafactory" width="420">
+  </picture>
+</h1>
+
+<p align="center"><strong>An autonomous software factory you run yourself.</strong></p>
+
+<p align="center">
 
 [![ci](https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
@@ -6,7 +16,9 @@
 [![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#status)
 [![Node >=20.6](https://img.shields.io/badge/node-%3E%3D20.6-339933.svg)](package.json)
 
-**An autonomous software factory you run yourself.** terafactory polls a
+</p>
+
+Terafactory polls a
 tracker (GitHub, Jira or Linear), gives each ticket its own workspace, runs
 your coding agent (Claude Code, Codex) in it, publishes the change as a pull
 request, and certifies it with evidence: typed gates, independent holdout
@@ -19,13 +31,13 @@ floor in the browser shows the line, with a view per role.
 stories certified: Backlog, Planned, Building, Testing, Certified. Local
 sign-in, one machine.*
 
-> **Alpha.** terafactory is pre-v1 (`0.1.0-alpha.4`). Read [Status](#status)
+> **Alpha.** Terafactory is pre-v1 (`0.1.0-alpha.4`). Read [Status](#status)
 > and [Known limitations](#known-limitations) for what has been proven
 > against real systems and what has not.
 
 ## Contents
 
-- [Why terafactory, and when not](#why-terafactory-and-when-not)
+- [Why Terafactory, and when not](#why-terafactory-and-when-not)
 - [How it works](#how-it-works)
 - [What you get](#what-you-get)
 - [Quick start](#quick-start)
@@ -41,7 +53,7 @@ sign-in, one machine.*
 - [Community, Contributing, Security and Support](#community)
 - [Licensing](#licensing)
 
-## Why terafactory, and when not
+## Why Terafactory, and when not
 
 ### The problem
 
@@ -50,8 +62,8 @@ change lands nobody can say what was checked, by whom, or under which rules.
 "The tests passed" is a claim in a chat transcript, not a record. The same
 agent that wrote the change also wrote the tests that bless it.
 
-terafactory keeps the agent's strengths and removes the honour system. The
-agent owns the inner loop; terafactory decides what runs where, what proof a
+Terafactory keeps the agent's strengths and removes the honour system. The
+agent owns the inner loop; Terafactory decides what runs where, what proof a
 change must carry, and whether it is certified. `CERTIFIED` is never
 production approval, and certification fails closed: missing, stale,
 tampered or policy-mismatched evidence is refused.
@@ -67,7 +79,7 @@ tampered or policy-mismatched evidence is refused.
 
 ### Do not use it when
 
-- You want a coding agent. terafactory ships none; it drives yours.
+- You want a coding agent. Terafactory ships none; it drives yours.
 - You want a hosted service with no setup. This edition runs on your
   machine or your server; you build the package from a clone.
 - The project has no tests and you will not write any. Certification needs
@@ -102,7 +114,7 @@ flowchart LR
 2. The line gives it a workspace of its own: a detached git worktree on
    branch `tera/<ticket>`, or a container or pod on a runner.
 3. The builder, a session of your agent, changes the code from `WORKFLOW.md`,
-   `AGENTS.md` and the ticket. terafactory ships no agent.
+   `AGENTS.md` and the ticket. Terafactory ships no agent.
 4. The loop publishes through the git adapter, runs the project's checks, and
    feeds any failure back to the same session for the next attempt.
 5. An inspector, a separate agent session, writes holdout tests from the
@@ -415,7 +427,7 @@ is in [docs/troubleshooting.md](docs/troubleshooting.md).
 ## FAQ
 
 Short answers on hosting, agents, safety, what `CERTIFIED` means, verifying a
-certificate without terafactory, adding checks and the licence are in
+certificate without Terafactory, adding checks and the licence are in
 [docs/faq.md](docs/faq.md). Words are defined in [docs/concepts.md](docs/concepts.md).
 
 ## Known limitations
@@ -425,7 +437,7 @@ certificate without terafactory, adding checks and the licence are in
   is judged by its whole check or comes back not assessed. Adding a runner's
   report is a small change per runner but is not done.
 - **Holdout tests by runner.** The inspector's hidden tests need a runner the
-  stack's project already uses and that terafactory knows (vitest, jest,
+  stack's project already uses and that Terafactory knows (vitest, jest,
   mocha, ava, `node --test`, pytest, unittest, `go test`, Cargo, Maven,
   Gradle, rspec, PHPUnit, `dotnet test`). Runs on JavaScript and Ruby here
   were certified on gate-level checks only and labelled self-certified. Ruby
@@ -475,14 +487,14 @@ A two-week sprint, role by role, is in [docs/team-journey.md](docs/team-journey.
 
 ## How it compares
 
-- **A coding agent alone** gives you a change and a transcript. terafactory
+- **A coding agent alone** gives you a change and a transcript. Terafactory
   adds what the agent cannot give itself: tests it never saw, a verdict
   computed from recorded evidence, a signed record per change and a typed
   stop when something is wrong. The agent still does the work. A small
   benchmark against the agent alone, with its limits stated, is in
   [docs/benchmarks/precision-v2.md](docs/benchmarks/precision-v2.md).
 - **CI-only gates** check the commands you wrote, after the change exists.
-  terafactory runs those as gates too (CI check runs are read as evidence)
+  Terafactory runs those as gates too (CI check runs are read as evidence)
   and adds independent acceptance tests, policy read from a trusted ref, and
   a certificate anyone can verify without terafactory.
 - It is not a coding agent, a tracker or a CI system. It sits between them.
@@ -547,7 +559,7 @@ request is accepted.
 
 Report vulnerabilities privately, never in a public issue, through the
 Security tab's "Report a vulnerability"; the process and scope are in
-[SECURITY.md](SECURITY.md). terafactory keeps secrets in the
+[SECURITY.md](SECURITY.md). Terafactory keeps secrets in the
 environment, redacts logs and audit records before they are written, runs
 agents under permission tiers, and keeps routing and certification decisions
 out of anything a change under test can edit.
@@ -564,9 +576,9 @@ alpha: support is best effort.
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Terafactory Enterprise is separate and proprietary**, under its own
   agreement. Nothing in this repository grants rights to it.
-- **Trademarks are not licensed.** The name "terafactory" and its logo are
+- **Trademarks are not licensed.** The name "Terafactory" and its logo are
   not covered by Apache-2.0 (see NOTICE). You may say that your project works
-  with terafactory, but not suggest that it is terafactory or is endorsed by
+  with Terafactory, but not suggest that it is Terafactory or is endorsed by
   it.
 - **Contributions:** outside contributions come under [CLA.md](CLA.md), which
   is accepted through CLA Assistant once that app is enabled (it is not yet).

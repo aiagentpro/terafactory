@@ -23,7 +23,7 @@ network and no repository (`readiness.ts`). So:
 - Whether `main` is green is learned per ticket, from host CI runs.
 
 Listing these as warnings does not help a developer. The loop makes
-terafactory *fix* them, and proves the fix by running the project.
+Terafactory *fix* them, and proves the fix by running the project.
 
 ## 2. Goal and non-goals
 
@@ -247,7 +247,7 @@ Stories are raised outside the loop, so principle G.1 (no approval prompts
 in the loop) holds. A story is a card in kanban.md's Backlog or a ticket
 through the tracker adapter (`tera_tracker_create_issue`; the local `none`
 tracker keeps it as a file); it never enters the factory's active state.
-A finding terafactory applies itself (`no_checks`) is not raised: applying
+A finding Terafactory applies itself (`no_checks`) is not raised: applying
 it is the fix.
 
 When the proof runs on the machine itself (no sandbox), it compares the

@@ -1,6 +1,6 @@
-# Contributing to terafactory
+# Contributing to Terafactory
 
-Thanks for your interest. terafactory is pre-v1 and follows a strict
+Thanks for your interest. Terafactory is pre-v1 and follows a strict
 discipline so the product stays predictable. This guide is what a change
 has to meet.
 
@@ -88,7 +88,7 @@ Commit messages state why, not what.
 
 ## Licence and the agreement
 
-terafactory is Apache-2.0. Outside contributions come under the agreement
+Terafactory is Apache-2.0. Outside contributions come under the agreement
 in `CLA.md`, which you accept through the CLA Assistant check on your first
 pull request; an outside pull request is merged only after that check passes.
 CLA Assistant is not enabled on the repository yet and will be before the

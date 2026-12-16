@@ -12,6 +12,16 @@ repository, 2026-12-15.
 
 ### Changed
 
+- Brand refresh: the floor, README and docs take the Terafactory identity.
+  The floor draws on the brand's ink and paper scale with cyan as its one
+  accent, status colours for state only, square corners, hairline borders,
+  no gradients or shadows, Geist for the interface and JetBrains Mono for
+  identifiers and numbers, both served from the floor itself (no font
+  service is called; the JetBrains Mono licence is in the floor's notices).
+  The wordmark, the `tf` mark and the favicons are in `docs/brand`, not
+  under Apache-2.0 (see its README). The name is "Terafactory" in prose;
+  the command, package and paths stay `terafactory`.
+
 - Contributor and security terms: `SECURITY.md` names GitHub's private
   vulnerability reporting (Security tab, "Report a vulnerability") with
   response targets a single maintainer can keep; `CLA.md` is version 1.0,

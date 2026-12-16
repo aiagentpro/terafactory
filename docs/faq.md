@@ -1,17 +1,17 @@
 # Frequently asked questions
 
-## Is terafactory hosted?
+## Is Terafactory hosted?
 
 No. This repository is software you build and run yourself: on one machine,
 or as a Team Server container you build from the repository. It needs no
-account with terafactory, and the agent runs on your own subscription or API
+account with Terafactory, and the agent runs on your own subscription or API
 key. A hosted service belongs to the commercial edition, Terafactory Enterprise.
 
 ## Which agents does it run?
 
 Claude Code (over ACP) and Codex (the app-server) are proven against the real
 agents. Cline, OpenCode, Kimi Code and DSH can be selected in config but are
-not claimed as proven. terafactory ships no coding agent of its own. See the
+not claimed as proven. Terafactory ships no coding agent of its own. See the
 table in the [README](../README.md#supported-agents-trackers-git-hosts-and-runners).
 
 ## Is it safe to let an agent run unattended?
@@ -35,7 +35,7 @@ policy-mismatched evidence is refused. A certificate says what it did not
 prove too, for example `project_checks: none_required` when a project
 requires no checks of its own.
 
-## Can I check a certificate without terafactory?
+## Can I check a certificate without Terafactory?
 
 Yes. `terafactory certify verify <file> --policy-ref main` needs only the
 certificate and the keyring, and the certificate is an in-toto predicate.
@@ -57,7 +57,7 @@ The ticket stops with a typed HALT that names one recovery (`resume`,
 
 ## Does it send my code or data anywhere?
 
-Not to terafactory: there is no terafactory service in this edition. Your code
+Not to Terafactory: there is no Terafactory service in this edition. Your code
 goes to the git host, tracker and model provider you configure. Telemetry
 sharing is opt-in; every field is listed in [data-inventory.md](data-inventory.md).
 
