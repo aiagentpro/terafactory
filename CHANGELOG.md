@@ -8,10 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 `npm run demo` runs the real loop on the reference project with a scripted
-stand-in for the agent (`examples/demo-spec/scripted-agent/`), reaches a
-signed certificate, verifies it, then edits the certificate and an evidence
+stand-in for the agent (`examples/demo-spec/scripted-agent/`). The builder's
+first attempt passes its own tests and is refused by the inspector's hidden
+ones; the second reaches a signed certificate. It verifies it, then edits the certificate and an evidence
 record and shows verification refuse both. No account, key or model spend;
-about six seconds. CI runs it on every push, and the README leads with it.
+about eight seconds. CI runs it on every push, and the README leads with it.
 
 Credentials wording for the open edition. docs/credentials.md has a
 "Running locally" section (the agent's own sign-in, with each vendor's own

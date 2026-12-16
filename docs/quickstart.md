@@ -11,8 +11,9 @@ npm ci && npm run demo
 ```
 
 This runs the real loop on the reference project with a scripted stand-in for
-the agent: no account, no key, no model spend. It ends at a signed
-certificate, then edits the certificate and a piece of evidence and shows
+the agent: no account, no key, no model spend. The first attempt passes its own
+tests and is refused by the inspector's hidden ones; the second ends at a signed
+certificate. The demo then edits the certificate and a piece of evidence and shows
 verification refuse both. Part 1 below does the same with your own agent.
 
 ## Before you start

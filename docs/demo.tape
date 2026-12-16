@@ -10,7 +10,7 @@ Set Theme "Dracula"
 Set TypingSpeed 40ms
 
 Hide
-Type 'npm() { command npm "$@" 2>&1 | sed "s/@$(hostname)/@demo-host/g"; }'
+Type 'npm() { command npm "$@" 2>&1 | sed -l "s/@$(hostname)/@demo-host/g" | awk "/^==> The certified change/{system(\"sleep 6\")} {print; fflush()}"; }'
 Enter
 Type "clear"
 Enter
@@ -19,4 +19,4 @@ Show
 Type "npm run demo"
 Sleep 600ms
 Enter
-Sleep 14s
+Sleep 20s

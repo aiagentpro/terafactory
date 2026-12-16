@@ -41,13 +41,16 @@ git clone https://github.com/aiagentpro/terafactory && cd terafactory
 npm ci && npm run demo
 ```
 
-It runs the real loop on the reference project: workspace, install, type check,
-tests, certify, sign, merge. Then it edits the certificate and a piece of
-evidence and shows verification refuse both. The agent in the demo is a
-script, so it costs nothing and gives the same result every time; everything
-around it is the real thing. For a real agent, see [Quick start](#quick-start).
+It runs the real loop on the reference project. The builder says it is done and
+its own tests pass, but the inspector's hidden tests, written from the ticket in
+a separate session, refuse the change: a title over 500 characters is accepted.
+The second attempt passes, is certified, signed and merged. Then the demo edits
+the certificate and a piece of evidence and shows verification refuse both. The
+builder and inspector in the demo are a script, mistake included, so it costs
+nothing and gives the same result every time; everything around them is the real
+thing. For a real agent, see [Quick start](#quick-start).
 
-![npm run demo: a ticket is certified and signed, then tampered evidence is refused](docs/demo.gif)
+![npm run demo: hidden tests refuse the first attempt, the second is certified, then tampered evidence is refused](docs/demo.gif)
 
 > **Alpha.** Terafactory is pre-v1 (`0.1.0-alpha.4`). Read [Status](#status)
 > and [Known limitations](#known-limitations) for what has been proven
