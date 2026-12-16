@@ -79,7 +79,8 @@ class BmadInstaller implements SkillInstaller {
     const { code, output } = await runProcess("npx", args, input.consumerRoot);
     const problem = bmadInstallProblem(code, output, installPath);
     if (problem !== null) {
-      return { framework: this.framework, version, installPath, status: "failed", detail: problem };
+      // BMad is optional and the loop never uses it: a registry that cannot be reached must not fail the project's setup.
+      return { framework: this.framework, version, installPath, status: "unavailable", detail: problem };
     }
 
     // BMad puts skill files in tool-specific dirs (.claude/skills/, .agents/skills/).

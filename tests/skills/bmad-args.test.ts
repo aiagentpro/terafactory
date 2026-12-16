@@ -38,3 +38,7 @@ test("a module that is missing after a silent exit 0 is a problem", () => {
 test("a non-zero exit is a problem", () => {
   assert.match(bmadInstallProblem(2, "", "/work/_bmad", BOTH) ?? "", /exited with code 2/);
 });
+
+test("the problem text tells the person BMad is optional, so an install that cannot fetch it is a warning", () => {
+  assert.match(bmadInstallProblem(1, "Installation failed: getaddrinfo ENOTFOUND registry.npmjs.org", "/work/_bmad", () => false) ?? "", /ENOTFOUND[\s\S]*Skill frameworks are optional/);
+});

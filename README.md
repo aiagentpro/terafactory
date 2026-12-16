@@ -439,9 +439,10 @@ certificate without terafactory, adding checks and the licence are in
   approval and is not in force; there is no DCO sign-off requirement yet.
 - **`terafactory install` and BMad.** It also installs BMad, an optional skill
   framework the loop does not use. BMad's `tea` module is fetched from its
-  registry; when that is unreachable the install exits 1 and names the cause
-  (the project files are still written). Run `terafactory init` for the
-  project files alone.
+  registry; when that is unreachable the install warns with the cause, still
+  writes the project files and exits 0. Retry with `terafactory install --only
+  bmad`, leave it out with `terafactory install --skip bmad`, or run
+  `terafactory init` for the project files alone.
 - The package is not published to npm; you build it from a clone.
 
 ## Concepts

@@ -23,7 +23,11 @@ export interface InstallResult {
   readonly framework: string;
   readonly version: string;
   readonly installPath: string;
-  readonly status: "installed" | "already-current" | "failed";
+  /**
+   * "unavailable": an optional framework could not be fetched or installed (the cause is in `detail`);
+   * "skipped": the person asked not to install it. Neither fails an install.
+   */
+  readonly status: "installed" | "already-current" | "failed" | "unavailable" | "skipped";
   readonly detail?: string;
 }
 

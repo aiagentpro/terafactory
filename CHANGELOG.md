@@ -18,6 +18,10 @@ repository, 2026-12-15.
   and Settings read it. A narrative an earlier version wrote into `AGENTS.md` is
   still read as a fallback, and the file wins over it; on a hosted project the
   narrative stays in terafactory's own kept notes, as before.
+- `terafactory install` no longer fails when BMad cannot be fetched: BMad is
+  optional and the loop never uses it, so install warns with the cause and how to
+  retry (`--only bmad`) or skip (`--skip bmad`), still writes the project files and
+  exits 0. `--skip <framework>` is new and repeatable.
 - `terafactory install` and `terafactory init` never edit an existing
   `AGENTS.md`: the block they would add is printed for you to paste. They no
   longer create `renovate.json` or an empty decisions folder under `docs`.
