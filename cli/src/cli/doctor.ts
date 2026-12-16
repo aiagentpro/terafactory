@@ -321,7 +321,7 @@ export async function runDoctor(consumerRoot: string, opts: DoctorOptions = {}):
     ].filter((a) => a !== "none" && a !== "auto"));
     for (const agent of [...agents].sort()) {
       const r = opts.hosted ? agentStatus(consumerRoot, agent) : agentReadiness(agent);
-      checks.push({ name: `agent ${agent}${r.version ? ` (${r.version})` : ""}`, ok: r.ready, ...(r.ready ? {} : { detail: r.fix ?? "not ready" }) });
+      checks.push({ name: `agent ${agent}${r.version ? ` (${r.version})` : ""}`, ok: r.ready, ...(r.ready ? (r.runs_on ? { detail: `runs on ${r.runs_on}` } : {}) : { detail: r.fix ?? "not ready" }) });
     }
     if (agents.size === 0) checks.push({ name: "agent: none chosen", ok: true, advisory: true, detail: `warning: ${NO_AGENT_LINE}` });
   }

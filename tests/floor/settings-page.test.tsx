@@ -15,7 +15,7 @@ import type { AgentCatalog } from "../../cli/src/services/model-catalog.ts";
 import type { ConfigChangeActor } from "../../cli/src/services/config-commit.ts";
 import type { FloorSettings } from "../../cli/src/floor/server.ts";
 import type { AgentReadiness } from "../../cli/src/harness/readiness.ts";
-import { AgentCard, concurrencyText, SettingsForm, SettingsPage } from "../../floor-client/src/components/SettingsPage.tsx";
+import { agentState, AgentCard, concurrencyText, SettingsForm, SettingsPage } from "../../floor-client/src/components/SettingsPage.tsx";
 import { PolicyPanel } from "../../floor-client/src/components/FloorViews.tsx";
 import { withoutEmpty } from "../../floor-client/src/components/PackSettings.tsx";
 import { packOptions } from "../../cli/src/services/settings.ts";
@@ -480,5 +480,13 @@ describe("Settings says when no check of the project's own is required", () => {
     const html = renderToString(<SettingsForm view={{ ...VIEW, no_project_checks: notice }} onSaved={() => undefined} />);
     assert.match(html, /data-no-project-checks[^>]*>No project checks are required: a certificate then proves little\. Run `terafactory bootstrap run`\./);
     assert.doesNotMatch(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /data-no-project-checks/);
+  });
+});
+
+describe("an agent ready on a key in the environment (W15)", () => {
+  it("says it is ready and what it runs on, not that it is not signed in", () => {
+    const a: AgentReadiness = { agent: "claude-code", installed: true, version: "2.1", signedIn: false, ready: true, runs_on: "an Anthropic API key in the environment" };
+    assert.equal(agentState(a), "ready (2.1): runs on an Anthropic API key in the environment");
+    assert.equal(agentState({ ...a, ready: false, runs_on: undefined }), "installed, not signed in");
   });
 });

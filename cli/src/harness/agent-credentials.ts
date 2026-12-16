@@ -283,6 +283,16 @@ export function sessionCredentials(agent: string, stored: StoredCredential, runt
 const CLAUDE_COMPANY_ENV = ["ANTHROPIC_API_KEY", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"] as const;
 
 /**
+ * The credential kind an agent can run on from the process environment alone:
+ * every field it needs set, or the cloud switch of one that takes the account
+ * from the environment. Names only; no value is read out of the answer.
+ */
+export function credentialKindInEnv(agent: string, env: NodeJS.ProcessEnv): CredentialKind | undefined {
+  const set = (name: string): boolean => (env[name] ?? "") !== "";
+  return AGENT_CREDENTIAL_KINDS[agent]?.find((k) => k.fields.filter((f) => !f.optional).every((f) => set(f.name)) || Object.keys(k.fixed ?? {}).some(set));
+}
+
+/**
  * On a Team Server (TERA_SERVER_DATA set), why an agent may not run for the
  * team, or null when it may. Claude Code and Codex there run on a credential
  * the company saved or set for the server, never on one person's plan

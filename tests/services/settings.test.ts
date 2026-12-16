@@ -593,13 +593,47 @@ describe("what gives a project an agent (KT-658)", () => {
 describe("agent readiness (KT-174)", () => {
   const exec = (answers: Record<string, { status: number | null; stdout: string }>) => (bin: string, args: readonly string[]) => answers[`${bin} ${args.join(" ")}`] ?? { status: null, stdout: "" };
   it("reads the vendors' own status commands", () => {
-    assert.deepEqual(agentReadiness("codex", exec({ "codex --version": { status: 0, stdout: "codex-cli 0.154.0\n" }, "codex login status": { status: 0, stdout: "Logged in using ChatGPT\n" } })), { agent: "codex", installed: true, version: "codex-cli 0.154.0", signedIn: true, ready: true });
-    assert.deepEqual(agentReadiness("claude-code", exec({ "claude --version": { status: 0, stdout: "2.1.283 (Claude Code)" }, "claude auth status": { status: 0, stdout: '{ "loggedIn": false }' } })), { agent: "claude-code", installed: true, version: "2.1.283 (Claude Code)", signedIn: false, ready: false, fix: "Sign in: claude auth login", fix_command: "claude auth login" });
+    assert.deepEqual(agentReadiness("codex", exec({ "codex --version": { status: 0, stdout: "codex-cli 0.154.0\n" }, "codex login status": { status: 0, stdout: "Logged in using ChatGPT\n" } }), undefined, {}), { agent: "codex", installed: true, version: "codex-cli 0.154.0", signedIn: true, ready: true });
+    assert.deepEqual(agentReadiness("claude-code", exec({ "claude --version": { status: 0, stdout: "2.1.283 (Claude Code)" }, "claude auth status": { status: 0, stdout: '{ "loggedIn": false }' } }), undefined, {}), { agent: "claude-code", installed: true, version: "2.1.283 (Claude Code)", signedIn: false, ready: false, fix: "Sign in: claude auth login", fix_command: "claude auth login" });
     const missing = agentReadiness("codex", exec({}));
     assert.deepEqual([missing.installed, missing.ready], [false, false]);
     assert.match(missing.fix!, /Install Codex/);
     assert.equal(missing.fix_command, "npm install -g @openai/codex", "the command alone, for Settings to copy (KT-287)");
     assert.equal(agentReadiness("none").ready, true);
+  });
+  it("is ready on a key in the environment with no sign-in, saying which, and never carries the value (W15)", () => {
+    const secret = "TEST_ONLY_sk-ant-never-shown";
+    const claude = exec({ "claude --version": { status: 0, stdout: "2.1.283 (Claude Code)" }, "claude auth status": { status: 0, stdout: '{ "loggedIn": false }' } });
+    const codex = exec({ "codex --version": { status: 0, stdout: "codex-cli 0.154.0\n" }, "codex login status": { status: 1, stdout: "Not logged in\n" } });
+    const byKey = agentReadiness("claude-code", claude, undefined, { ANTHROPIC_API_KEY: secret });
+    assert.deepEqual([byKey.ready, byKey.signedIn, byKey.runs_on, byKey.fix], [true, false, "an Anthropic API key in the environment", undefined]);
+    assert.equal(agentReadiness("claude-code", claude, undefined, { CLAUDE_CODE_USE_BEDROCK: "1" }).runs_on, "an Amazon Bedrock in the environment");
+    assert.equal(agentReadiness("codex", codex, undefined, { OPENAI_API_KEY: secret }).ready, true);
+    assert.equal(agentReadiness("codex", codex, undefined, { AZURE_OPENAI_BASE_URL: "https://x.openai.azure.com/openai/v1", AZURE_OPENAI_API_KEY: secret }).ready, true);
+    assert.equal(agentReadiness("codex", codex, undefined, { AZURE_OPENAI_API_KEY: secret }).ready, false, "a key with no endpoint is not a credential");
+    assert.equal(agentReadiness("claude-code", claude, undefined, { OPENAI_API_KEY: secret, ANTHROPIC_API_KEY: "" }).ready, false, "another agent's key, or an empty one, does not count");
+    assert.equal(agentReadiness("claude-code", claude, undefined, {}).fix, "Sign in: claude auth login");
+    for (const r of [byKey, agentReadiness("codex", codex, undefined, { OPENAI_API_KEY: secret })]) assert.ok(!JSON.stringify(r).includes(secret), "no key value in the answer");
+  });
+  it("is ready locally on a credential saved on Connections, and a Team Server still refuses Codex with none saved (W15)", () => {
+    const r = mkdtempSync(join(tmpdir(), "tera-ready-here-"));
+    const empty = mkdtempSync(join(tmpdir(), "tera-ready-srv-"));
+    try {
+      const notSignedIn = { signedIn: () => ({ agent: "codex", installed: true, version: "1", signedIn: false, ready: false, fix: "Sign in: codex login" }) };
+      const local = { HOME: r, TERA_CREDENTIALS_KEY: randomBytes(32).toString("base64") };
+      const here = agentReadinessHere(r, "codex", local, notSignedIn);
+      assert.deepEqual([here.ready, here.fix], [false, "Sign in: codex login"]);
+      saveCredential(r, "codex", { kind: "openai_api_key", values: { OPENAI_API_KEY: "TEST_ONLY" }, saved_at: "2026-10-28T00:00:00Z", saved_by: "test" }, local);
+      const kept = agentReadinessHere(r, "codex", local, notSignedIn);
+      assert.deepEqual([kept.ready, kept.credential, kept.runs_on, kept.fix], [true, "saved", "the credential saved on Connections", undefined]);
+      assert.ok(!JSON.stringify(kept).includes("TEST_ONLY"));
+      const server = { TERA_SERVER_DATA: empty, OPENAI_API_KEY: "TEST_ONLY", TERA_CREDENTIALS_KEY: randomBytes(32).toString("base64") };
+      const refused = agentReadinessHere(empty, "codex", server, { installed: () => ({ installed: true, version: "1" }) });
+      assert.deepEqual([refused.ready, refused.credential], [false, "missing"], "the environment's key does not serve Codex on a server");
+    } finally {
+      rmSync(r, { recursive: true, force: true });
+      rmSync(empty, { recursive: true, force: true });
+    }
   });
   it("checks one agent Settings offers again, and refuses any other name before running anything (KT-287)", () => {
     const asked: string[] = [];

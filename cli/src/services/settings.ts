@@ -295,10 +295,15 @@ export interface SettingsDeps {
  * saved; the fix names Connections, never a terminal nobody can reach.
  */
 export function agentReadinessHere(consumerRoot: string, agent: string, env: NodeJS.ProcessEnv = process.env, probes: { readonly installed?: typeof agentInstalled; readonly signedIn?: typeof agentReadiness } = {}): AgentReadiness {
-  if (!onServer(env)) return (probes.signedIn ?? agentReadiness)(agent);
+  if (!onServer(env)) {
+    const own = probes.signedIn ? probes.signedIn(agent) : agentReadiness(agent, undefined, undefined, env);
+    if (own.ready || !own.installed || readCredentials(consumerRoot, env).credentials[agent] === undefined) return own;
+    // A credential saved on Connections is what a session runs on, signed in or not.
+    return { agent, installed: true, ...(own.version ? { version: own.version } : {}), signedIn: false, credential: "saved", ready: true, runs_on: "the credential saved on Connections" };
+  }
   const found = (probes.installed ?? agentInstalled)(agent);
   if (!found?.installed) return { agent, installed: false, ready: false, fix: `${agent} is not in this server's image; whoever runs the server adds it` };
-  const saved = readCredentials(consumerRoot).credentials[agent] !== undefined;
+  const saved = readCredentials(consumerRoot, env).credentials[agent] !== undefined;
   const refusal = teamCredentialRefusal(agent, saved, { ...env, TERA_SERVER_DATA: env["TERA_SERVER_DATA"] ?? consumerRoot });
   const version = found.version ? { version: found.version } : {};
   if (refusal) return { agent, installed: true, ...version, credential: "missing", ready: false, fix: `Set ${agent} up on the Agents page with its API key or cloud account` };

@@ -20,6 +20,13 @@ repository, 2026-12-15.
 
 ### Changed
 
+- An agent usable on a key alone is ready: Settings and `terafactory doctor`
+  show Claude Code (`ANTHROPIC_API_KEY`, a `CLAUDE_CODE_USE_*` switch) and
+  Codex (`OPENAI_API_KEY`, the Azure OpenAI endpoint and key) as ready with
+  no sign-in when the variable is set, or a credential is saved on
+  Connections, saying what it runs on and never reading a key's value or
+  asking the provider. A Team Server still refuses Codex and Claude Code with
+  no saved credential.
 - Brand refresh: the floor, README and docs take the Terafactory identity.
   The floor draws on the brand's ink and paper scale with cyan as its one
   accent, status colours for state only, square corners, hairline borders,
