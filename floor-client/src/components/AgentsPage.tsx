@@ -34,7 +34,7 @@ function Cell({ stat, routed, needed, minSamples }: { stat: Stat | undefined; ro
           <strong>{stat.sample_size === 0 ? "None built" : `Certified ${stat.certified} of ${stat.sample_size}`}</strong>
           {stat.sample_size > 0 && <span class="muted" {...(stat.usd_source === null && stat.certified > 0 ? { title: "Set factory.rate_card in agentic.config.yaml to price tokens this agent reports without dollars" } : {})}>{stat.cost_per_certified_usd === null ? "None certified yet" : stat.usd_source === null ? "Cost not reported: set a rate card" : `${money(stat.cost_per_certified_usd)} per certified change${stat.usd_source === "rate_card" ? ", priced" : ""}`}</span>}
           {stat.median_minutes_to_certified !== null && <span class="muted">{`${minutesText(stat.median_minutes_to_certified)} median per certified change`}</span>}
-          {stat.sample_size > 0 && <span class="muted">{stat.sample_size >= minSamples ? `First attempt: ${percent(stat.first_pass_rate)}` : `Too few tickets to rate (${stat.sample_size})`}</span>}
+          {stat.sample_size >= minSamples && <span class="muted">{`First attempt: ${percent(stat.first_pass_rate)}`}</span>}
           {stat.platform_halts > 0 && <span class="muted">{`${stat.platform_halts} stopped by the platform, not counted`}</span>}
         </>
         : "Not recorded yet"}
@@ -53,6 +53,7 @@ const PAD = 16;
 function CostChart({ view }: { view: AgentsView }): JSX.Element {
   const points = view.daily.filter((d) => d.cost_per_certified_usd !== null);
   if (points.length === 0) return <p class="empty-note">Not recorded yet.</p>;
+  if (points.length === 1) return <p class="muted agents__oneday">{`The daily chart starts with a second day of certified changes. So far: ${points[0]!.day}, ${money(points[0]!.cost_per_certified_usd!)}.`}</p>;
   const days = view.daily.map((d) => d.day);
   const max = Math.max(...points.map((p) => p.cost_per_certified_usd!));
   const x = (day: string): number => PAD + (days.length === 1 ? 0 : (days.indexOf(day) / (days.length - 1)) * (CHART_W - 2 * PAD));
@@ -108,6 +109,10 @@ export function AgentsBody({ state, view }: { state: FactoryState; view: AgentsV
   const routedTo = (kind: string): string | undefined => (view.routing.preferred[kind] === undefined ? undefined : agentOfKey(view.routing.preferred[kind]!));
   const neededBy = (kind: string, agent: string): number => Object.entries(view.routing.samples_needed[kind] ?? {}).filter(([key]) => agentOfKey(key) === agent).reduce((sum, [, n]) => sum + n, 0);
   const minSamples = view.routing.min_samples;
+  // With one kind of work its column is the all-work column: shown once, not twice.
+  const oneKind = view.kinds.length === 1;
+  // Said once under the agent, not in every cell that has too few tickets for a first-attempt rate.
+  const unrated = (agent: string): boolean => [...view.by_agent.overall, ...view.by_agent.statistics].some((s) => s.agent === agent && s.sample_size > 0 && s.sample_size < minSamples);
   const cost = state.throughput.cost_per_certified_change_usd;
   const week = state.throughput.weekly;
   const change = weekChangeText(week?.current.cost_per_certified_change_usd ?? null, week?.previous.cost_per_certified_change_usd ?? null);
@@ -137,17 +142,18 @@ export function AgentsBody({ state, view }: { state: FactoryState; view: AgentsV
           </header>
           {agents.length === 0 ? <p class="empty-note">Not recorded yet: no agent has worked a unit in this window.</p> : (
             <table class="agents__table">
-              <thead><tr><th scope="col">Agent</th><th scope="col">Built, all work</th>{view.kinds.map((k) => <th key={k} scope="col">{k}</th>)}<th scope="col">Inspected</th></tr></thead>
+              <thead><tr><th scope="col">Agent</th>{!oneKind && <th scope="col">Built, all work</th>}{view.kinds.map((k) => <th key={k} scope="col">{oneKind ? `Built, all work (${k})` : k}</th>)}<th scope="col">Inspected</th></tr></thead>
               <tbody>
                 {agents.map((agent) => (
                   <tr key={agent}>
                     <th scope="row">
                       <span class="agents__who"><AgentBadge agent={agent} size={28} /><span><strong>{agent}</strong>{(state.agents?.[agent]?.units_working ?? 0) > 0 && <span class="muted">{`${state.agents?.[agent]?.units_working} working`}</span>}</span></span>
+                      {unrated(agent) && <span class="muted agents__unrated">{`Too few tickets for a first-attempt rate yet (it shows from ${minSamples})`}</span>}
                       {models(agent).length > 0 && <ul class="agents__models">{models(agent).map((m) => <li key={m.candidate}><span class="mono">{modelName(m)}</span><span class="muted">{` certified ${m.certified} of ${m.sample_size}`}</span></li>)}</ul>}
                     </th>
-                    <td><Cell stat={view.by_agent.overall.find((s) => s.agent === agent)} routed={false} minSamples={minSamples} /></td>
-                    {view.kinds.map((k) => <td key={k}><Cell stat={view.by_agent.statistics.find((s) => s.agent === agent && s.ticket_class === k)} routed={routedTo(k) === agent} needed={neededBy(k, agent)} minSamples={minSamples} /></td>)}
-                    <td>{inspected(agent)}</td>
+                    {!oneKind && <td data-label="Built, all work"><Cell stat={view.by_agent.overall.find((s) => s.agent === agent)} routed={false} minSamples={minSamples} /></td>}
+                    {view.kinds.map((k) => <td key={k} data-label={oneKind ? `Built, all work (${k})` : k}><Cell stat={view.by_agent.statistics.find((s) => s.agent === agent && s.ticket_class === k)} routed={routedTo(k) === agent} needed={neededBy(k, agent)} minSamples={minSamples} /></td>)}
+                    <td data-label="Inspected">{inspected(agent)}</td>
                   </tr>
                 ))}
               </tbody>

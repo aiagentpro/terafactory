@@ -487,6 +487,6 @@ describe("an agent ready on a key in the environment (W15)", () => {
   it("says it is ready and what it runs on, not that it is not signed in", () => {
     const a: AgentReadiness = { agent: "claude-code", installed: true, version: "2.1", signedIn: false, ready: true, runs_on: "an Anthropic API key in the environment" };
     assert.equal(agentState(a), "ready (2.1): runs on an Anthropic API key in the environment");
-    assert.equal(agentState({ ...a, ready: false, runs_on: undefined }), "installed, not signed in");
+    assert.equal(agentState({ agent: a.agent, installed: true, signedIn: false, ready: false }), "installed, not signed in");
   });
 });

@@ -647,7 +647,7 @@ a.pill { text-decoration: none; }
 
 /* Agents (canvas "Agents"). */
 .agents { padding: 24px 24px 32px; display: flex; flex-direction: column; gap: 20px; }
-.agents__top { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 28px; align-items: end; }
+.agents__top { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 28px; align-items: start; }
 .agents__intro h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
 .agents__intro p { margin: 0; max-width: 68ch; font-size: 15.5px; line-height: 1.5; color: var(--text-2); }
 .agents__cost { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); }
@@ -671,7 +671,20 @@ a.pill { text-decoration: none; }
 .agents__cell strong { font-size: 19px; }
 .agents__cell--empty { color: var(--text-3); border-style: dashed; background: transparent; }
 .agents__note { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
-@media (max-width: 1279px) { .agents__top, .agents__grid { grid-template-columns: 1fr; } .agents__table { display: block; overflow-x: auto; } }
+@media (max-width: 1279px) { .agents__top, .agents__grid { grid-template-columns: minmax(0, 1fr); } .agents__table { display: block; overflow-x: auto; } }
+.agents__unrated { display: block; margin: 8px 0 0 38px; font-size: 12px; font-weight: 400; text-align: left; }
+.agents__oneday { margin: 6px 0 0; font-size: 13px; }
+/* On a phone each agent is a block and each cell names its column, instead of a table wider than the screen. */
+@media (max-width: 720px) {
+  .agents { padding: 16px 16px 24px; }
+  .agents__table, .agents__table tbody, .agents__table tr, .agents__table th, .agents__table td { display: block; }
+  .agents__table { overflow-x: visible; border-spacing: 0; }
+  .agents__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .agents__table tr { padding: 12px 0; border-top: 1px solid var(--line); }
+  .agents__table td { padding: 6px 0 0; }
+  .agents__table td::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; color: var(--text-3); }
+  .agents__unrated, .agents__models { margin-left: 0; }
+}
 .view-facts dd { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .rail__bar { margin-top: 3px; }
 /* At the canvas width the header fits one row, as drawn; it still wraps rather than overflow. */

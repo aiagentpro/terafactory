@@ -20,6 +20,12 @@ repository, 2026-12-15.
 
 ### Changed
 
+- The Agents view: the heading and the cost card start at the top in one row
+  (the heading no longer sits low beside a card with an empty chart), a
+  single day of cost is a sentence rather than a blank chart, "too few
+  tickets for a first-attempt rate" is said once under each agent rather
+  than in every cell, one kind of work shows one column rather than two
+  identical ones, and on a phone each agent is a block with labelled cells.
 - An agent usable on a key alone is ready: Settings and `terafactory doctor`
   show Claude Code (`ANTHROPIC_API_KEY`, a `CLAUDE_CODE_USE_*` switch) and
   Codex (`OPENAI_API_KEY`, the Azure OpenAI endpoint and key) as ready with
