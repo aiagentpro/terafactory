@@ -122,8 +122,8 @@ describe("Tickets at once on Settings (KT-227)", () => {
     assert.match(ready(both), /data-fallback="ready">If an agent's account hits its usage limit, its ticket goes to another agent that is ready: codex\./);
     assert.match(ready(VIEW.agents.map((a) => ({ ...a, ready: a.agent === "claude-code" }))), /data-fallback="none">No other agent is ready/);
     assert.match(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /<label for="settings-concurrent">Tickets at once<\/label>/);
-    // The codebase narrative: what AGENTS.md holds, and the agent's draft for a person to approve.
-    assert.match(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /<h2 id="settings-repository">This repository<\/h2>[\s\S]*AGENTS\.md holds no codebase narrative yet\.[\s\S]*Ask the agent to draft the narrative/);
+    // The codebase narrative: what terafactory keeps, and the agent's draft for a person to approve.
+    assert.match(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /<h2 id="settings-repository">This repository<\/h2>[\s\S]*No codebase narrative is kept yet\.[\s\S]*Ask the agent to draft the narrative/);
     assert.match(renderToString(<SettingsForm view={{ ...VIEW, narrative: { date: "2026-10-10", base: "abc123abc123", by: "priya" } }} onSaved={() => undefined} />), /was written 2026-10-10 by priya, for base abc123abc123\./);
     // The branch's rules beside the merging switch, when the host gave them.
     assert.doesNotMatch(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /merge would be refused/);

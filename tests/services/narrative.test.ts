@@ -1,6 +1,6 @@
 // the codebase narrative. Setup writes one from the survey alone;
 // the agent drafts a fuller one read-only, validated before a person
-// approves it; AGENTS.md keeps it between fences; the inspector is given
+// approves it; terafactory's own file keeps it between fences; the inspector is given
 // the survey and its test conventions; a prompt adds what merged since.
 
 import { describe, it } from "node:test";
@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
-import { baseRevision, draftNarrative, inspectorBrief, mergedSince, NARRATIVE_FENCE_END, NARRATIVE_FENCE_START, NARRATIVE_HEADINGS, narrativeFromAnswer, narrativeFromSurvey, narrativeSection, readNarrative, writeNarrative } from "../../cli/src/services/narrative.ts";
+import { baseRevision, draftNarrative, inspectorBrief, mergedSince, NARRATIVE_FENCE_START, NARRATIVE_FILE, NARRATIVE_HEADINGS, narrativeFromAnswer, narrativeBlock, narrativeFromSurvey, narrativeSection, readNarrative, readNarrativeFile, withoutNarrative, writeNarrative } from "../../cli/src/services/narrative.ts";
 import { findGuidance, mapRepository, surveyMarkdown } from "../../cli/src/services/repo-survey.ts";
 import { NoneHarnessClient } from "../../cli/src/harness/none-client.ts";
 import type { HarnessClient } from "../../cli/src/harness/harness-client.ts";
@@ -90,35 +90,54 @@ describe("the codebase narrative (KT-406)", () => {
       assert.match(prompt, /[0-9a-f]{7} \d{4}-\d{2}-\d{2} init/, "recent history is in the prompt");
       assert.match(prompt, /Do not change any file and do not\s+run anything/);
       const refused = await draftNarrative(r.root, { harness: scripted("I could not tell."), agent: "codex", base: "main", skill: SKILL, map: mapRepository(r.root), guidance: [] });
-      assert.deepEqual(refused, { ok: false, detail: 'codex answered with a narrative without "What it is", "Modules and boundaries", "How it runs and is deployed", "Test conventions", "What the current base contains"; ask again, or write the narrative in AGENTS.md by hand' });
+      assert.deepEqual(refused, { ok: false, detail: 'codex answered with a narrative without "What it is", "Modules and boundaries", "How it runs and is deployed", "Test conventions", "What the current base contains"; ask again, or write the narrative in .terafactory-narrative.md by hand' });
     } finally {
       r.cleanup();
     }
   });
 
-  it("is kept in AGENTS.md between fences after the survey, replaces an earlier one and the init placeholder, and reads back with its date, base and author", () => {
+  it("is kept in terafactory's own file, replaced when approved again, and never written into AGENTS.md", () => {
     const r = repo();
     try {
       const survey = surveyMarkdown(mapRepository(r.root), []);
-      writeFileSync(join(r.root, "AGENTS.md"), `# AGENTS.md — t\n\n## Project conventions\n\n<!-- conventions -->\n\n## Architecture notes\n\n<!-- Fill in as the project grows. Terafactory agents read this at every phase. -->\n\n${survey}\n\n## Keep this\n\nA person's own section.\n`);
+      const team = `# AGENTS.md — t\n\n## Architecture notes\n\n<!-- Fill in as the project grows. Terafactory agents read this at every phase. -->\n\n${survey}\n\n## Keep this\n\nA person's own section.\n`;
+      writeFileSync(join(r.root, "AGENTS.md"), team);
       writeNarrative(r.root, GOOD, META);
-      const md = readFileSync(join(r.root, "AGENTS.md"), "utf8");
-      assert.doesNotMatch(md, /Architecture notes/, "the placeholder goes: the narrative is the architecture note");
-      assert.match(md, /terafactory:repository:end -->\n\n<!-- terafactory:narrative:start -->\n## About this codebase \(written 2026-10-10, base abc123abc123, by the survey\)\n\n### What it is/);
-      assert.match(md, /<!-- terafactory:narrative:end -->\n\n## Keep this\n\nA person's own section\.\n$/, "what was there stays where it was");
-      assert.deepEqual(readNarrative(md), { meta: META, body: GOOD });
+      assert.equal(readFileSync(join(r.root, "AGENTS.md"), "utf8"), team, "the team's AGENTS.md is byte for byte what it was");
+      const file = readFileSync(join(r.root, NARRATIVE_FILE), "utf8");
+      assert.match(file, /^<!-- terafactory:narrative:start -->\n## About this codebase \(written 2026-10-10, base abc123abc123, by the survey\)\n\n### What it is/);
+      assert.deepEqual(readNarrative(file), { meta: META, body: GOOD });
       writeNarrative(r.root, GOOD.replace("A billing API.", "A billing API for merchants."), { ...META, by: "priya" });
-      const again = readFileSync(join(r.root, "AGENTS.md"), "utf8");
+      const again = readNarrativeFile(r.root);
       assert.equal(again.split(NARRATIVE_FENCE_START).length, 2, "one narrative, replaced");
-      assert.equal(again.split(NARRATIVE_FENCE_END).length, 2);
       assert.deepEqual(readNarrative(again)?.meta, { ...META, by: "priya" });
       assert.match(again, /A billing API for merchants\./);
+      assert.equal(readFileSync(join(r.root, "AGENTS.md"), "utf8"), team);
       assert.equal(readNarrative("# AGENTS.md\n\nnothing\n"), null);
       assert.equal(narrativeSection(GOOD, "### Test conventions"), "pytest under `tests/`, one file per module; the database comes from the `db` fixture.");
       assert.equal(narrativeSection(GOOD, "### What the current base contains"), "Invoices and refunds.");
       rmSync(join(r.root, "AGENTS.md"));
       writeNarrative(r.root, GOOD, META);
-      assert.ok(existsSync(join(r.root, "AGENTS.md")), "an AGENTS.md is made when there is none");
+      assert.ok(!existsSync(join(r.root, "AGENTS.md")), "no AGENTS.md is made either");
+      assert.equal(readNarrativeFile(join(r.root, "nowhere")), "", "no file, no narrative");
+    } finally {
+      r.cleanup();
+    }
+  });
+
+  it("still reads a narrative an earlier version wrote into AGENTS.md, and the file wins over it", () => {
+    const r = repo();
+    try {
+      const old = `# A\n\n${narrativeBlock("### What it is\n\nOld.\n\n### Test conventions\n\nold tests", META)}\n\n## Mine\n`;
+      assert.equal(readNarrative(old)?.body.startsWith("### What it is\n\nOld."), true);
+      assert.match(inspectorBrief(old), /How its tests are written:\nold tests/);
+      writeNarrative(r.root, GOOD, META);
+      assert.match(inspectorBrief(old, readNarrativeFile(r.root)), /How its tests are written:\npytest under/, "the file wins");
+      assert.doesNotMatch(inspectorBrief(old, readNarrativeFile(r.root)), /old tests/);
+      const left = withoutNarrative(old);
+      assert.doesNotMatch(left, /Old\./);
+      assert.match(left, /## Mine/);
+      assert.equal(withoutNarrative("# plain\n"), "# plain\n");
     } finally {
       r.cleanup();
     }
@@ -129,7 +148,7 @@ describe("the codebase narrative (KT-406)", () => {
     try {
       writeFileSync(join(r.root, "AGENTS.md"), `# A\n\n${surveyMarkdown(mapRepository(r.root), [])}\n`);
       writeNarrative(r.root, GOOD, META);
-      const brief = inspectorBrief(readFileSync(join(r.root, "AGENTS.md"), "utf8"));
+      const brief = inspectorBrief(readFileSync(join(r.root, "AGENTS.md"), "utf8"), readNarrativeFile(r.root));
       assert.match(brief, /^What the repository is, as setup found it:\n- Root: python, poetry; tests with pytest\n/);
       assert.match(brief, /\n\nHow its tests are written:\npytest under `tests\/`, one file per module; the database comes from the `db` fixture\.$/);
       assert.equal(inspectorBrief("# AGENTS.md\n"), "Nothing is recorded of the repository yet: read AGENTS.md and its existing tests.");

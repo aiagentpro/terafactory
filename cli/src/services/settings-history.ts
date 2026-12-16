@@ -15,6 +15,7 @@ import { RunRegistry } from "../loop/run-registry.ts";
 import type { Writer } from "../loop/state-machine.ts";
 import { newTraceId, runtimeDir } from "../runtime/runtime-state.ts";
 import { notesFromAgentsMd } from "./agent-notes.ts";
+import { readNarrativeFile } from "./narrative.ts";
 
 const SETTINGS_WRITER: Writer = { kind: "system", component: "settings" };
 // Local git on the checkout; 30s covers a cold repository.
@@ -91,7 +92,8 @@ export function keepRepositoryFiles(checkout: string, env: NodeJS.ProcessEnv = p
   }
   if (!existsSync(managedFilePath(checkout, "AGENTS.md", env))) {
     const own = join(checkout, "AGENTS.md");
-    recordManagedFile(checkout, "AGENTS.md", notesFromAgentsMd(existsSync(own) ? readFileSync(own, "utf8") : ""), "terafactory's notes on the repository", undefined, env);
+    // The narrative setup wrote beside the repository's files is taken in with the survey and promoted lessons.
+    recordManagedFile(checkout, "AGENTS.md", notesFromAgentsMd(`${existsSync(own) ? readFileSync(own, "utf8") : ""}\n${readNarrativeFile(checkout)}`), "terafactory's notes on the repository", undefined, env);
   }
 }
 

@@ -96,7 +96,7 @@ describe("Settings (KT-174)", () => {
       assert.deepEqual([view.base, view.can_commit], ["main", true]);
       assert.deepEqual([view.merge_rules, view.merge_rules_words], [null, null], "the host was not asked: nothing shown beside the switch");
       assert.deepEqual(view.repository_facts, [], "no container, deploy or example-environment file: nothing to say (KT-401)");
-      assert.equal(view.narrative, null, "AGENTS.md holds no narrative yet (KT-406)");
+      assert.equal(view.narrative, null, "no narrative is kept yet (KT-406)");
       assert.deepEqual(view.isolation, { level: "none", why: "Sessions run on this machine, under the permission tiers, with no sandbox." }, "the local runner: no sandbox, said with why (KT-462)");
       writeNarrative(r.root, "### What it is\n\nA demo.", { date: "2026-10-10", base: "abc123abc123", by: "the survey" });
       assert.deepEqual(describeSettings(r.root, await loadConfig(r.root, ROOT), { readiness: (a) => ready(a), runnerBin: () => true }).narrative, { date: "2026-10-10", base: "abc123abc123", by: "the survey" });

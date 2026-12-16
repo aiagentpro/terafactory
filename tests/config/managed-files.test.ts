@@ -126,7 +126,7 @@ describe("a hosted project's workflow and notes are kept with its settings (KT-4
 });
 
 describe("off the platform terafactory's notes stay in AGENTS.md", () => {
-  it("writes the repository's own files, as before", () => {
+  it("writes the repository's own files; the narrative goes to terafactory's own file", () => {
     const root = mkdtempSync(join(tmpdir(), "tera-unmanaged-"));
     const saved = process.env["TERA_PLATFORM_DATA"];
     delete process.env["TERA_PLATFORM_DATA"];
@@ -134,7 +134,8 @@ describe("off the platform terafactory's notes stay in AGENTS.md", () => {
       assert.equal(managedFilePath(root, "AGENTS.md"), join(root, "AGENTS.md"));
       assert.equal(readAgentNotes(root), null);
       writeNarrative(root, "### What it is\n\nA tool.", { date: "2026-10-11", base: "abc", by: "the survey" });
-      assert.match(readFileSync(join(root, "AGENTS.md"), "utf8"), /A tool\./);
+      assert.match(readFileSync(join(root, ".terafactory-narrative.md"), "utf8"), /A tool\./);
+      assert.ok(!existsSync(join(root, "AGENTS.md")), "the narrative is never written into AGENTS.md");
     } finally {
       if (saved !== undefined) process.env["TERA_PLATFORM_DATA"] = saved;
       rmSync(root, { recursive: true, force: true });

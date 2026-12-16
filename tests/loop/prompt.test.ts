@@ -195,6 +195,28 @@ describe("assemblePrompt — the agent's planning context (FR-PLAN-01)", () => {
   });
 });
 
+describe("the prompt gives terafactory's own narrative file", () => {
+  it("gives the file in place of a narrative an earlier version wrote into AGENTS.md, and what merged since it", async () => {
+    await withWorktree(async (worktree) => {
+      const git = (...args: string[]) => spawnSync("git", ["-c", "user.email=ci@test", "-c", "user.name=CI", ...args], { cwd: worktree, encoding: "utf8" }).stdout.trim();
+      git("init", "-q", "-b", "main");
+      git("commit", "-q", "--allow-empty", "-m", "base");
+      const base = git("rev-parse", "--short=12", "HEAD");
+      const block = (who: string, text: string) => `<!-- terafactory:narrative:start -->\n## About this codebase (written 2026-10-01, base ${base}, by ${who})\n\n### What it is\n\n${text}\n<!-- terafactory:narrative:end -->\n`;
+      writeFileSync(join(worktree, "AGENTS.md"), `# Agents\n\n${block("old", "FROM THE OLD AGENTS FILE")}`);
+      writeFileSync(join(worktree, ".terafactory-narrative.md"), block("priya", "FROM THE NARRATIVE FILE"));
+      git("add", "-A");
+      git("commit", "-q", "-m", "narrative");
+      const prompt = assemblePrompt({ ...input(worktree), attempt: 1 });
+      assert.match(prompt, /FROM THE NARRATIVE FILE/);
+      assert.doesNotMatch(prompt, /FROM THE OLD AGENTS FILE/, "the file wins; the old one is not given twice");
+      assert.match(prompt, /## Merged since the narrative was written \(2026-10-01, base [0-9a-f]{12}\)/);
+      rmSync(join(worktree, ".terafactory-narrative.md"));
+      assert.match(assemblePrompt({ ...input(worktree), attempt: 1 }), /FROM THE OLD AGENTS FILE/, "with no file, an earlier narrative in AGENTS.md is still read");
+    });
+  });
+});
+
 describe("the prompt says what merged since the narrative was written (KT-406)", () => {
   it("lists the commits since the narrative's base after AGENTS.md, and nothing when the narrative is current", async () => {
     await withWorktree(async (worktree) => {

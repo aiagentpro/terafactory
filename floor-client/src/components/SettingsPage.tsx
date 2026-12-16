@@ -97,7 +97,7 @@ function CheckRow({ check, index, required, onRequired, onChange, onRemove }: { 
 }
 
 /** A group of Settings: its name and what it decides on the left, its controls on the right. */
-/** The codebase narrative: what AGENTS.md holds, a draft by the agent for the person to correct, and its approval. */
+/** The codebase narrative: what terafactory keeps, a draft by the agent for the person to correct, and its approval. */
 function NarrativeField({ meta }: { meta: NarrativeMeta | null }): JSX.Element {
   const [state, setState] = useState<{ readonly text: string | null; readonly by: string | null; readonly busy: boolean; readonly note: string | null }>({ text: null, by: null, busy: false, note: null });
   const ask = async (): Promise<void> => {
@@ -113,11 +113,11 @@ function NarrativeField({ meta }: { meta: NarrativeMeta | null }): JSX.Element {
     const r = await approveNarrative(state.text);
     if (!r.ok) return setState({ ...state, busy: false, note: `Not saved: ${r.detail}` });
     if (!r.body.ok) return setState({ ...state, busy: false, note: `Not saved: ${r.body.detail ?? "refused"}` });
-    setState({ text: null, by: null, busy: false, note: r.body.committed ? "Saved into AGENTS.md: every agent session reads it from now on." : "Written into AGENTS.md; commit it with the next policy change." });
+    setState({ text: null, by: null, busy: false, note: r.body.committed ? "Saved in terafactory's own narrative file, never in AGENTS.md: every agent session reads it from now on." : "Written to terafactory's own narrative file, never to AGENTS.md; commit it with the next policy change." });
   };
   return (
     <div class="field">
-      <p class="field__hint">{meta ? `The codebase narrative in AGENTS.md was written ${meta.date} by ${meta.by}, for base ${meta.base}.` : "AGENTS.md holds no codebase narrative yet."}</p>
+      <p class="field__hint">{meta ? `The codebase narrative was written ${meta.date} by ${meta.by}, for base ${meta.base}.` : "No codebase narrative is kept yet."}</p>
       {state.text !== null && (
         <>
           <p class="notice" role="status">{`Drafted by ${state.by}, reading the repository without changing it. Correct what is wrong, then approve: nothing is written before that.`}</p>

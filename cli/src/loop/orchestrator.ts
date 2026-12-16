@@ -96,7 +96,7 @@ import { conflictResolver } from "./conflict-resolution.ts";
 import { syncBaseWithHost } from "./base-sync.ts";
 import { asksToRemove, removalsPath } from "./test-removals.ts";
 import { lessonPath, readLesson, type LessonRead } from "../memory/builder-lesson.ts";
-import { inspectorBrief } from "../services/narrative.ts";
+import { inspectorBrief, NARRATIVE_FILE } from "../services/narrative.ts";
 import { gitTreeView } from "../services/repo-survey.ts";
 import { publishLessons, seedLessons } from "../services/lessons-publish.ts";
 import { limitedAgents, limitUntil, markLimited } from "../routing/agent-limits.ts";
@@ -1169,7 +1169,7 @@ async function dispatchIssue(ctx: DispatchContext, issue: Issue): Promise<Dispat
     // The inspector's session in the unit's sandbox, beside the builder's and apart from it (ADR-092).
     ...(runner.launchAt ? { launchAt: (path: string, command: string, envNames?: readonly string[], secrets?: Readonly<Record<string, string>>) => runner.launchAt!(workspace, path, "inspector", command, envNames, secrets), sandboxed: isolationOf(runner.kind, runner.containerRuntime) !== "none", afterSession: handBack } : {}),
     // What the repository is and how its tests are written, from AGENTS.md as the base holds it.
-    repository: inspectorBrief(baseAgentsMd(repoRoot, config.project.default_base)),
+    repository: inspectorBrief(baseAgentsMd(repoRoot, config.project.default_base), baseNarrativeFile(repoRoot, config.project.default_base)),
     base: config.project.default_base, policyDigest: ctx.policyDigest, registry, rateCard: config.factory.rate_card,
     runner: { kind: runner.kind, isolation: isolationOf(runner.kind, runner.containerRuntime), environmentId: environmentFingerprint(currentEnvironment()) },
     contextProviders: providerIds(inspectorSession), unitContextProviders: providersOf(inspectorSession),
@@ -1788,6 +1788,15 @@ function baseAgentsMd(repoRoot: string, base: string): string {
   if (notes !== null) return notes;
   try {
     return gitTreeView(repoRoot, base).read("AGENTS.md");
+  } catch {
+    return "";
+  }
+}
+
+/** terafactory's narrative file as the base revision holds it, read through git alone; empty when the base has none. */
+function baseNarrativeFile(repoRoot: string, base: string): string {
+  try {
+    return gitTreeView(repoRoot, base).read(NARRATIVE_FILE);
   } catch {
     return "";
   }

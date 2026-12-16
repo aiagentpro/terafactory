@@ -32,7 +32,7 @@ import { defaultModelFor } from "./default-model.ts";
 import { cachedCatalogs } from "./model-catalog.ts";
 import { describeRunners, runnersFor } from "../loop/holdout-runners.ts";
 import { mergeDecision, readMergeRules, type MergeRules } from "./merge-rules.ts";
-import { baseRevision, narrativeFromSurvey, writeNarrative } from "./narrative.ts";
+import { baseRevision, NARRATIVE_FILE, narrativeFromSurvey, writeNarrative } from "./narrative.ts";
 import { findGuidance, mapRepository, projectLanguages, REPOSITORY_FENCE_END, REPOSITORY_FENCE_START, runtimeLines, surveyMarkdown, type GuidanceFile, type RepoMap } from "./repo-survey.ts";
 import { recipeFromConfigText } from "../bootstrap/recipe.ts";
 import { dockerAvailable } from "../runtime/runner/services.ts";
@@ -69,7 +69,7 @@ export class SetupError extends Error {
 }
 
 // What init writes, as the page lists it; the commit holds exactly what init added or changed (see runSetup).
-const WRITES = ["agentic.config.yaml", "WORKFLOW.md", "AGENTS.md", "AGENTS.memory.md", ".gitignore", ".env.example.tera"] as const;
+const WRITES = ["agentic.config.yaml", "WORKFLOW.md", "AGENTS.md", NARRATIVE_FILE, "AGENTS.memory.md", ".gitignore", ".env.example.tera"] as const;
 
 function git(cwd: string, args: readonly string[]): { readonly ok: boolean; readonly out: string } {
   const r = spawnSync("git", args, { cwd, encoding: "utf8", timeout: GIT_TIMEOUT_MS });
@@ -413,7 +413,7 @@ function surveyDecisions(survey: NonNullable<SetupPlan["survey"]>, cwd: string, 
       : { setting: "Its own guidance", value: "none found", why: "no CLAUDE.md, Cursor or Copilot rules, GEMINI.md or CONTRIBUTING.md; AGENTS.md is where to write some" },
     // Whether the project has been run (BOOT.1): setup reads files; only a bootstrap proves they work.
     environmentDecision(cwd, hosted !== undefined),
-    { setting: "Codebase narrative", value: "from the survey, in AGENTS.md", why: "what the repository is, how it runs and how its tests are written, for every agent session and the inspector; ask the agent to draft a fuller one in Settings and approve it there" },
+    { setting: "Codebase narrative", value: `from the survey, in ${NARRATIVE_FILE}`, why: "what the repository is, how it runs and how its tests are written, for every agent session and the inspector; ask the agent to draft a fuller one in Settings and approve it there" },
   ];
 }
 

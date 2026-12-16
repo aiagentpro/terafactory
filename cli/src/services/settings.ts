@@ -11,7 +11,7 @@
 import { spawnSync } from "node:child_process";
 import { mergeAdvice, type MergeRules } from "./merge-rules.ts";
 import { fsView, runtimeLines, runtimeOf } from "./repo-survey.ts";
-import { readNarrative, type NarrativeMeta } from "./narrative.ts";
+import { readNarrative, readNarrativeFile, type NarrativeMeta } from "./narrative.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
 import { join } from "node:path";
@@ -194,7 +194,7 @@ export interface SettingsView {
   readonly suggested_from: string | null;
   /** The default branch's merge rules as the host states them, and what they mean for the merging switch; null when the host was not asked. */
   readonly merge_rules: MergeRules | null;
-  /** The codebase narrative AGENTS.md holds: when, which base and who wrote it; null when none. */
+  /** The codebase narrative terafactory keeps (its own file, else one an earlier version wrote into AGENTS.md): when, which base and who wrote it; null when none. */
   readonly narrative: NarrativeMeta | null;
   /** What the repository's own files say about how it runs and what it talks to, one line each. */
   readonly repository_facts: readonly string[];
@@ -445,7 +445,7 @@ export function describeSettings(consumerRoot: string, config: LoadedConfig, dep
     ...(Object.keys(covered).length > 0 ? { suggested_covered_by: covered } : {}),
     suggested_from: suggested.length > 0 ? detected.source : null,
     merge_rules: deps.mergeRules ?? null,
-    narrative: readNarrative(existsSync(managedFilePath(consumerRoot, "AGENTS.md")) ? readFileSync(managedFilePath(consumerRoot, "AGENTS.md"), "utf8") : "")?.meta ?? null,
+    narrative: (readNarrative(readNarrativeFile(consumerRoot)) ?? readNarrative(existsSync(managedFilePath(consumerRoot, "AGENTS.md")) ? readFileSync(managedFilePath(consumerRoot, "AGENTS.md"), "utf8") : ""))?.meta ?? null,
     repository_facts: runtimeLines(runtimeOf(fsView(consumerRoot))),
     merge_rules_words: deps.mergeRules ? mergeAdvice(deps.mergeRules, config.factory.auto_merge) : null,
     base: defaultBase(consumerRoot),

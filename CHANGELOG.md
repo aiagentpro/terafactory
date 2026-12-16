@@ -12,6 +12,12 @@ repository, 2026-12-15.
 
 ### Changed
 
+- Approving the codebase narrative on the floor writes terafactory's own file,
+  `.terafactory-narrative.md`, and commits it; it never edits `AGENTS.md`. Setup's
+  first narrative goes there too, and the builder prompt, the inspector's brief
+  and Settings read it. A narrative an earlier version wrote into `AGENTS.md` is
+  still read as a fallback, and the file wins over it; on a hosted project the
+  narrative stays in terafactory's own kept notes, as before.
 - `terafactory install` and `terafactory init` never edit an existing
   `AGENTS.md`: the block they would add is printed for you to paste. They no
   longer create `renovate.json` or an empty decisions folder under `docs`.

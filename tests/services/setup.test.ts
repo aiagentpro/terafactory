@@ -45,7 +45,7 @@ describe("setup from the browser (KT-175)", () => {
   it("reads the repository: its name, its branch, what is uncommitted, what setup writes", async () => {
     const r = repo();
     try {
-      assert.deepEqual(setupStatus(r.root), { git: true, configured: false, name: "billing", branch: "trunk", dirty: [], writes: ["agentic.config.yaml", "WORKFLOW.md", "AGENTS.md", "AGENTS.memory.md", ".gitignore", ".env.example.tera"], branches: [] });
+      assert.deepEqual(setupStatus(r.root), { git: true, configured: false, name: "billing", branch: "trunk", dirty: [], writes: ["agentic.config.yaml", "WORKFLOW.md", "AGENTS.md", ".terafactory-narrative.md", "AGENTS.memory.md", ".gitignore", ".env.example.tera"], branches: [] });
     } finally {
       r.cleanup();
     }
@@ -195,7 +195,7 @@ describe("setup decides the defaults it can (KT-188)", () => {
           ["Test report", "ci: junit-xml, uploaded by your CI as terafactory-report-ci"], ["Local checks (optional)", "command.ci"],
           ["Merged by your CI", "ci.yml automerge"], ["Signing", "on"], ["Merging", "by the factory, once certified"], ["Repository", "javascript, javascript in app/"],
           ["Inspection", "every change, by the builder's agent in a separate session"], ["Holdout tests", "javascript (npm) in app/: node:test (`node --test {file}`, run in app/); javascript (npm): node:test (`node --test {file}`)"],
-          ["Its own guidance", "none found"], ["Environment", "proven next"], ["Codebase narrative", "from the survey, in AGENTS.md"],
+          ["Its own guidance", "none found"], ["Environment", "proven next"], ["Codebase narrative", "from the survey, in .terafactory-narrative.md"],
         ]);
         const done = await runSetup(r.root, WHO, undefined, plan);
         assert.equal(done.committed, true);
@@ -227,13 +227,13 @@ describe("setup decides the defaults it can (KT-188)", () => {
         assert.equal(merging.value, "by a person, each certified change");
         assert.match(merging.why, /^dev requires 1 approving review, 2 required checks \(ci, security\): the factory's merge would be refused/);
         assert.deepEqual(plan.decisions.find((d) => d.setting === "Required by dev")?.value, "security", "a required check the CI's gates do not cover is named");
-        assert.equal(plan.decisions.find((d) => d.setting === "Codebase narrative")?.value, "from the survey, in AGENTS.md", "said before anything is written (KT-406)");
+        assert.equal(plan.decisions.find((d) => d.setting === "Codebase narrative")?.value, "from the survey, in .terafactory-narrative.md", "said before anything is written (KT-406)");
         await runSetup(r.root, WHO, undefined, plan);
         assert.equal((await loadConfig(r.root, ROOT)).factory.auto_merge, false);
         // A first narrative from the survey, after the survey block, for every agent session and the inspector.
         const agents = readFileSync(join(r.root, "AGENTS.md"), "utf8");
-        assert.match(agents, /terafactory:repository:end -->\n\n<!-- terafactory:narrative:start -->\n## About this codebase \(written \d{4}-\d{2}-\d{2}, base [0-9a-f]{12}, by the survey\)\n\n### What it is\n\nA repository of javascript \(npm\), javascript in `app\/` \(npm\)\./);
-        assert.doesNotMatch(agents, /Architecture notes/, "the narrative is the architecture note");
+        assert.doesNotMatch(agents, /terafactory:narrative:start/, "the narrative is not written into AGENTS.md");
+        assert.match(readFileSync(join(r.root, ".terafactory-narrative.md"), "utf8"), /^<!-- terafactory:narrative:start -->\n## About this codebase \(written \d{4}-\d{2}-\d{2}, base [0-9a-f]{12}, by the survey\)\n\n### What it is\n\nA repository of javascript \(npm\), javascript in `app\/` \(npm\)\./);
         const open = planSetupDefaults(r.root, ROOT, { readiness: ready, githubSignedIn: () => true, installed: () => true, mergeRules: rulesFromProtection("dev", null, null) });
         assert.deepEqual([open.autoMerge, open.decisions.find((d) => d.setting === "Merging")?.value], [true, "by the factory, once certified"]);
         const unknown = planSetupDefaults(r.root, ROOT, { readiness: ready, githubSignedIn: () => true, installed: () => true, mergeRules: rulesUnknown("dev", null, "no answer") });
@@ -259,7 +259,7 @@ describe("setup decides the defaults it can (KT-188)", () => {
           ["Test report", "ci: junit-xml, once your CI uploads it as terafactory-report-ci"],
           ["Merged by your CI", "ci.yml automerge"], ["Signing", "on"], ["Merging", "by the factory, once certified"], ["Sandbox", "terafactory's own image (Node, git, Python 3)"], ["Repository", "javascript, javascript in app/"],
           ["Inspection", "every change, by the builder's agent in a separate session"], ["Holdout tests", "javascript (npm) in app/: node:test (`node --test {file}`, run in app/); javascript (npm): node:test (`node --test {file}`)"],
-          ["Its own guidance", "none found"], ["Environment", "proven next"], ["Codebase narrative", "from the survey, in AGENTS.md"],
+          ["Its own guidance", "none found"], ["Environment", "proven next"], ["Codebase narrative", "from the survey, in .terafactory-narrative.md"],
         ]);
         assert.match(plan.decisions.find((d) => d.setting === "Agent")!.why, /Connections/);
         assert.doesNotMatch(JSON.stringify(plan.decisions), /this machine|gh auth login|~\/\.config/);
@@ -373,7 +373,7 @@ describe("setup decides the defaults it can (KT-188)", () => {
           ["Merged by your CI", "ci.yml automerge"], ["Left to this machine", "npm i -g pnpm"],
           ["Signing", "on"], ["Merging", "by the factory, once certified"], ["Repository", "javascript, javascript in app/"],
           ["Inspection", "every change, by the builder's agent in a separate session"], ["Holdout tests", "javascript (npm) in app/: node:test (`node --test {file}`, run in app/); javascript (npm): node:test (`node --test {file}`)"],
-          ["Its own guidance", "none found"], ["Environment", "proven next"], ["Codebase narrative", "from the survey, in AGENTS.md"],
+          ["Its own guidance", "none found"], ["Environment", "proven next"], ["Codebase narrative", "from the survey, in .terafactory-narrative.md"],
         ]);
         const done = await runSetup(r.root, WHO, undefined, plan);
         assert.equal(done.committed, true);
