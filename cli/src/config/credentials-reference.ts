@@ -4,6 +4,7 @@
 
 import { GIT_HOST_ENV_REQS, TRACKER_ENV_REQS, type AdapterEnvMap, type EnvVarReq } from "./adapter-env.ts";
 import { AGENT_CREDENTIAL_KINDS } from "../harness/agent-credentials.ts";
+import { agentSignInCheck, signInHint } from "../harness/readiness.ts";
 
 const AGENT_NAMES: Readonly<Record<string, string>> = { "claude-code": "Claude Code", codex: "Codex", opencode: "OpenCode" };
 
@@ -20,13 +21,23 @@ function rows(title: string, map: AdapterEnvMap): string[] {
   return out;
 }
 
+// The check and fix come from the same probes Settings and the doctor run.
+function localAgentRows(): string[] {
+  return Object.keys(AGENT_NAMES).map((agent) => {
+    const check = agentSignInCheck(agent);
+    const fix = (signInHint(agent) ?? "").split(": ").slice(1).join(": ");
+    const extra = agent === "opencode" ? " (adds a provider), or a provider key in the environment" : "";
+    return `| ${AGENT_NAMES[agent]} | ${check ? `\`${check}\`` : "none: its free models need no sign-in"} | ${fix ? `\`${fix}\`${extra}` : ""} |`;
+  });
+}
+
 export function credentialsMarkdown(): string {
   const lines: string[] = [
     "# Credentials",
     "",
     "Every value terafactory asks for, where to get it and the least it needs. This page is generated from the tables the `doctor` and the Connections page read; change those, not this file (`npm run docs:credentials`).",
     "",
-    "On a Team Server you can enter these under **Connections**, which proves they work before saving and keeps them encrypted. The variable names below are the ones the engine reads from its environment.",
+    "On a Team Server the organization enters these under **Connections**, which proves they work before saving and keeps them encrypted. The variable names below are the ones the engine reads from its environment.",
     "",
     "**GitHub on a Team Server** is a GitHub App, entered under Connections on the repositories you choose: no token is needed. The GitHub rows below are the engine's own way in, for local runs.",
     "",
@@ -36,11 +47,31 @@ export function credentialsMarkdown(): string {
     ...rows("Git host", GIT_HOST_ENV_REQS),
     "## Agents",
     "",
-    "Agents run on your organization's own key or cloud account, saved under Connections, Agent credentials; spend is on its bill. A person's subscription sign-in is not used. (Developing the engine on a laptop, the agent's own sign-in works too.)",
+    "### Running locally",
+    "",
+    "A local run (`terafactory run`, `terafactory floor` on one machine) uses the coding agent's own sign-in. Terafactory never signs anyone in, never stores that login and reads no keys from it. It only asks the agent whether it is signed in, with the vendor's own read-only command, and `terafactory doctor` and Settings show the result and the fix.",
+    "",
+    "| Agent | Check | Fix |",
+    "|---|---|---|",
+    ...localAgentRows(),
+    "",
+    "API keys and cloud accounts (the variables in the tables below) are optional on a local run: set them in the environment the run starts from if you prefer one. With no credential saved on a local floor, the session inherits that environment and the agent itself decides between a key and its own login by its vendor's rules; terafactory does not choose. The readiness check looks at the sign-in only, so an agent run on a key alone, with no sign-in, may show as not signed in on Settings. If you do save a credential for an agent on a local floor's Connections page, that session runs on it alone and the other credential variables in the environment are removed from it.",
+    "",
+    "A missing or refused sign-in stops the ticket `agent_signin` (or `agent_limit` when the account refused work), naming the agent and the vendor's own command; sign in, then `terafactory recover <unit> resume`.",
+    "",
+    "### On a Team Server",
+    "",
+    "On a Team Server (`TERA_SERVER_DATA` set) sessions run on a credential your organization saved under **Connections, Agent credentials**: each is tested with its provider before it is saved, and stored encrypted. A session with a saved credential gets that credential and none of the others the server may hold, and its spend is on that account's bill. Claude Code and Codex there are never run on one person's plan sign-in to the server's own CLI: with nothing saved, Claude Code runs only if the server's environment itself sets `ANTHROPIC_API_KEY` or a `CLAUDE_CODE_USE_*` cloud switch, Codex not at all, and Settings says to save one. OpenCode with nothing saved runs its free models. Every agent on a server also needs a model chosen in Settings.",
+    "",
+    "### Vendor terms",
+    "",
+    "Using a vendor's subscription login in automated or shared use is governed by that vendor's terms, which whoever operates Terafactory must check. Terafactory resells no model usage and takes no position on what any vendor's terms permit.",
+    "",
+    "### Keys and cloud accounts",
     "",
   ];
   for (const [agent, kinds] of Object.entries(AGENT_CREDENTIAL_KINDS)) {
-    lines.push(`### ${AGENT_NAMES[agent] ?? agent}`, "", "| Credential | Variables | Where to get it |", "|---|---|---|");
+    lines.push(`#### ${AGENT_NAMES[agent] ?? agent}`, "", "| Credential | Variables | Where to get it |", "|---|---|---|");
     for (const k of kinds) {
       const vars = k.fields.map((f) => `\`${f.name}\`${f.optional ? " (optional)" : ""}`).join(", ");
       lines.push(`| ${k.label} | ${vars} | ${k.help ? `<${k.help.url}> — ${k.help.note}` : ""} |`);

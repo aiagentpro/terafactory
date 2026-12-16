@@ -100,6 +100,12 @@ export const signInHint = (agent: string): string | undefined => {
   return step ? said(step) : undefined;
 };
 
+/** The vendor's read-only sign-in check as a person would type it; undefined for an agent with none. */
+export const agentSignInCheck = (agent: string): string | undefined => {
+  const probe = PROBES[agent];
+  return probe?.status ? `${probe.bin} ${probe.status.join(" ")}` : undefined;
+};
+
 export type Run = (bin: string, args: readonly string[]) => { readonly status: number | null; readonly stdout: string };
 const run: Run = (bin, args) => {
   const r = spawnSync(bin, args, { encoding: "utf8", timeout: PROBE_TIMEOUT_MS });
