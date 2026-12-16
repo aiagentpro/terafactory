@@ -41,6 +41,7 @@ repository, 2026-12-15.
   programs its commands call (Maven, Bundler, ...) are installed. A mismatch is
   a typed `toolchain_mismatch` finding whose fix says to install the tool or
   use a sandbox.
+- Docs: the README's tested stacks table gives each run's result (certified counts, baselines, which were self-certified, toolchain needs) and the cost per change.
 - Docs: the quickstart's existing-project part says `--policy-ref` must be the
   default branch, that bootstrap installs in its own worktree only, and where
   signing fits; the README gains tested stacks, known limitations,

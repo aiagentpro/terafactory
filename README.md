@@ -287,22 +287,27 @@ read from the repository's manifests; per-test report means setup can declare
 a report for the stack's usual runner, so a criterion can name the test that
 proves it (without one the criterion is judged by its whole check, or comes
 back not assessed); holdout means the independent inspector's hidden tests.
+Certified means the ticket's change was certified; self-certified means it
+was certified on gate-level checks, with no independent inspection result
+behind it.
 
-| Stack | Project | Detected | Per-test report | Holdout (independent inspection) | Toolchain notes |
-|---|---|---|---|---|---|
-| Greenfield JavaScript | a CSV-to-JSON tool (`csv2json`), built from a brief on the floor | Node, npm | vitest, jest and `node --test` (JUnit or JSON) | Gate-level checks only in the run; the ticket was self-certified. Three stories were certified (the screenshot above) | Node 20.6 or newer |
-| Brownfield JavaScript | `p-map` | Node, npm; ava as the runner | None for ava: criteria are judged by the whole check | Gate-level checks only; self-certified | A TypeScript project that tests with `node --test` needs Node 22.6 or newer |
-| Python | `python-slugify` | pip or the lockfile's manager, pytest | `--junitxml` via pytest | pytest runner | Installs run in a virtual environment outside the checkout, never the machine's Python; the project's Python version must be installed |
-| Go | `go-humanize` | `go mod download`, `go vet`, `go test` | `go test -v` output (`go-test` format) | `go test` runner | The `go` on the machine must meet `go.mod`'s version |
-| Java (Maven) | `failsafe` | `mvn -B verify` (the wrapper when present) | Surefire and Failsafe JUnit XML, read by glob across modules | Maven Surefire runner (`-Dtest`) | A JDK of the stated version and Maven must be installed; a missing one is a `toolchain_mismatch` finding |
-| Ruby | `colorize` | Bundler, `rake` or rspec | None for minitest | None for minitest (a runner exists for rspec only): gate-level checks, self-certified | Ruby of the stated version and Bundler must be installed |
-| Polyglot | `p-map` and `python-slugify` in one repository | Two workspaces, each with its own install | As each stack above | As each stack above | Each workspace's checks run that workspace's install first |
+| Stack | Project | Result | Detected | Per-test report | Holdout (independent inspection) | Toolchain notes |
+|---|---|---|---|---|---|---|
+| Greenfield JavaScript | a CSV-to-JSON tool (`csv2json`), built from a brief on the floor | 3 certified | Node, npm | vitest, jest and `node --test` (JUnit or JSON) | Gate-level checks only in the run; the tickets were self-certified. A holdout runner exists in code for these runners (vitest, jest, mocha, ava, `node --test`) but was not proven in this run | Node 20.6 or newer |
+| Brownfield JavaScript | `p-map` | 3 certified (PM-1, PM-2, PM-5); PM-3 and PM-4 were halted on purpose | Node, npm; ava as the runner | None for ava: criteria are judged by the whole check | Gate-level checks only; self-certified. A holdout runner for ava exists in code but was not proven in these runs | A TypeScript project that tests with `node --test` needs Node 22.6 or newer |
+| Python | `python-slugify` | Baseline 140/140 tests passing; 3 certified (PY-1, PY-2, PY-3) | pip or the lockfile's manager, pytest | `--junitxml` via pytest | pytest runner. PY-1 and PY-2: the hidden tests were `INCONCLUSIVE` and the tickets were self-certified. PY-3: certified with a signed certificate that verified | Installs run in a virtual environment outside the checkout, never the machine's Python; the project's Python version must be installed |
+| Go | `go-humanize` | Baseline 89/89 tests passing; 2 certified | `go mod download`, `go vet`, `go test` | `go test -v` output (`go-test` format) | `go test` runner; hidden tests `PASS` on both | The `go` on the machine must meet `go.mod`'s version |
+| Java (Maven) | `failsafe` | 2 certified (JV-1 self-certified, JV-2 inspected) | `mvn -B verify` (the wrapper when present) | Surefire and Failsafe JUnit XML, read by glob across modules | Maven Surefire runner (`-Dtest`); used for JV-2 | A JDK of the stated version and Maven must be installed (Maven had to be installed on the test machine); a missing one is a `toolchain_mismatch` finding. A second project, `vavr`, needs JDK 21 and was not completed |
+| Ruby | `colorize` | 2 certified, both self-certified | Bundler, `rake` or rspec | None for minitest | None for minitest (a runner exists for rspec only): gate-level checks, no per-test report | Ruby of the stated version and Bundler must be installed |
+| Polyglot | `p-map` and `python-slugify` in one repository | 2 certified (PM-1, PS-1); PM-1 self-certified | Two workspaces, each with its own install | As each stack above | As each stack above | Each workspace's checks run that workspace's install first |
+
+Each certified change cost about $0.07 to $0.17 in model use.
 
 Not proven by these runs, and so not claimed: the **sandbox path** (gVisor or
 container runners with the egress proxy) was not exercised; every run was on
-the host. Per-run counts (baseline test totals, tickets certified per stack)
-are not published here because the run logs are not part of this repository.
-A stack not in the table may work; nothing here says it does.
+the host. These are single runs by the maintainer on one machine; they show
+that the loop worked end to end on each stack, not how often it does. A stack
+not in the table may work; nothing here says it does.
 
 ## Supported agents, trackers, git hosts and runners
 
