@@ -67,7 +67,8 @@
     "build:floor:open": "node --import tsx scripts/build-floor.ts",
     "notices": "node --import tsx scripts/third-party-notices.ts",
     "try": "bash scripts/try-local.sh",
-    "try:proof": "bash scripts/check-proof.sh"
+    "try:proof": "bash scripts/check-proof.sh",
+    "demo": "bash scripts/demo.sh"
   },
   "dependencies": {
     "ajv": "^8.17.1",

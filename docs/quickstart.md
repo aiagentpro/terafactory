@@ -4,6 +4,17 @@ From a clone to a first certified change on your own machine, then your
 own project, then the same on a Docker Team Server. Terafactory is software you run yourself:
 nothing here needs an account with terafactory.
 
+## The one-minute version
+
+```bash
+npm ci && npm run demo
+```
+
+This runs the real loop on the reference project with a scripted stand-in for
+the agent: no account, no key, no model spend. It ends at a signed
+certificate, then edits the certificate and a piece of evidence and shows
+verification refuse both. Part 1 below does the same with your own agent.
+
 ## Before you start
 
 - Node 20.6 or newer, npm and git.

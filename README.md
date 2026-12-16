@@ -32,6 +32,23 @@ of each agent: DEMO-1 by Claude Code, DEMO-2 by Codex, DEMO-3 by OpenCode
 (two attempts). Each was certified and merged. Local sign-in, one machine.
 Details under [Works with your agent](#works-with-your-agent).*
 
+## Try it in one minute
+
+No account, no API key, no model spend. Needs Node 20.6+ and git.
+
+```bash
+git clone https://github.com/aiagentpro/terafactory && cd terafactory
+npm ci && npm run demo
+```
+
+It runs the real loop on the reference project: workspace, install, type check,
+tests, certify, sign, merge. Then it edits the certificate and a piece of
+evidence and shows verification refuse both. The agent in the demo is a
+script, so it costs nothing and gives the same result every time; everything
+around it is the real thing. For a real agent, see [Quick start](#quick-start).
+
+![npm run demo: a ticket is certified and signed, then tampered evidence is refused](docs/demo.gif)
+
 > **Alpha.** Terafactory is pre-v1 (`0.1.0-alpha.4`). Read [Status](#status)
 > and [Known limitations](#known-limitations) for what has been proven
 > against real systems and what has not.

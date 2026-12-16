@@ -19,6 +19,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - run: npm run demo
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
