@@ -139,7 +139,7 @@ export function LessonsPanel({ initial = null }: { initial?: readonly LessonView
     <section class="view lessons" aria-labelledby="lessons-title">
       <header class="view__head">
         <h2 id="lessons-title">Lessons the factory learned</h2>
-        <p class="view__note">Kept on terafactory's records branch and read by every agent. Promote one into AGENTS.md to make it the team's own, or dismiss it.</p>
+        <p class="view__note">Kept on Terafactory's records branch and read by every agent. Promote one into AGENTS.md to make it the team's own, or dismiss it.</p>
       </header>
       {status && <p class="notice" role="status" aria-live="polite">{status}</p>}
       {lessons.length === 0 ? <p class="muted">No lessons yet: each finished ticket adds one.</p> : (

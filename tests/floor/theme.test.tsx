@@ -58,10 +58,10 @@ describe("theme tokens (NFR-ACCESS-01)", () => {
 
   it("lets the system choose until the viewer does, in CSS alone", () => {
     const css = tokenCss();
-    assert.match(css, /^:root\{--page:#101318/);
-    assert.match(css, /@media \(prefers-color-scheme: light\)\{:root:not\(\[data-theme\]\)\{--page:#EEF0F3/);
-    assert.match(css, /\[data-theme="dark"\]\{--page:#101318/);
-    assert.match(css, /\[data-theme="light"\]\{--page:#EEF0F3/);
+    assert.match(css, /^:root\{--page:#000000/);
+    assert.match(css, /@media \(prefers-color-scheme: light\)\{:root:not\(\[data-theme\]\)\{--page:#F6F7F8/);
+    assert.match(css, /\[data-theme="dark"\]\{--page:#000000/);
+    assert.match(css, /\[data-theme="light"\]\{--page:#F6F7F8/);
   });
 });
 
@@ -123,10 +123,10 @@ describe("focus and theme choice (KT-172)", () => {
   });
 
   it("every page names itself", () => {
-    assert.equal(titleFor(routeOf("/")), "Floor · terafactory floor");
-    assert.equal(titleFor(routeOf("/floor/andon")), "Floor: Needs a person · terafactory floor");
-    assert.equal(titleFor(routeOf("/units/KT-1")), "Unit KT-1 · terafactory floor");
-    assert.equal(titleFor(routeOf("/views/reviewer")), "Review · terafactory floor");
-    assert.equal(titleFor(routeOf("/nope")), "Not found · terafactory floor");
+    assert.equal(titleFor(routeOf("/")), "Floor · Terafactory floor");
+    assert.equal(titleFor(routeOf("/floor/andon")), "Floor: Needs a person · Terafactory floor");
+    assert.equal(titleFor(routeOf("/units/KT-1")), "Unit KT-1 · Terafactory floor");
+    assert.equal(titleFor(routeOf("/views/reviewer")), "Review · Terafactory floor");
+    assert.equal(titleFor(routeOf("/nope")), "Not found · Terafactory floor");
   });
 });

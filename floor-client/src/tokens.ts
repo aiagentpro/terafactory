@@ -6,98 +6,108 @@ export type Theme = "dark" | "light";
 /** The viewer's choice: a theme, or the system's setting. */
 export type ThemeChoice = Theme | "system";
 
-/** Semantic colour roles; every rule in styles.css uses these names. */
+/**
+ * Semantic colour roles; every rule in styles.css uses these names. The dark set is the Terafactory
+ * brand scale (Ink 0/1/3, Paper 5/3/1, cyan, four status lights); roles the brand names no step for
+ * (chip, line, text-2, the status tints) are derived from it, never a new hue.
+ * Status colours mean state only; cyan is the accent and marks the active place.
+ */
 export const DARK = {
-  page: "#101318",
-  rail: "#0C0F13",
-  panel: "#13171D",
-  card: "#1B2028",
-  chip: "#232A34",
-  line: "#222831",
-  "line-strong": "#2C333E",
-  dot: "#1A1F27",
-  text: "#E9ECEF",
-  "text-2": "#9AA4B2",
-  "text-3": "#8F99A8",
-  pass: "#43D69B",
-  "pass-text": "#7FE0B4",
-  "pass-bg": "#12291F",
-  "pass-line": "#2F6B52",
-  stop: "#FF5E52",
-  "stop-text": "#FF8A80",
-  "stop-bg": "#1E1314",
-  "stop-line": "#7A2C27",
-  wait: "#F2C230",
-  "wait-text": "#F6D56B",
-  "wait-bg": "#3A2F0E",
-  "wait-line": "#5C4A12",
-  link: "#9CC0FF",
-  "live-bg": "#0E1116",
-  "live-text": "#B9D0FF",
-  "live-line": "#2C3A55",
+  page: "#000000",
+  rail: "#07070A",
+  panel: "#07070A",
+  card: "#15171B",
+  chip: "#1D2025",
+  line: "#2A2D33",
+  "line-strong": "#3A3E44",
+  dot: "#15171B",
+  text: "#F6F7F8",
+  "text-2": "#BDC2C8",
+  "text-3": "#9AA0A6",
+  pass: "#5BC079",
+  "pass-text": "#5BC079",
+  "pass-bg": "#0C1A11",
+  "pass-line": "#2C6A41",
+  stop: "#E45A4D",
+  "stop-text": "#EE7B6F",
+  "stop-bg": "#1C0F0E",
+  "stop-line": "#7C3029",
+  wait: "#E8B958",
+  "wait-text": "#E8B958",
+  "wait-bg": "#1C1608",
+  "wait-line": "#6A5420",
+  run: "#5DA5E0",
+  "run-text": "#7DB8E8",
+  accent: "#7DD3E0",
+  link: "#7DD3E0",
+  "live-bg": "#07070A",
+  "live-text": "#BDC2C8",
+  "live-line": "#3A3E44",
   // A passing word on the live (terminal-dark) surface, in either theme.
-  "live-pass": "#7FE0B4",
+  "live-pass": "#5BC079",
   // Ink on the live surface, in either theme: a heading on the dark band reads as the page's own.
-  "live-ink": "#E9ECEF",
-  "sel-bg": "#1B2230",
-  "on-accent": "#0C0F13",
+  "live-ink": "#F6F7F8",
+  "sel-bg": "#15171B",
+  "on-accent": "#000000",
   // The keyboard focus ring: 3:1 or better against every background it is drawn on.
-  focus: "#F2C230",
+  focus: "#7DD3E0",
 } as const;
 
 export type TokenName = keyof typeof DARK;
 
-/** The light set: same roles, cool greys rather than cream; the live activity line stays dark, like a terminal. */
+/** The light set: the brand's inverse, Paper 1 ground with black ink; the live activity line stays dark, like a terminal. */
 export const LIGHT: Readonly<Record<TokenName, string>> = {
-  page: "#EEF0F3",
-  rail: "#E5E8EC",
-  panel: "#F8F9FB",
-  card: "#FDFDFE",
-  chip: "#E7EBF0",
-  line: "#DCE0E6",
-  "line-strong": "#CDD3DB",
-  dot: "#DDE1E6",
-  text: "#151A21",
-  "text-2": "#4F5967",
-  "text-3": "#5B6573",
-  pass: "#1F9D66",
-  "pass-text": "#137A4D",
-  "pass-bg": "#DDF3E8",
-  "pass-line": "#7CC7A2",
-  stop: "#E04A3E",
-  "stop-text": "#B8261C",
-  "stop-bg": "#FBEAE8",
-  "stop-line": "#E3A39D",
-  wait: "#F2C230",
-  "wait-text": "#7A5A00",
-  "wait-bg": "#F7E7B0",
-  "wait-line": "#E3C766",
-  link: "#2F5FB3",
-  "live-bg": "#1C2330",
-  "live-text": "#B9D0FF",
-  "live-line": "#B8C8E6",
-  "live-pass": "#7FE0B4",
-  // Ink on the live surface, in either theme: a heading on the dark band reads as the page's own.
-  "live-ink": "#E9ECEF",
-  "sel-bg": "#E8EFFA",
-  "on-accent": "#0C0F13",
-  // Amber on a light page is 1.6:1; a deep blue keeps the ring visible.
-  focus: "#1F4FB8",
+  page: "#F6F7F8",
+  rail: "#ECEEF0",
+  panel: "#FFFFFF",
+  card: "#FFFFFF",
+  chip: "#E6E8EB",
+  line: "#D5D8DC",
+  "line-strong": "#B4B9BF",
+  dot: "#E6E8EB",
+  text: "#000000",
+  "text-2": "#3A3E44",
+  "text-3": "#555A61",
+  pass: "#1F8A44",
+  "pass-text": "#176B35",
+  "pass-bg": "#E3F4E8",
+  "pass-line": "#7BC493",
+  stop: "#DE4D3F",
+  "stop-text": "#A82A1F",
+  "stop-bg": "#FBE9E6",
+  "stop-line": "#E3A199",
+  wait: "#B8860B",
+  "wait-text": "#6F4F00",
+  "wait-bg": "#FAF0D2",
+  "wait-line": "#DDBF6A",
+  run: "#2A74B8",
+  "run-text": "#1B5C99",
+  accent: "#0A6B7A",
+  link: "#0A6B7A",
+  "live-bg": "#07070A",
+  "live-text": "#BDC2C8",
+  "live-line": "#3A3E44",
+  "live-pass": "#5BC079",
+  "live-ink": "#F6F7F8",
+  "sel-bg": "#E6E8EB",
+  "on-accent": "#000000",
+  // The brand cyan is 1.5:1 on Paper 1; a deep cyan keeps the ring visible.
+  focus: "#0A6B7A",
 };
 
 export const TOKENS: Readonly<Record<Theme, Readonly<Record<TokenName, string>>>> = { dark: DARK, light: LIGHT };
 
-/** Agent identity colours: the same in every theme, always shown with the agent's name. */
+/** Agent badge tints: neutral steps of the brand's paper scale, never a hue (colour is for state), always shown with the agent's name. */
 export const AGENT_COLOURS: Readonly<Record<string, string>> = {
-  codex: "#8CB4FF",
-  "claude-code": "#F2A36B",
-  opencode: "#5ED1C1",
-  "kimi-code": "#C3A0FF",
-  cline: "#E6C07B",
-  dsh: "#9AD17E",
+  codex: "#F6F7F8",
+  "claude-code": "#DDE0E4",
+  opencode: "#C6CACF",
+  "kimi-code": "#B1B6BC",
+  cline: "#A3A8AE",
+  dsh: "#9AA0A6",
 };
-/** For an agent not listed above; same lightness band, chosen by name so it never changes between renders. */
-const EXTRA_AGENT_COLOURS = ["#F29BC4", "#7FD4F2", "#D4C27F"];
+/** For an agent not listed above; same band, chosen by name so it never changes between renders. */
+const EXTRA_AGENT_COLOURS = ["#EAECEF", "#BCC1C6", "#A8ADB3"];
 
 export function agentColour(agent: string): string {
   const known = AGENT_COLOURS[agent];

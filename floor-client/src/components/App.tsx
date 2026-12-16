@@ -118,7 +118,7 @@ function LiveBoard({ board, units, allowed, paused, backlog: initial = null, pro
     return (
       <section class="empty">
         <h2>No work on the line yet</h2>
-        <p>{backlog?.kind === "not_set_up" ? backlog.detail : "The line is waiting for tickets: assign one to terafactory in the tracker, or add a brief or spec. It picks it up on the next poll and starts planning."}</p>
+        <p>{backlog?.kind === "not_set_up" ? backlog.detail : "The line is waiting for tickets: assign one to Terafactory in the tracker, or add a brief or spec. It picks it up on the next poll and starts planning."}</p>
         {backlog?.kind === "not_set_up" && allowed.connect && <p><Link href="/connections">Open Connections</Link></p>}
       </section>
     );

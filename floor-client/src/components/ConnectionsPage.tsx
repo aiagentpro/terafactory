@@ -14,7 +14,7 @@ const TITLES: Readonly<Record<ConnectionView["category"], string>> = { tracker: 
 const IMPL_NAMES: Readonly<Record<string, string>> = { none: "None (kanban.md / local branches)", jira: "Jira", linear: "Linear", github: "GitHub" };
 const TRACKER_FIELDS = [
   ["tracker_key", "Project key", "The short key, e.g. KAN"],
-  ["assignee", "terafactory's account", "Jira account id or Linear email the factory works as"],
+  ["assignee", "Terafactory's account", "Jira account id or Linear email the factory works as"],
   ["backlog_states", "Backlog states", "Comma-separated: tickets waiting here show on the floor"],
   ["active_states", "Active states", "Comma-separated: tickets here are picked up"],
 ] as const;
@@ -35,7 +35,7 @@ function GithubSignInLine({ github, onChanged }: { github: NonNullable<Connectio
   const forget = async (): Promise<void> => {
     const r = await forgetGithubToken();
     if (!r.ok) return setProblem(r.detail);
-    onChanged(github.without_saved ? `The saved token is removed; terafactory works as ${github.without_saved} with your gh sign-in.` : "The saved token is removed. Run gh auth login on this machine, or save a token GitHub accepts.");
+    onChanged(github.without_saved ? `The saved token is removed; Terafactory works as ${github.without_saved} with your gh sign-in.` : "The saved token is removed. Run gh auth login on this machine, or save a token GitHub accepts.");
   };
   return (
     <>
@@ -172,7 +172,7 @@ export function ConnectionForm({ view, options, fields, onSaved, github, managed
                 </select>
               </span>
             )}
-            {known && <fieldset class="connection__field"><legend>What terafactory will use</legend>{trackerFields}</fieldset>}
+            {known && <fieldset class="connection__field"><legend>What Terafactory will use</legend>{trackerFields}</fieldset>}
           </>
         )}
         <span class="connection__actions">
@@ -200,7 +200,7 @@ function SigningPanel({ signing, onDone, managed = false }: { signing: Connectio
         <span class={`chip${signing.ready ? " chip--ok" : ""}`}>{signing.ready ? `Signing with ${signing.keyring.current ?? "the current key"}` : "Certificates are not signed"}</span>
       </header>
       <p class="muted">{managed
-        ? "The private key stays with your organization on terafactory. The public keyring is kept here and published to the repository's records branch with every certificate, so anyone can check a seal from a clone, without asking terafactory."
+        ? "The private key stays with your organization on Terafactory. The public keyring is kept here and published to the repository's records branch with every certificate, so anyone can check a seal from a clone, without asking Terafactory."
         : "The private key stays outside the repository; its public key goes into the committed keyring, so anyone can check a certificate's seal."}</p>
       {signing.keyring.fingerprint && <p class="muted">{"Current key: "}<span class="mono">{signing.keyring.fingerprint}</span>. A certificate signed by it names this key.</p>}
       {!signing.ready && <button type="button" class="action__button action__button--primary" onClick={() => void on()}>Turn on signing</button>}
@@ -247,7 +247,7 @@ export function AgentCredentialForm({ view, onSaved }: { view: AgentCredentialVi
         <h3 id={id("title")}>{name}</h3>
         <span class={`chip${health.cls}`}>{health.text}</span>
       </header>
-      <p class="muted">{view.saved ? `Saved by ${view.saved.saved_by}${view.saved.test ? `; ${view.saved.test.detail}` : ""}. ` : ""}{`Spent this month by terafactory's sessions: ${usd(view.spent_this_month_usd)}${view.saved?.monthly_limit_usd !== undefined ? ` of ${usd(view.saved.monthly_limit_usd)}` : ""}.`}</p>
+      <p class="muted">{view.saved ? `Saved by ${view.saved.saved_by}${view.saved.test ? `; ${view.saved.test.detail}` : ""}. ` : ""}{`Spent this month by Terafactory's sessions: ${usd(view.spent_this_month_usd)}${view.saved?.monthly_limit_usd !== undefined ? ` of ${usd(view.saved.monthly_limit_usd)}` : ""}.`}</p>
       <form class="connection__form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <label for={id("kind")}>Credential</label>
         <select id={id("kind")} class="text-input" value={kind} onChange={(e) => setKind((e.target as HTMLSelectElement).value)}>
@@ -387,7 +387,7 @@ export function ConnectionsPage({ initial = null, settingUp = false, trackerDeci
       {view.agents && view.agents.length > 0 && (
         <section class="connections__agents" aria-labelledby="agent-credentials-title">
           <h2 id="agent-credentials-title">Agent credentials</h2>
-          <p class="muted">Each agent runs on your company's own API key or cloud account, sent only to that agent's sessions. terafactory never sees your model bill and resells no model usage; values are kept encrypted on this server and never shown again.</p>
+          <p class="muted">Each agent runs on your company's own API key or cloud account, sent only to that agent's sessions. Terafactory never sees your model bill and resells no model usage; values are kept encrypted on this server and never shown again.</p>
           {view.agents.map((a) => <AgentCredentialForm key={`${a.agent}-${version}`} view={a} onSaved={refresh} />)}
         </section>
       )}

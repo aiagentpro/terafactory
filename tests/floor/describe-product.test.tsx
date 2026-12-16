@@ -45,12 +45,12 @@ describe("describing the product on its board", () => {
 
   it("says it builds software, not answers to research questions (ADR-109)", () => {
     const html = renderToString(<DescribeProduct initial={{ description: null }} />);
-    assert.match(html, /<p class="muted describe__about">terafactory builds software: it plans your description into stories for you to approve[\s\S]*It does not research or answer questions, such as who to sell to; it reads them back as software that would help, for you to edit\.<\/p>/);
+    assert.match(html, /<p class="muted describe__about">Terafactory builds software: it plans your description into stories for you to approve[\s\S]*It does not research or answer questions, such as who to sell to; it reads them back as software that would help, for you to edit\.<\/p>/);
     assert.match(html, /for you to review and approve/);
   });
 
   it("says what terafactory does and does not on every step before a plan is reviewed, and not on the plan to review", () => {
-    const about = /terafactory builds software: it plans your description/;
+    const about = /Terafactory builds software: it plans your description/;
     assert.match(renderToString(<DescribeProduct initial={{ description: "An app.", planned_unit: "PLAN-1" }} plan={{ kind: "none" }} noWork />), about, "queued");
     assert.match(renderToString(<DescribeProduct initial={{ description: "An app." }} plan={{ kind: "none" }} noWork planActive />), about, "planning");
     assert.match(renderToString(<DescribeProduct initial={{ description: null }} plan={{ kind: "triaged", unit: "PLAN-1", reading: "research", reason: "A question.", description: "Who to sell to." }} noWork={false} />), about, "read as a question");
@@ -62,7 +62,7 @@ describe("describing the product on its board", () => {
     const plan = { kind: "triaged", unit: "PLAN-1", reading: "research", reason: "This asks who to sell to: a question, not software to build.", description: "Find who we can sell to.", suggested_description: "A sales desk that keeps our products, prices and each lead's next step." } as const;
     const html = renderToString(<DescribeProduct initial={{ description: null }} plan={plan} noWork={false} />);
     assert.match(html, /This reads as a question, not software to build/);
-    assert.match(html, /This reads as a question, not software to build[\s\S]*What you asked<\/figcaption><blockquote>Find who we can sell to\.<\/blockquote>[\s\S]*How the agent read it:<\/strong> This asks who to sell to: a question, not software to build\.[\s\S]*What terafactory recommends building, for you to edit/, "the ask, its reading, then the recommendation (KT-716)");
+    assert.match(html, /This reads as a question, not software to build[\s\S]*What you asked<\/figcaption><blockquote>Find who we can sell to\.<\/blockquote>[\s\S]*How the agent read it:<\/strong> This asks who to sell to: a question, not software to build\.[\s\S]*What Terafactory recommends building, for you to edit/, "the ask, its reading, then the recommendation (KT-716)");
     assert.ok(html.includes("A sales desk that keeps our products, prices and each lead&#39;s next step.") || html.includes("A sales desk that keeps our products, prices and each lead's next step."));
     assert.match(html, />Plan my words as they are</);
     const unclear = renderToString(<DescribeProduct initial={{ description: null }} plan={{ kind: "triaged", unit: "PLAN-2", reading: "unclear", reason: "Too little to plan from.", description: "An app.", questions: ["Who uses it?", "What must it do first?"] }} noWork={false} />);
@@ -142,7 +142,7 @@ describe("describing the product on its board", () => {
     for (const noWork of [true, false]) {
       const html = renderToString(<DescribeProduct initial={{ description: null }} plan={plan} noWork={noWork} />);
       assert.match(html, /<li>Who uses it\?<br\/><span class="muted">Assumed: <\/span>People applying for the card, and bank staff reviewing applications\.<\/li>/, noWork ? "a new product" : "a project with code, whose Ask plan was read as unclear");
-      assert.match(html, /terafactory&#39;s draft, with those answers assumed: correct anything wrong, then plan it|terafactory's draft, with those answers assumed: correct anything wrong, then plan it/);
+      assert.match(html, /Terafactory&#39;s draft, with those answers assumed: correct anything wrong, then plan it|Terafactory's draft, with those answers assumed: correct anything wrong, then plan it/);
       assert.match(html, />A web app where people apply for the bank&#39;s new credit card and staff review and approve each application\.<\/textarea>|>A web app where people apply for the bank's new credit card and staff review and approve each application\.<\/textarea>/);
       assert.match(html, /<button type="submit" class="action__button action__button--primary">Plan it<\/button>/, "the draft is ready to plan");
       assert.doesNotMatch(html, /Add your answers/);

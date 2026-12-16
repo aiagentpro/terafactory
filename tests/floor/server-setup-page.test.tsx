@@ -42,7 +42,7 @@ describe("the server's first run on the page", () => {
     const lead = renderToString(<ServerSetupPage initial={{ ...VIEW, can_configure: false }} />);
     assert.doesNotMatch(lead, /Turn on sign in with GitHub|Test and connect/);
     assert.deepEqual(routeOf("/server-setup"), { kind: "server_setup" });
-    assert.equal(titleFor({ kind: "server_setup" }), "Set up this server · terafactory floor");
+    assert.equal(titleFor({ kind: "server_setup" }), "Set up this server · Terafactory floor");
   });
 
   it("offers GitHub, Google Workspace, Microsoft Entra ID and Okta, each with its steps and the redirect URL to register (KT-322)", () => {

@@ -51,7 +51,7 @@ function SecurityScan({ scan, unitId, except }: { scan: Scan; unitId: string; ex
         {`${SCAN_TITLE[scan.gate_id] ?? scan.gate_id}: ${OUTCOME_WORD[scan.outcome].toLowerCase()}`}
       </h3>
       <p class="section-lead">
-        {`${scan.versions ? Object.entries(scan.versions).map(([tool, version]) => `${tool} ${version}`).join(", ") : scan.tool}${scan.account === "client" ? ", on your own account" : scan.account === "platform" ? ", on terafactory's account" : ""}. `}
+        {`${scan.versions ? Object.entries(scan.versions).map(([tool, version]) => `${tool} ${version}`).join(", ") : scan.tool}${scan.account === "client" ? ", on your own account" : scan.account === "platform" ? ", on Terafactory's account" : ""}. `}
         {`${scan.introduced} new in this change, ${scan.preexisting} already on the base${scan.fixed > 0 ? `, ${scan.fixed} the change fixed` : ""}${scan.fail_at ? `; it fails at ${scan.fail_at} and above` : ""}.`}
         {age !== null ? ` Its vulnerability database is ${age} hours old${scan.db?.update_failed ? " (updating it failed)" : ""}.` : ""}
       </p>
@@ -195,7 +195,7 @@ function Section({ id, detail, open = () => undefined, approve, except }: { id: 
       if (s.instructions.status !== "available") return <Empty status={s.instructions.status} />;
       return (
         <>
-          <p class="muted">What terafactory told each agent, exactly as it received it, and what it held the session to.</p>
+          <p class="muted">What Terafactory told each agent, exactly as it received it, and what it held the session to.</p>
           {(s.instructions.attempts ?? []).map((a, i, all) => <InstructionsFor key={`${a.role}-${a.attempt_no ?? 0}`} attempt={a} open={i === all.length - 1} />)}
         </>
       );
@@ -442,7 +442,7 @@ function InstructionsFor({ attempt: a, open }: { attempt: InstructionsInfo; open
       </dl>
       {e.refusals.length > 0 && (
         <details class="instructions__refusals">
-          <summary>{`What terafactory refused (${e.refusals.length})`}</summary>
+          <summary>{`What Terafactory refused (${e.refusals.length})`}</summary>
           <pre class="transcript">{e.refusals.join("\n")}</pre>
         </details>
       )}
@@ -654,7 +654,7 @@ function Report({ report: r, unitId, signAs, paused, onDone, firstChange = false
       )}
       {r.documents && r.documents.length > 0 && (
         <div class="report__documents" aria-label="Documents drafted for this change">
-          <p class="report__left">{r.documents.every((d) => d.confirmed_by) ? "Documents updated for this change, confirmed by the risk owner's sign-off:" : "Documents terafactory drafted for this change; signing as risk owner confirms them:"}</p>
+          <p class="report__left">{r.documents.every((d) => d.confirmed_by) ? "Documents updated for this change, confirmed by the risk owner's sign-off:" : "Documents Terafactory drafted for this change; signing as risk owner confirms them:"}</p>
           {r.documents.map((d) => (
             <details key={`${d.pack}-${d.document}`}>
               <summary>{`${d.title}, version ${d.version}: ${d.summary}${d.confirmed_by ? `; confirmed by ${d.confirmed_by}` : ""}`}</summary>

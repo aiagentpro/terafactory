@@ -69,7 +69,7 @@ describe("floor controls", () => {
 
   it("offers Add work on a networked tracker too, which creates the issue there, and says how else work enters (KT-201)", () => {
     const html = renderToString(<FloorView feed={{ kind: "live", view: state, receivedAt: 0 }} me={{ ...OPERATOR, work_entry: "tracker" }} />);
-    assert.match(html, /Add work here to create it in your tracker, drag a ticket from Backlog onto Planned, or assign it to terafactory in your tracker\./);
+    assert.match(html, /Add work here to create it in your tracker, drag a ticket from Backlog onto Planned, or assign it to Terafactory in your tracker\./);
     assert.ok(buttons(html).includes("Add work"));
   });
 

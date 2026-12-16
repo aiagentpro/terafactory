@@ -190,7 +190,7 @@ describe("board rendering (visual fixtures, FR-FLOOR-01)", () => {
 
   it("says a change held because its checks could not run is the sandbox's, and offers Check again first, not Correct input (KT-724)", () => {
     const halt = { halt_code: "not_certified", gate: null, loop_count: 0, recovery_actions: ["repair_environment" as const, "correct_input" as const, "change_policy" as const], checks_unrun: true as const };
-    assert.equal(haltText(halt), "Held: terafactory could not run its checks here, so nothing is shown wrong yet; check it again");
+    assert.equal(haltText(halt), "Held: Terafactory could not run its checks here, so nothing is shown wrong yet; check it again");
     assert.equal(checkAgainLabel("repair_environment", "not_certified"), "Check again");
     assert.equal(checkAgainLabel("repair_environment", "environment_unavailable"), "Repair environment", "elsewhere the environment is repaired by a person first");
     const held: BoardView = { ...view, andon: { ...view.andon, Testing: view.andon.Testing!.map((c) => ({ ...c, halt })) } };
@@ -240,6 +240,6 @@ describe("board rendering (visual fixtures, FR-FLOOR-01)", () => {
     const empty: FactoryState = { runs: {}, units: {}, frontier: [], wip: {}, throughput: { certified_per_day: 0, released_per_day: 0, cost_per_certified_change_usd: 0 }, projection: { last_event_id: null, age_ms: 0 } };
     const out = renderToString(<FloorView feed={{ kind: "live", view: empty, receivedAt: 0 }} />);
     assert.match(out, /No work on the line yet/);
-    assert.match(out, /The line is waiting for tickets: assign one to terafactory in the tracker/);
+    assert.match(out, /The line is waiting for tickets: assign one to Terafactory in the tracker/);
   });
 });

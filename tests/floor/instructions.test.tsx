@@ -86,7 +86,7 @@ describe("the Instructions tab (KT-179)", () => {
       assert.ok(audited.includes("transcript"));
       const page = renderToString(<UnitPage detail={d} initialTab="instructions" />);
       assert.match(page, /Builder, attempt 2[\s\S]*Feedback from the previous attempt[\s\S]*expected 2026-09-28/);
-      assert.match(page, /What terafactory refused \(1\)/);
+      assert.match(page, /What Terafactory refused \(1\)/);
       assert.match(page, /Verified: matches the digest/);
       assert.match(page, /<dt>Personal agent settings<\/dt><dd>Not loaded<\/dd>/);
     } finally {

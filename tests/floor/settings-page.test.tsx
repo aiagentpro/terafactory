@@ -53,7 +53,7 @@ describe("Settings chooses each security gate's scanner (KT-770, ADR-117)", () =
     const html = renderToString(<SettingsForm view={{ ...VIEW, values: { ...VIEW.values, security: { sast: "semgrep", secrets: "gitleaks", deps: "none", fail_at: "high" }, required_gates: ["command.test_unit", "security.secrets"] } }} onSaved={() => undefined} />);
     assert.match(html, /<h2 id="settings-security">Security<\/h2>/);
     for (const title of ["Code scanning", "Secret scanning", "Dependency scanning"]) assert.match(html, new RegExp(title));
-    assert.match(html, /<option value="terafactory"[^>]*>terafactory's scanners \(Bandit, eslint-plugin-security, Opengrep\)<\/option>/);
+    assert.match(html, /<option value="terafactory"[^>]*>Terafactory's scanners \(Bandit, eslint-plugin-security, Opengrep\)<\/option>/);
     assert.match(html, /Needs your Semgrep account: add SEMGREP_APP_TOKEN under Secrets for checks/, "an account-backed scanner says what it needs");
     assert.match(html, /<input type="checkbox" checked\/><span class="choice__text"><span class="choice__name">Required to certify \(security\.secrets\)/);
     assert.doesNotMatch(html, /Required to certify \(security\.deps\)/, "a scanner that is off is not offered to require");
@@ -64,9 +64,9 @@ describe("Settings chooses each security gate's scanner (KT-770, ADR-117)", () =
     const off = renderToString(<SettingsForm view={{ ...VIEW, values: { ...VIEW.values, security: { sast: "none", secrets: "none", deps: "none", fail_at: "high" }, required_gates: ["security.sast"] } }} onSaved={() => undefined} />);
     assert.match(off, /security\.sast is still required, so with no scanner it is NOT_RUN on every change and no change certifies/);
     const hostedOff = renderToString(<SettingsForm view={{ ...VIEW, managed: true, values: { ...VIEW.values, security: { sast: "none", secrets: "none", deps: "none", fail_at: "high" } } }} onSaved={() => undefined} />);
-    assert.match(hostedOff, /Secret scanning is off for this project\. terafactory scans every hosted project's changes for secrets unless its Engineering Lead turns it off/, "a hosted project's lead sees it was turned off (KT-775)");
+    assert.match(hostedOff, /Secret scanning is off for this project\. Terafactory scans every hosted project's changes for secrets unless its Engineering Lead turns it off/, "a hosted project's lead sees it was turned off (KT-775)");
     const platform = renderToString(<SettingsForm view={{ ...VIEW, security_options: { ...VIEW.security_options, sast: ["none", "terafactory", "semgrep", "sonar"] }, security_accounts: { sonar: { label: "Sonar", yours: false, platform: true, credentials: ["SONAR_HOST_URL", "SONAR_TOKEN"] } }, values: { ...VIEW.values, security: { sast: "sonar", secrets: "none", deps: "none", fail_at: "high" } } }} onSaved={() => undefined} />);
-    assert.match(platform, /Runs on terafactory's Sonar\. To use your own, add SONAR_HOST_URL and SONAR_TOKEN under Secrets for checks\./);
+    assert.match(platform, /Runs on Terafactory's Sonar\. To use your own, add SONAR_HOST_URL and SONAR_TOKEN under Secrets for checks\./);
   });
 });
 

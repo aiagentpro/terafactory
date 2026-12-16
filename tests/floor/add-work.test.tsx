@@ -22,7 +22,7 @@ describe("Add work with acceptance criteria (KT-185)", () => {
     assert.match(html, /aria-label="Criterion 1: check that proves it" placeholder="The check that proves it, e.g. command.test" value="command.test_unit"/);
     assert.match(html, /Add a criterion/);
     assert.doesNotMatch(html, /Remove criterion 1/, "the only row cannot be removed");
-    assert.match(renderToString(<AddWork allowed={ALLOWED} entry="tracker" paused={false} hint />), /assign it to terafactory in your tracker/);
+    assert.match(renderToString(<AddWork allowed={ALLOWED} entry="tracker" paused={false} hint />), /assign it to Terafactory in your tracker/);
     // With no check that reports each test, nothing is guessed: the person names the check.
     assert.match(renderToString(<AddWork allowed={ALLOWED} entry="kanban" paused={false} initialOpen />), /aria-label="Criterion 1: check that proves it" placeholder="The check that proves it, e.g. command.test" value\/>/);
   });

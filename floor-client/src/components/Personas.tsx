@@ -85,7 +85,7 @@ export function RequesterView({ state, me, paused = false }: { state: FactorySta
   return (
     <section class="view persona persona--requester" aria-labelledby="req-title">
       <h1 id="req-title">What you asked for</h1>
-      {units.length === 0 ? <section class="empty"><h2>Nothing you asked for is on the line yet</h2><p>When a ticket you filed is assigned to terafactory, it appears here with where it is and what happens next.</p></section> : units.map(([id, u]) => {
+      {units.length === 0 ? <section class="empty"><h2>Nothing you asked for is on the line yet</h2><p>When a ticket you filed is assigned to Terafactory, it appears here with where it is and what happens next.</p></section> : units.map(([id, u]) => {
         const run = state.runs[u.run_id];
         return (
           <article key={id} class="ticket" aria-labelledby={`t-${id}`}>
@@ -392,7 +392,7 @@ export function AuditorBody({ view }: { view: AuditorView }): JSX.Element {
         {view.controls.length > 0 && (
           <section aria-labelledby="aud-controls">
             <h2 id="aud-controls">Controls, per certified revision</h2>
-            <p class="muted">Evidence for each control a pack declares, as the signed record sealed it. It is evidence for an assessment, not a statement of compliance. What each control asks for, and what stays yours, is in the pack's guide: <span class="mono">docs/compliance/</span> in the terafactory package.</p>
+            <p class="muted">Evidence for each control a pack declares, as the signed record sealed it. It is evidence for an assessment, not a statement of compliance. What each control asks for, and what stays yours, is in the pack's guide: <span class="mono">docs/compliance/</span> in the Terafactory package.</p>
             <table class="detail-table"><tbody>{view.controls.map((c) => (
               <tr key={`${c.certificate_id}-${c.control_id}`}>
                 <td class="mono">{c.control_id}</td>

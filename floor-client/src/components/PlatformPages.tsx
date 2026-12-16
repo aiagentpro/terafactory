@@ -21,7 +21,7 @@ import {
 } from "../api.ts";
 import type { OrganizationDefaults, OrganizationSettings } from "../../../cli/src/config/organization-rules.ts";
 import { MINIMUM_WORDS, type OrganizationMinimums, type SwitchMinimum } from "../../../cli/src/config/organization-words.ts";
-
+import { BrandLogo } from "./Brand.tsx";
 export type Status = { readonly tone: "ok" | "bad" | "wait"; readonly text: string } | null;
 const label = (role: string, view?: OrgView | null): string => ROLE_LABEL[role as keyof typeof ROLE_LABEL] ?? view?.custom_roles.find((c) => c.id === role)?.name ?? role;
 
@@ -33,7 +33,7 @@ export function OrgSwitcher({ current, initial = null }: { current: string | nul
     void fetchPlatformMe().then((r) => { if (r.ok) setMe(r.body); });
   }, []);
   if (!me) return null;
-  const admin = me.staff ? <a class="link-button" href="/admin">terafactory admin</a> : null;
+  const admin = me.staff ? <a class="link-button" href="/admin">Terafactory admin</a> : null;
   if (me.organizations.length < 2) return admin;
   return (
     <>
@@ -67,7 +67,7 @@ export function PlatformBar({ current, initial = null, admin = false, waiting: g
   const orgs = me?.organizations ?? [];
   return (
     <header class="platform-bar">
-      <a class="brand" href="/"><span class="brand__mark" aria-hidden="true"></span><span class="brand__word">terafactory</span></a>
+      <a class="brand" href="/" aria-label="Terafactory"><BrandLogo /></a>
       {admin ? <span class="platform-bar__place">Admin console</span>
         : current && orgs.length > 1 ? (
           <label class="platform-bar__org">
@@ -79,7 +79,7 @@ export function PlatformBar({ current, initial = null, admin = false, waiting: g
         ) : current ? <span class="platform-bar__place">{current.name}</span> : null}
       <span class="platform-bar__end">
         {current && !admin && waiting !== null && waiting > 0 && <a class="platform-bar__approvals" href={`/o/${current.slug}/approvals`}>{`Approvals `}<span class="chip">{waiting}</span></a>}
-        {admin ? <a class="platform-bar__link" href="/">Your organizations</a> : me?.staff && <a class="platform-bar__link" href="/admin">terafactory admin</a>}
+        {admin ? <a class="platform-bar__link" href="/">Your organizations</a> : me?.staff && <a class="platform-bar__link" href="/admin">Terafactory admin</a>}
         {me && <span class="platform-bar__who" title={me.account.email}>{me.account.email}</span>}
         <form method="post" action="/auth/logout"><button type="submit" class="link-button">Sign out</button></form>
       </span>
@@ -133,7 +133,7 @@ const NEXT_WAY: Readonly<Record<string, string>> = {
   personal: "Try connecting your own GitHub account instead, below.",
   token: "Try a fine-grained personal access token instead, below.",
   classic: "Try a classic token (repo scope) instead, below: some organizations block fine-grained ones.",
-  none: "Or start without GitHub: keep the project on terafactory below, and move it to GitHub later.",
+  none: "Or start without GitHub: keep the project on Terafactory below, and move it to GitHub later.",
 };
 const withNext = (detail: string, next?: string): string => (next && NEXT_WAY[next] ? `${detail}. ${NEXT_WAY[next]}` : detail);
 
@@ -196,7 +196,7 @@ function TokenForm({ org, onAdded }: { org: string; onAdded: () => void }): JSX.
       <label for="gh-token">Personal access token</label>
       <input id="gh-token" class="text-input mono" type="password" autocomplete="off" value={token} placeholder="github_pat_…" onInput={(e) => setToken((e.target as HTMLInputElement).value)} />
       <span class="field__hint">
-        {"A "}<a href={`${web}/settings/personal-access-tokens/new`} rel="noopener noreferrer" target="_blank">fine-grained token</a>{" for the repositories terafactory works on, with Contents and Pull requests read and write. If your organization blocks those, a "}
+        {"A "}<a href={`${web}/settings/personal-access-tokens/new`} rel="noopener noreferrer" target="_blank">fine-grained token</a>{" for the repositories Terafactory works on, with Contents and Pull requests read and write. If your organization blocks those, a "}
         <a href={`${web}/settings/tokens/new?scopes=repo&description=terafactory`} rel="noopener noreferrer" target="_blank">classic token</a>{" with the repo scope, which reaches all your repositories. Its pull requests appear as you. It is checked with GitHub, then kept sealed and never shown again."}
       </span>
       <label for="gh-host">GitHub Enterprise Server host (optional)</label>
@@ -230,7 +230,7 @@ function WaitingRequest({ org, gh, admin, onChanged }: { org: string; gh: OrgGit
   if (gh.waiting.length === 0) return null;
   return (
     <div class="notice notice--wait" role="status">
-      <p>{`Waiting for an owner of the GitHub organization to approve terafactory. GitHub emailed the owners ${gh.waiting[0]!.by}'s request; nobody else gets an email. An owner approves it on GitHub, in the organization's Settings, under GitHub Apps.`}</p>
+      <p>{`Waiting for an owner of the GitHub organization to approve Terafactory. GitHub emailed the owners ${gh.waiting[0]!.by}'s request; nobody else gets an email. An owner approves it on GitHub, in the organization's Settings, under GitHub Apps.`}</p>
       {gh.appeared.length > 0 && (
         <p>{`Installed since you asked: ${gh.appeared.map((a) => a.account_login).join(", ")}. If that is your request, `}<a href={`/o/${org}/github/connect?for=organization`}>finish connecting</a>{": GitHub confirms you reach it."}</p>
       )}
@@ -253,7 +253,7 @@ function InstalledAlready({ org }: { org: string }): JSX.Element {
     <details class="gh-ways__installed">
       <summary>Already installed on GitHub?</summary>
       <div class="gh-ways__installed-body">
-        <p class="muted">Where terafactory is installed already, GitHub's page opens its settings and does not come back here. Connect it through GitHub's sign-in instead: GitHub says which organizations' installations you reach.</p>
+        <p class="muted">Where Terafactory is installed already, GitHub's page opens its settings and does not come back here. Connect it through GitHub's sign-in instead: GitHub says which organizations' installations you reach.</p>
         <label for="gh-installed-account">GitHub organization <span class="muted">(only if you belong to several)</span></label>
         <input id="gh-installed-account" class="text-input mono" value={account} placeholder="acme" onInput={(e) => setAccount((e.target as HTMLInputElement).value)} />
         <a class="action__button" href={href}>Connect the one installed</a>
@@ -290,7 +290,7 @@ export function GithubConnections({ org, gh, admin, repository = "", problems = 
                 </dd>
                 <dt>Your own GitHub account</dt>
                 <dd>
-                  <p>Anyone can, for the repositories they own. GitHub signs you in, then terafactory connects the App on your account, or installs it there first. Good for trying terafactory on your own repositories.</p>
+                  <p>Anyone can, for the repositories they own. GitHub signs you in, then Terafactory connects the App on your account, or installs it there first. Good for trying Terafactory on your own repositories.</p>
                   <a class="action__button" href={`/o/${org}/github/connect?for=personal`}>Connect your account</a>
                 </dd>
               </>
@@ -305,7 +305,7 @@ export function GithubConnections({ org, gh, admin, repository = "", problems = 
 }
 
 /** Where a project's code lives, as its card says it. */
-const codeHome = (repoUrl: string): string => (repoUrl.startsWith("platform:") ? "Kept on terafactory" : `GitHub · ${repoUrl.replace(/^https:\/\/github\.com\//, "").replace(/\.git$/, "")}`);
+const codeHome = (repoUrl: string): string => (repoUrl.startsWith("platform:") ? "Kept on Terafactory" : `GitHub · ${repoUrl.replace(/^https:\/\/github\.com\//, "").replace(/\.git$/, "")}`);
 
 /** Moving a platform-kept repository to GitHub: every branch with its history, into an empty repository the installation reaches. */
 function MoveToGithub({ slug, onMoved }: { slug: string; onMoved: (said: string) => void }): JSX.Element {
@@ -634,8 +634,8 @@ export function OrgPicker({ initial = null }: { initial?: PlatformMe | null }): 
       <PlatformBar current={null} initial={me} />
     <main class="platform__page" aria-labelledby="orgs-title">
       <h1 id="orgs-title">Your organizations</h1>
-      {me.staff && <p><a class="action__button" href="/admin">terafactory admin</a></p>}
-      {me.organizations.length === 0 && me.joinable.length === 0 && <p class="notice">You do not belong to an organization yet. Ask an Admin of yours to invite you, with the address you signed in with ({me.account.email}). To set up a new company, sign out and use Request access on the home page; terafactory sets it up and invites its first Admin.</p>}
+      {me.staff && <p><a class="action__button" href="/admin">Terafactory admin</a></p>}
+      {me.organizations.length === 0 && me.joinable.length === 0 && <p class="notice">You do not belong to an organization yet. Ask an Admin of yours to invite you, with the address you signed in with ({me.account.email}). To set up a new company, sign out and use Request access on the home page; Terafactory sets it up and invites its first Admin.</p>}
       <ul class="org-cards">
         {me.organizations.map((o) => <li key={o.slug}><a class="org-card" href={`/o/${o.slug}/`}><span class="org-card__name">{o.name}</span>{o.status !== "active" && <span class="muted">{` · ${o.status}`}</span>}</a></li>)}
       </ul>
@@ -1011,7 +1011,7 @@ export function tryPaths(view: Pick<OrgView, "projects" | "agent_key_saved">, gh
   const fromGithub = view.projects.some((p) => !p.repo_url.startsWith("platform:"));
   return [
     {
-      id: "greenfield", title: "An idea", what: "Say what to build; terafactory plans it into stories and builds them, the walking skeleton first, each change certified. No GitHub or tracker needed: the code is kept here, or in a new GitHub repository.",
+      id: "greenfield", title: "An idea", what: "Say what to build; Terafactory plans it into stories and builds them, the walking skeleton first, each change certified. No GitHub or tracker needed: the code is kept here, or in a new GitHub repository.",
       needs: "an agent's model key (Anthropic or OpenAI)",
       steps: [
         { label: "Name it and say what it should do", done: kept },
@@ -1020,7 +1020,7 @@ export function tryPaths(view: Pick<OrgView, "projects" | "agent_key_saved">, gh
       ],
     },
     {
-      id: "brownfield", title: "A GitHub repository", what: "Point terafactory at a repository you have; it proves the build and tests, then works tickets on it as pull requests, each certified.",
+      id: "brownfield", title: "A GitHub repository", what: "Point Terafactory at a repository you have; it proves the build and tests, then works tickets on it as pull requests, each certified.",
       needs: "a GitHub connection (your company's organization, your own account, or a token) and an agent's model key",
       steps: [
         { label: "Connect GitHub", done: gh.connections.length > 0 },
@@ -1062,7 +1062,7 @@ function IdeaForm({ connections }: { connections: readonly GithubConnectionView[
       {short && <span class="field__hint">Say what it is for, who uses it and what it must do: 40 characters at least.</span>}
       <fieldset class="idea-where">
         <legend>Where its code lives</legend>
-        <label><input type="radio" name="idea-where" checked={where === "kept"} onChange={() => setWhere("kept")} /> Kept on terafactory: no GitHub needed; download it or move it to GitHub later</label>
+        <label><input type="radio" name="idea-where" checked={where === "kept"} onChange={() => setWhere("kept")} /> Kept on Terafactory: no GitHub needed; download it or move it to GitHub later</label>
         {usable.map((c) => <label key={c.id}><input type="radio" name="idea-where" checked={where === c.id} onChange={() => setWhere(c.id)} />{` A new private GitHub repository, through ${c.label}`}</label>)}
       </fieldset>
       <label for="idea-slug">Short name in its address <span class="muted">(optional)</span></label>
@@ -1107,7 +1107,7 @@ export function RepositoryForm({ org, gh, repos, chosen, onChosen, onConnect, on
             </select>
             <label for="github-slug">Short name <span class="muted">(optional)</span></label>
             <input id="github-slug" class="text-input mono" value={slug} placeholder={open.find((r) => r.full_name === chosen)?.name ?? "web"} onInput={(e) => setSlug((e.target as HTMLInputElement).value)} />
-            <span class="field__hint">Before the project starts, terafactory checks it can clone, push and open pull requests there.</span>
+            <span class="field__hint">Before the project starts, Terafactory checks it can clone, push and open pull requests there.</span>
             <span class="connection__actions"><button type="submit" class="action__button action__button--primary" disabled={chosen === ""}>Add and set up</button></span>
           </>
         )}
@@ -1302,8 +1302,8 @@ export function StaffEnrollment({ open, done, initial = null }: { open: boolean;
   if (!open) {
     return (
       <main class="signin" aria-labelledby="admin-title">
-        <h1 id="admin-title">terafactory admin</h1>
-        <p>Your authenticator is not set up, and the day to set it up has passed. Ask a terafactory operator to run <span class="mono">terafactory platform staff add &lt;your email&gt; --reset</span>, then open this page again.</p>
+        <h1 id="admin-title">Terafactory admin</h1>
+        <p>Your authenticator is not set up, and the day to set it up has passed. Ask a Terafactory operator to run <span class="mono">terafactory platform staff add &lt;your email&gt; --reset</span>, then open this page again.</p>
       </main>
     );
   }
@@ -1425,7 +1425,7 @@ export function AdminConsole({ initial = null }: { initial?: { readonly verified
   if (!verified) {
     return (
       <main class="signin" aria-labelledby="admin-title">
-        <h1 id="admin-title">terafactory admin</h1>
+        <h1 id="admin-title">Terafactory admin</h1>
         <form class="connection__form" onSubmit={(e) => { e.preventDefault(); void adminVerify(code.trim()).then((r) => (r.ok ? (setVerified(true), reload()) : setStatus({ tone: "bad", text: r.detail }))); setCode(""); }}>
           <label for="admin-code">Code from your authenticator</label>
           <input id="admin-code" class="text-input mono" inputMode="numeric" autocomplete="one-time-code" value={code} onInput={(e) => setCode((e.target as HTMLInputElement).value)} />
@@ -1454,7 +1454,7 @@ export function AdminConsole({ initial = null }: { initial?: { readonly verified
     <div class="platform">
       <PlatformBar current={null} admin />
     <main class="platform__page" aria-labelledby="admin-title">
-      <header class="platform__head"><h1 id="admin-title">terafactory admin</h1></header>
+      <header class="platform__head"><h1 id="admin-title">Terafactory admin</h1></header>
       <p class="muted">Organizations and their plans. Nothing of an organization's records is shown here; support access is read-only, time-limited, and its Admins are told why.</p>
       {status && <p class={`connection__status connection__status--${status.tone}`} role="status" aria-live="polite">{status.text}</p>}
       <GithubAppPanel />
@@ -1496,7 +1496,7 @@ export function AdminConsole({ initial = null }: { initial?: { readonly verified
         <form class="connection__form org-delete" aria-labelledby="org-delete-title" onSubmit={(e) => { e.preventDefault(); void remove(); }}>
           <h2 id="org-delete-title">{`Delete ${removing.name}`}</h2>
           <p>Everything the platform holds of it is removed and cannot be brought back: its projects and their checkouts, settings, signing keys, stored evidence and history, its people's access and its GitHub connections. Only a record that it was deleted, and by whom, is kept.</p>
-          <p class="muted">Its repositories on GitHub are not touched, and the terafactory App stays installed there until someone removes it on GitHub. A ticket being worked refuses the deletion: stop its lines first.</p>
+          <p class="muted">Its repositories on GitHub are not touched, and the Terafactory App stays installed there until someone removes it on GitHub. A ticket being worked refuses the deletion: stop its lines first.</p>
           <label for="org-delete-confirm">{`Type ${removing.slug} to confirm`}</label>
           <input id="org-delete-confirm" class="text-input mono" autocomplete="off" value={removing.typed} onInput={(e) => setRemoving({ ...removing, typed: (e.target as HTMLInputElement).value })} />
           <span class="connection__actions"><button type="submit" class="action__button action__button--danger" disabled={removing.typed.trim() !== removing.slug}>Delete the organization</button> <button type="button" class="link-button" onClick={() => setRemoving(null)}>Cancel</button></span>
