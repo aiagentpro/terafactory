@@ -11,15 +11,32 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      # A diff that cannot be read gives no paths, and no paths runs everything.
+      - id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: echo "docs_only=$( (git diff --name-only --no-renames "$BASE" HEAD || true) | bash scripts/docs-only.sh)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - run: npm run demo
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm run typecheck
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm run lint
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm test
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm run demo
+      - name: Tests that read the documentation
+        if: steps.scope.outputs.docs_only == 'true'
+        run: >-
+          node --import tsx --test tests/docs/*.test.ts tests/oss/forbidden-terms.test.ts
+          tests/config/credentials-reference.test.ts tests/schema/data-inventory.test.ts
+          tests/release/licence.test.ts tests/floor/brand.test.ts tests/routing/routing-lift.test.ts
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -36,14 +53,25 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+        with:
+          fetch-depth: 0
+      # A diff that cannot be read gives no paths, and no paths runs everything.
+      - id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: echo "docs_only=$( (git diff --name-only --no-renames "$BASE" HEAD || true) | bash scripts/docs-only.sh)" >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - name: Build the image
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: npm ci
+      - if: steps.scope.outputs.docs_only != 'true'
+        name: Build the image
         run: npm run image:build
-      - name: Start the server and wait for /healthz
+      - if: steps.scope.outputs.docs_only != 'true'
+        name: Start the server and wait for /healthz
         working-directory: factory/server
         env:
           TERA_CREDENTIALS_KEY: ci-only-not-a-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaa=
@@ -57,7 +85,7 @@ jobs:
           docker compose -f compose.yaml -f compose.local.yaml logs terafactory
           exit 1
       - name: Stop and clean up
-        if: always()
+        if: always() && steps.scope.outputs.docs_only != 'true'
         working-directory: factory/server
         env:
           TERA_CREDENTIALS_KEY: ci-only-not-a-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaa=
