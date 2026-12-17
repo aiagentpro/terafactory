@@ -37,7 +37,7 @@ describe("brand geometry", () => {
 });
 
 describe("brand assets", () => {
-  it("ships the logo, the tf mark and the favicon files the floor links", () => {
+  it("ships the logo, the mark and the favicon files the floor links", () => {
     for (const f of ["terafactory-primary.svg", "terafactory-inverse.svg", "terafactory-on-accent.svg", "terafactory-lockup.svg", "terafactory-mark.svg", "favicon.svg", "favicon-16.png", "favicon-32.png", "favicon-64.png", "social-preview.png"]) {
       assert.ok(existsSync(join(ROOT, "docs", "brand", f)), f);
     }
