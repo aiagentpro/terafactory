@@ -33,7 +33,7 @@ function buildApp(ctx: string): void {
   assert.equal(r.status, 0, `docker compose build app\n${r.stdout}\n${r.stderr}`);
 }
 
-const SEED = `set -e; cp -r "$(npm root -g)/@terafactory/terafactory/examples/demo-spec" /data/repos/demo && cd /data/repos/demo && python3 -c '
+const SEED = `set -e; cp -r "$(npm root -g)/terafactory/examples/demo-spec" /data/repos/demo && cd /data/repos/demo && python3 -c '
 s=open("agentic.config.yaml").read()
 s=s.replace("    provider: local\\n","    provider: oidc\\n    oidc:\\n      issuer: https://accounts.example.com\\n      client_id: tera\\n      client_secret_env: TERA_OIDC_SECRET\\n",1)
 open("agentic.config.yaml","w").write(s)' && git init -q -b main && git -c user.email=ci@t -c user.name=CI add -A && git -c user.email=ci@t -c user.name=CI commit -qm ref`;
@@ -58,7 +58,7 @@ describe("Team Server image (KT-310)", { skip: ENABLED ? false : "set TERA_INTEG
       assert.ok(readdirSync(ctx).some((f) => f.endsWith(".tgz")));
       buildApp(ctx);
 
-      const reference = sh("docker", ["run", "--rm", TAG, "bash", "-lc", `set -e; cp -r "$(npm root -g)/@terafactory/terafactory/examples/demo-spec" /tmp/demo && cd /tmp/demo && git init -q -b main && git -c user.email=ci@t -c user.name=CI add -A && git -c user.email=ci@t -c user.name=CI commit -qm ref && export GIT_AUTHOR_NAME=CI GIT_AUTHOR_EMAIL=ci@t GIT_COMMITTER_NAME=CI GIT_COMMITTER_EMAIL=ci@t && terafactory run --once`]);
+      const reference = sh("docker", ["run", "--rm", TAG, "bash", "-lc", `set -e; cp -r "$(npm root -g)/terafactory/examples/demo-spec" /tmp/demo && cd /tmp/demo && git init -q -b main && git -c user.email=ci@t -c user.name=CI add -A && git -c user.email=ci@t -c user.name=CI commit -qm ref && export GIT_AUTHOR_NAME=CI GIT_AUTHOR_EMAIL=ci@t GIT_COMMITTER_NAME=CI GIT_COMMITTER_EMAIL=ci@t && terafactory run --once`]);
       assert.match(reference, /^DEMO-1\s+verifying/m);
 
       sh("docker", ["volume", "create", volume]);

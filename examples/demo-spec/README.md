@@ -19,7 +19,7 @@ first; `npm run try` in a checkout does steps 1–4 for you.
 ```bash
 # 1. Install the engine (from a checkout: npm ci, npm run build:floor:open,
 #    npm pack --ignore-scripts) and copy the project into its own repository
-npm i -g ./terafactory-terafactory-*.tgz
+npm i -g ./terafactory-*.tgz
 cp -r examples/demo-spec ~/tera-demo && cd ~/tera-demo
 git init -q -b main && git add -A && git commit -qm "reference project"
 

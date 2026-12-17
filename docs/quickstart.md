@@ -35,8 +35,8 @@ verification refuse both. Part 1 below does the same with your own agent.
 git clone https://github.com/aiagentpro/terafactory && cd terafactory
 npm ci
 npm run build:floor:open                # the floor's browser bundle
-npm pack --ignore-scripts               # writes terafactory-terafactory-<version>.tgz
-npm install -g ./terafactory-terafactory-*.tgz
+npm pack --ignore-scripts               # writes terafactory-<version>.tgz
+npm install -g ./terafactory-*.tgz
 terafactory --help
 ```
 
@@ -48,7 +48,7 @@ packages go, or a second version beside the first), install into a prefix
 you own and put its `bin` on your `PATH`:
 
 ```bash
-npm install -g --prefix ~/.terafactory ./terafactory-terafactory-*.tgz
+npm install -g --prefix ~/.terafactory ./terafactory-*.tgz
 export PATH="$HOME/.terafactory/bin:$PATH"
 terafactory --help
 ```

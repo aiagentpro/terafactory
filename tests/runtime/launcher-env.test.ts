@@ -11,7 +11,7 @@ import { dropLauncherEnv } from "../../cli/src/runtime/launcher-env.ts";
 describe("launcher environment", () => {
   it("drops what npx set for its own call and keeps the rest, including the person's npm settings", () => {
     const env: NodeJS.ProcessEnv = {
-      npm_command: "exec", npm_config_package: "./terafactory-terafactory-0.1.0.tgz", npm_config_local_prefix: "/work/repo", npm_config_yes: "true",
+      npm_command: "exec", npm_config_package: "./terafactory-0.1.0.tgz", npm_config_local_prefix: "/work/repo", npm_config_yes: "true",
       npm_package_name: "own-repo", npm_package_json: "/work/repo/package.json", npm_lifecycle_event: "npx",
       npm_config_registry: "https://registry.example.test/", PATH: "/usr/bin", TERA_TRACE_ID: "t-1",
     };

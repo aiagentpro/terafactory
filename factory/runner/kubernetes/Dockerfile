@@ -2,7 +2,7 @@
 # Build it from the exact CLI you run, push it, and name it
 # in policy by digest (runner.kubernetes.image / the Fargate task definition):
 #
-#   npm pack @terafactory/terafactory@<version>          # → terafactory.tgz next to this file
+#   npm pack terafactory@<version>          # → terafactory.tgz next to this file
 #   docker build -t <registry>/terafactory-session:<version> .                     # Kubernetes
 #   docker build --build-arg AWS_CLI=true -t <registry>/terafactory-session:<version>-aws .   # Fargate
 #

@@ -87,7 +87,7 @@ thing. For a real agent, see [Quick start](#quick-start).
 
 ![npm run demo: hidden tests refuse the first attempt, the second is certified, then tampered evidence is refused](docs/demo.gif)
 
-> **Alpha.** Terafactory is pre-v1 (`0.1.0-alpha.4`). Read [Status](#status)
+> **Alpha.** Terafactory is pre-v1 (`0.1.0-alpha.5`). Read [Status](#status)
 > and [Known limitations](#known-limitations) for what has been proven
 > against real systems and what has not.
 
@@ -288,14 +288,14 @@ account.
 git clone https://github.com/aiagentpro/terafactory && cd terafactory
 npm ci
 npm run build:floor:open
-npm pack --ignore-scripts && npm install -g ./terafactory-terafactory-*.tgz
+npm pack --ignore-scripts && npm install -g ./terafactory-*.tgz
 ```
 
 No permission to write where npm's global packages go? Install into a prefix
 you own instead of the last command:
 
 ```bash
-npm install -g --prefix ~/.terafactory ./terafactory-terafactory-*.tgz
+npm install -g --prefix ~/.terafactory ./terafactory-*.tgz
 export PATH="$HOME/.terafactory/bin:$PATH"
 ```
 

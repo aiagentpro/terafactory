@@ -31,7 +31,7 @@ describe("assertSameBuild (KT-205)", () => {
   });
 
   it("refuses the same version from another install, naming both and what to do", () => {
-    assert.throws(() => assertSameBuild("line", { ...live, version: SELF.version, root: "/opt/homebrew/lib/node_modules/@terafactory/terafactory" }, SELF), (e: unknown) =>
+    assert.throws(() => assertSameBuild("line", { ...live, version: SELF.version, root: "/opt/homebrew/lib/node_modules/terafactory" }, SELF), (e: unknown) =>
       e instanceof BuildMismatchError && e.failure_mode === "runtime.build_mismatch"
       && /the line \(pid \d+ on .+\) runs terafactory 0\.1\.0-alpha\.4 from \/opt\/homebrew/.test(e.message)
       && /this is terafactory 0\.1\.0-alpha\.4 from \/work\/terafactory/.test(e.message) && /stop the line and start it again/.test(e.message));
