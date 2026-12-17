@@ -13,6 +13,12 @@ centres its badges, and has short editions in six languages under `docs/i18n/`.
 CI runs only the documentation checks for a change to documentation alone, and
 everything for any other change.
 
+A new mark: two interlocking corners, for the builder and the independent
+inspector, replaces the slashes and the `tf` square in the floor, the sign-in
+page, the README, the favicons and the social preview. The floor board drops
+its boxed figures, columns and tinted policy gate, so colour marks what was
+held, failed or stopped.
+
 Before publishing: dependency updates clear every `npm audit` finding, and
 `terafactory audit verify` says the halt log is empty when nothing has halted,
 where it printed `no-chain`.

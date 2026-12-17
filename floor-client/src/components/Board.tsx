@@ -225,7 +225,7 @@ function Gate({ gate }: { gate: BoardView["gate"] }): JSX.Element {
       <span class="gate__rail" aria-hidden="true"></span>
       <span class="gate__count gate__count--pass">{gate.passed}</span>
       <span class="gate__label">certified</span>
-      <span class="gate__count gate__count--held">{gate.held}</span>
+      <span class={`gate__count gate__count--held${gate.held > 0 ? " gate__count--stopped" : ""}`}>{gate.held}</span>
       <span class="gate__label">held</span>
       <span class="gate__when">24 h</span>
     </Link>
