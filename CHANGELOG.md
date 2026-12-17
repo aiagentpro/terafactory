@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+A version tag publishes the package to npm through trusted publishing, with no
+stored token (`scripts/npm-trust.sh` sets the trust up once), and the README and
+docs are served on GitHub Pages.
+
+The README follows one ticket across the floor, from planned to certified,
+through a refused first attempt, the audit trail and the signed certificate.
+
 CI runs on `main` and on pull requests, no longer on each push to `dev`.
 The README images show the new mark and floor, and the package description
 and keywords say it is built for regulated engineering.
