@@ -1,0 +1,13 @@
+# GitHub Pages: the README is the front page and docs/ are the documentation.
+title: Terafactory
+description: Autonomous software factory for regulated engineering, on your own machines.
+theme: jekyll-theme-primer
+exclude:
+  - cli
+  - examples
+  - factory
+  - floor-client
+  - node_modules
+  - packs
+  - scripts
+  - tests

@@ -38,6 +38,9 @@
   "engines": {
     "node": ">=20.6.0"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "bin": {
     "terafactory": "cli/bin/terafactory.mjs"
   },
@@ -45,6 +48,7 @@
     "cli/bin/",
     "cli/src/",
     "factory/",
+    "!factory/floor/assets/landing/",
     "packs/",
     "!packs/*/conformance/",
     "examples/demo-spec/",
