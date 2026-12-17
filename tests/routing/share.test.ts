@@ -110,7 +110,8 @@ describe("opt-in telemetry sharing (KT-94)", () => {
       process.stdout.write = o;
       process.stderr.write = e;
     }
-    const printed = JSON.parse(out.join("")) as { statistics: unknown[] };
+    // The test runner writes its own output through the same stream while it is swapped out: keep only the command's JSON.
+    const printed = JSON.parse(out.find((s) => typeof s === "string" && s.startsWith("{"))!) as { statistics: unknown[] };
     assert.equal(printed.statistics.length, 0, "the project's default min_sample_size (5) keeps these two units home");
   });
 });
