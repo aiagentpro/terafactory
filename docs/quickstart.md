@@ -1,6 +1,6 @@
 # Quickstart
 
-From a clone to a first certified change on your own machine, then your
+From an install to a first certified change on your own machine, then your
 own project, then the same on a Docker Team Server. Terafactory is software you run yourself:
 nothing here needs an account with terafactory.
 
@@ -29,7 +29,30 @@ verification refuse both. Part 1 below does the same with your own agent.
 
 ## Part 1: run the reference project locally
 
-### 1. Build and install the engine
+### 1. Install the engine
+
+```bash
+npm install -g terafactory
+terafactory --help
+```
+
+Without a global install (no permission to write where npm's global
+packages go, or a second version beside the first), install into a prefix
+you own and put its `bin` on your `PATH`:
+
+```bash
+npm install -g --prefix ~/.terafactory terafactory
+export PATH="$HOME/.terafactory/bin:$PATH"
+terafactory --help
+```
+
+`npm install --prefix <dir> terafactory` without `-g` also works; the command
+is then `<dir>/node_modules/.bin/terafactory`.
+
+#### Build from source
+
+To work on Terafactory itself, or to run a commit that is not released, build
+the package from a clone:
 
 ```bash
 git clone https://github.com/aiagentpro/terafactory && cd terafactory
@@ -37,24 +60,10 @@ npm ci
 npm run build:floor:open                # the floor's browser bundle
 npm pack --ignore-scripts               # writes terafactory-<version>.tgz
 npm install -g ./terafactory-*.tgz
-terafactory --help
 ```
 
-To work on Terafactory itself, `npm link` from the checkout instead of
-installing the tarball, and read `CONTRIBUTING.md`.
-
-Without a global install (no permission to write where npm's global
-packages go, or a second version beside the first), install into a prefix
-you own and put its `bin` on your `PATH`:
-
-```bash
-npm install -g --prefix ~/.terafactory ./terafactory-*.tgz
-export PATH="$HOME/.terafactory/bin:$PATH"
-terafactory --help
-```
-
-`npm install --prefix <dir> <tarball>` without `-g` also works; the command
-is then `<dir>/node_modules/.bin/terafactory`.
+`npm link` from the checkout works instead of installing the tarball. Read
+`CONTRIBUTING.md` first.
 
 ### 2. Copy the reference project into its own repository
 
@@ -63,7 +72,8 @@ tickets and rules that every change must pass install, type check and
 tests. It needs no tracker or git host (`tracker: none`, `git_host: none`).
 
 ```bash
-cp -r examples/demo-spec ~/tera-demo && cd ~/tera-demo
+cp -r "$(npm root -g)/terafactory/examples/demo-spec" ~/tera-demo && cd ~/tera-demo
+# built from source: cp -r examples/demo-spec ~/tera-demo
 git init -q -b main && git add -A && git commit -qm "reference project"
 ```
 

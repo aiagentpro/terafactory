@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+The README and quickstart install from npm (`npm install -g terafactory`) and keep
+building from a clone as the way to run unreleased code. The README shows the
+release from the npm registry, so it cannot drift from what is published, and a
+test fails when a page names a release other than `package.json`'s.
+
 The package is named `terafactory` on npm, not `@terafactory/terafactory`, and the
 next version is 0.1.0-alpha.5: npm never reuses the numbers 0.1.0-alpha.1 to
 0.1.0-alpha.4 of an earlier `terafactory` that was withdrawn.
