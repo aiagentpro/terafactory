@@ -49,7 +49,7 @@ function actionsProject(runnerBlock: string, extraEnv: Record<string, string> = 
   return { f, origin, env, calls };
 }
 
-const PINNED = "runner:\n  github_actions:\n    cli: \"@terafactory/terafactory@0.1.0-alpha.4\"\n";
+const PINNED = "runner:\n  github_actions:\n    cli: \"terafactory@0.1.0-alpha.4\"\n";
 
 describe("the GitHub Actions runner (KT-90)", () => {
   it("runs the session and the gates as workflow runs, carries the change back as a patch, and certifies", async () => {
@@ -67,7 +67,7 @@ describe("the GitHub Actions runner (KT-90)", () => {
         assert.equal(field(c, "branch"), "tera/CERT-1", "every run is on the unit's own branch");
         assert.deepEqual(c.slice(2, 5), ["terafactory-session.yml", "--ref", "main"]);
       }
-      assert.equal(field(dispatches[0]!, "cli"), "@terafactory/terafactory@0.1.0-alpha.4");
+      assert.equal(field(dispatches[0]!, "cli"), "terafactory@0.1.0-alpha.4");
       assert.equal(field(dispatches[1]!, "command"), "test ! -e built.txt || grep -qx ok built.txt");
 
       // The agent's edit in the job is the unit's commit here, and the loop published it — the job wrote nothing.
@@ -87,7 +87,7 @@ describe("the GitHub Actions runner (KT-90)", () => {
 
   it("HALTs runner_policy_unsupported for an unpinned CLI or a workflow that is not installed, before any run", async () => {
     for (const [block, extra, why] of [
-      ["runner:\n  github_actions:\n    cli: \"@terafactory/terafactory@^0.1.0\"\n", {}, /must pin the CLI/],
+      ["runner:\n  github_actions:\n    cli: \"terafactory@^0.1.0\"\n", {}, /must pin the CLI/],
       [PINNED, { FAKE_GH_NO_WORKFLOW: "1" }, /copy factory\/runner\/github-actions\/terafactory-session\.yml/],
     ] as const) {
       const p = actionsProject(block, extra);

@@ -56,7 +56,7 @@ if [ "$BUILD" -eq 1 ]; then
 
   step "Installing $(basename "$TARBALL") globally"
   # An old `npm link` of the source tree owns the bin and makes the install fail with EEXIST.
-  npm uninstall -g @terafactory/terafactory >/dev/null 2>&1 || printf 'no previous global install\n'
+  npm uninstall -g terafactory >/dev/null 2>&1 || printf 'no previous global install\n'
   npm install -g "$TARBALL"
 fi
 command -v terafactory >/dev/null || die "terafactory is not installed; run without --skip-build"

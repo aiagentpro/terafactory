@@ -443,7 +443,7 @@ properties:
         additionalProperties: false
         properties:
           workflow: { type: string, minLength: 1, default: terafactory-session.yml }
-          # The terafactory CLI the job runs: an exact npm version (@terafactory/terafactory@0.1.0) or file:<path in the checkout>.
+          # The terafactory CLI the job runs: an exact npm version (terafactory@0.1.0) or file:<path in the checkout>.
           cli: { type: string, minLength: 1 }
       # The Kubernetes runner: one pod per unit from a pinned image (factory/runner/kubernetes/Dockerfile),
       # no service-account token or host volumes, non-root, read-only root filesystem, and a NetworkPolicy

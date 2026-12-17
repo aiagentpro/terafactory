@@ -1,4 +1,4 @@
-// `npx @terafactory/terafactory` (or `npx --package <tarball> terafactory`)
+// `npx terafactory` (or `npx --package <tarball> terafactory`)
 // hands the program it runs the settings of that one npx call. Inherited by
 // the processes terafactory starts, they change them: the agent's own
 // `npx -y <adapter>` runs terafactory's package instead of the adapter, and a
