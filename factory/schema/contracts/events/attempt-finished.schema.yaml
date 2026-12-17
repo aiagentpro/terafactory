@@ -1,4 +1,4 @@
-# Payload of the attempt.finished event (design.md §11.1 step 5, §11.4).
+# Payload of the attempt.finished event.
 #
 # Migration history: v1 — initial schema; v1 (additive) — optional
 # duration_ms, the attempt's wall-clock time, folded into the budget ledger;

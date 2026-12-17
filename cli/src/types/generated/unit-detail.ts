@@ -247,31 +247,11 @@ export interface UnitDetail {
           why: string;
         }[];
         impact?: ChangeImpact;
-        equivalence?: {
-          layers: {
-            layer: "parity" | "scenarios" | "golden" | "tables" | "online";
-            /**
-             * FR-VERIFY-03 — the only four valid gate outcomes.
-             */
-            outcome: "PASS" | "FAIL" | "INCONCLUSIVE" | "NOT_RUN";
-          }[];
-          runs: {
-            run: string;
-            baseline_origin: string;
-          }[];
+        extensions?: {
+          [k: string]: {
+            [k: string]: unknown;
+          };
         };
-        measurements?: {
-          job: string;
-          metric: "cpu_s" | "elapsed_s";
-          runs: number;
-          required_runs: number;
-          before: number | null;
-          after: number | null;
-          /**
-           * FR-VERIFY-03 — the only four valid gate outcomes.
-           */
-          outcome: "PASS" | "FAIL" | "INCONCLUSIVE" | "NOT_RUN";
-        }[];
         controls?: {
           control_id: string;
           framework: string;
@@ -488,7 +468,7 @@ export interface UnitSummary {
     | "halted"
     | "superseded";
   /**
-   * Display name for a unit_state on the floor (docs/design.md §7.3, §13.6).
+   * Display name for a unit_state on the floor.
    */
   station: "Backlog" | "Planned" | "Building" | "Testing" | "Certified" | "Releasing" | "Released";
   /**

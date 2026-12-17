@@ -1,5 +1,5 @@
 // What the agent is doing right now, as typed harness.activity events
-// (design.md §8.2). Both runner clients already see every message,
+//. Both runner clients already see every message,
 // command and tool call as it happens; the same lines that go to the
 // transcript become one redacted activity line each, coalesced so a burst of
 // tool calls costs the event log and the floor a few events, not hundreds.

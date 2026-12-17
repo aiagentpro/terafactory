@@ -1,7 +1,7 @@
 // Per-unit workspace creation and ignored-path mirroring (W3-CORE-005,
 // FR-EXEC-03). Normative source: openai/symphony SPEC.md §4.2 (workspace
 // key derivation), §9 (Workspace Management and Safety). Extension beyond
-// the spec (design.md §11.2): terafactory's workspace is a `git worktree`,
+// the spec: terafactory's workspace is a `git worktree`,
 // not a bare directory, and mirrors gitignored dependency paths read-only
 // so a session has `node_modules`/etc. available without ever being able
 // to corrupt the source tree those paths were copied from.
@@ -47,7 +47,7 @@ export interface WorkspaceResult {
 }
 
 /**
- * SPEC.md §9.2, extended per design.md §11.2: a detached `git worktree`
+ * SPEC.md §9.2, extended: a detached `git worktree`
  * rooted at `baseBranch`, one per unit, reused across runs for the same
  * identifier (workspaces are never auto-deleted on success).
  */
@@ -75,7 +75,7 @@ function gitPath(workspacePath: string, relPath: string): string {
   return execFileSync("git", ["rev-parse", "--git-path", relPath], { cwd: workspacePath, encoding: "utf8" }).trim();
 }
 
-/** design.md §11.2 — exclusions live in the worktree's own git exclude file, never the consumer's .gitignore. */
+/** Exclusions live in the worktree's own git exclude file, never the consumer's .gitignore. */
 export function excludeMirroredPaths(workspacePath: string, relativePaths: readonly string[]): void {
   if (relativePaths.length === 0) return;
   const excludeFile = gitPath(workspacePath, "info/exclude");

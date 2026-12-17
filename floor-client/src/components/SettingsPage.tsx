@@ -1,4 +1,4 @@
-// The Settings page (design.md §13.7): the agent, the runner, the
+// The Settings page: the agent, the runner, the
 // inspector station, the project's named checks and their reports (
 // ADR-066), the required
 // checks, the attempt limit and merging, chosen here
@@ -28,7 +28,7 @@ const INDEPENDENCE_WORDS: Readonly<Record<ProposedIndependence, string>> = {
   different_session: "an inspection by a different session of the same vendor's agent",
 };
 
-const TEST_REPORT_OPTIONS = [["none", "None: pass or fail for the whole check"], ["junit-xml", "JUnit XML"], ["tap", "TAP"], ["json-test-reporter", "JSON (Jest-style)"]] as const;
+const TEST_REPORT_OPTIONS = [["none", "None: pass or fail for the whole check"], ["junit-xml", "JUnit XML"], ["tap", "TAP"], ["go-test", "Go (go test -v)"], ["json-test-reporter", "JSON (Jest-style)"]] as const;
 // A new report is read from the check's folder by default; the person changes it when the runner writes elsewhere.
 const DEFAULT_REPORT_PATH = "test-results.xml";
 const gateOf = (name: string): string => `command.${name}`;
@@ -97,7 +97,7 @@ function CheckRow({ check, index, required, onRequired, onChange, onRemove }: { 
 }
 
 /** A group of Settings: its name and what it decides on the left, its controls on the right. */
-/** The codebase narrative: what AGENTS.md holds, a draft by the agent for the person to correct, and its approval. */
+/** The codebase narrative: what terafactory keeps, a draft by the agent for the person to correct, and its approval. */
 function NarrativeField({ meta }: { meta: NarrativeMeta | null }): JSX.Element {
   const [state, setState] = useState<{ readonly text: string | null; readonly by: string | null; readonly busy: boolean; readonly note: string | null }>({ text: null, by: null, busy: false, note: null });
   const ask = async (): Promise<void> => {
@@ -113,11 +113,11 @@ function NarrativeField({ meta }: { meta: NarrativeMeta | null }): JSX.Element {
     const r = await approveNarrative(state.text);
     if (!r.ok) return setState({ ...state, busy: false, note: `Not saved: ${r.detail}` });
     if (!r.body.ok) return setState({ ...state, busy: false, note: `Not saved: ${r.body.detail ?? "refused"}` });
-    setState({ text: null, by: null, busy: false, note: r.body.committed ? "Saved into AGENTS.md: every agent session reads it from now on." : "Written into AGENTS.md; commit it with the next policy change." });
+    setState({ text: null, by: null, busy: false, note: r.body.committed ? "Saved in Terafactory's own narrative file, never in AGENTS.md: every agent session reads it from now on." : "Written to Terafactory's own narrative file, never to AGENTS.md; commit it with the next policy change." });
   };
   return (
     <div class="field">
-      <p class="field__hint">{meta ? `The codebase narrative in AGENTS.md was written ${meta.date} by ${meta.by}, for base ${meta.base}.` : "AGENTS.md holds no codebase narrative yet."}</p>
+      <p class="field__hint">{meta ? `The codebase narrative was written ${meta.date} by ${meta.by}, for base ${meta.base}.` : "No codebase narrative is kept yet."}</p>
       {state.text !== null && (
         <>
           <p class="notice" role="status">{`Drafted by ${state.by}, reading the repository without changing it. Correct what is wrong, then approve: nothing is written before that.`}</p>
@@ -151,7 +151,7 @@ const SECURITY_GATES = [
 ] as const;
 const SCANNER_WORDS: Readonly<Record<string, string>> = {
   none: "Off",
-  terafactory: "terafactory's scanners (Bandit, eslint-plugin-security, Opengrep)",
+  terafactory: "Terafactory's scanners (Bandit, eslint-plugin-security, Opengrep)",
   semgrep: "Semgrep, on your own Semgrep account",
   snyk: "Snyk",
   sonar: "Sonar (SonarQube Server or Cloud)",
@@ -183,12 +183,12 @@ function SecuritySection({ view, values, set }: { view: SettingsView; values: Se
                 {account.yours
                   ? `Runs on your own ${account.label} account, from this project's secrets.`
                   : account.platform
-                    ? `Runs on terafactory's ${account.label}. To use your own, add ${account.credentials.join(" and ")} under Secrets for checks.`
+                    ? `Runs on Terafactory's ${account.label}. To use your own, add ${account.credentials.join(" and ")} under Secrets for checks.`
                     : `Needs your ${account.label} account: add ${account.credentials.join(" and ")} under Secrets for checks. Until then the scan does not run.`}
               </p>
             )}
             {chosen === "sonar" && <p class="field__hint">Each scan is analysed in a project of its own on the Sonar server, deleted afterwards, so the token needs permission to create projects. For SonarQube Cloud also add SONAR_ORGANIZATION.</p>}
-            {g.key === "secrets" && chosen === "none" && view.managed && <p class="field__hint" role="status">Secret scanning is off for this project. terafactory scans every hosted project's changes for secrets unless its Engineering Lead turns it off, as was done here; the settings history shows who and when.</p>}
+            {g.key === "secrets" && chosen === "none" && view.managed && <p class="field__hint" role="status">Secret scanning is off for this project. Terafactory scans every hosted project's changes for secrets unless its Engineering Lead turns it off, as was done here; the settings history shows who and when.</p>}
             {chosen === "none" && required(g.gate) && <p class="field__hint" role="status">{`${g.gate} is still required, so with no scanner it is NOT_RUN on every change and no change certifies; choose a scanner or stop requiring it.`}</p>}
             {(chosen !== "none" || required(g.gate)) && (
               <label class="choice"><input type="checkbox" checked={required(g.gate)} onChange={(e) => setRequired(g.gate, (e.target as HTMLInputElement).checked)} /><span class="choice__text"><span class="choice__name">{`Required to certify (${g.gate})`}</span><span class="choice__hint">{required(g.gate) ? "A finding the change introduced, at or above the severity below, stops it until the builder fixes it; one already on the base does not." : "Off: it runs only when policy elsewhere names it."}</span></span></label>
@@ -394,6 +394,7 @@ export function SettingsForm({ view, onSaved, catalogs: given }: { view: Setting
   const last = view.history?.[0];
   return (
     <form class="sheet__form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      {view.no_project_checks && <p class="notice sheet__notice" role="status" data-no-project-checks>{`${view.no_project_checks.line} ${view.no_project_checks.fix}`}</p>}
       {!view.can_commit && <p class="notice sheet__notice" role="alert">{`A save is committed on a policy branch cut from ${view.base} and reaches it by pull request. Check out ${view.base}, or the open tera/policy- branch, to save.`}</p>}
       <Section id="settings-essentials" title="Essentials" lead="What a project needs to start: the agent that builds and the model it runs on, and whether every change is inspected (and by which agent, on which model). Everything else has a default that suits a typical project and is under Advanced.">
         <span class="field">
@@ -567,7 +568,7 @@ export function SettingsForm({ view, onSaved, catalogs: given }: { view: Setting
         {view.repository_facts.length > 0 && <ul class="settings__runners">{view.repository_facts.map((line) => <li key={line}>{line}</li>)}</ul>}
         <NarrativeField meta={view.narrative} />
       </Section>
-      <Section id="settings-environment" title="Environment" lead="Whether terafactory has proven that this project installs, builds and tests, the baseline of its default branch, and what it could not fix, each with a way to act on it.">
+      <Section id="settings-environment" title="Environment" lead="Whether Terafactory has proven that this project installs, builds and tests, the baseline of its default branch, and what it could not fix, each with a way to act on it.">
         <BootstrapPanel />
       </Section>
       <Section id="settings-merging" title="Merging" lead={`What happens to a change once it is certified.`}>
@@ -720,7 +721,7 @@ export function SettingsPage({ initial = null }: { initial?: SettingsView | null
       <header class="settings-page__head">
         <h1 id="settings-title">Settings</h1>
         <p class="muted">{view.managed
-          ? "The factory's policy for this project, kept by terafactory. A save applies at once as a new version, recorded with who made it; no pull request is opened."
+          ? "The factory's policy for this project, kept by Terafactory. A save applies at once as a new version, recorded with who made it; no pull request is opened."
           : `The factory's policy, as agentic.config.yaml holds it. A save is committed on ${view.base} naming who made it; the loop reads it at its next unit.`}</p>
       </header>
       {view.organization_rules && view.organization_rules.length > 0 && <p class="notice">{`Your organization requires that ${view.organization_rules.join(", ")}. Settings below that are refused; an organization Admin changes it.`}</p>}
@@ -741,7 +742,7 @@ export function SettingsHistory({ history }: { history: NonNullable<SettingsView
   return (
     <section class="settings-history" aria-labelledby="settings-history">
       <h2 id="settings-history">Versions</h2>
-      <p class="muted"><a href={at("/api/settings/download")} download="agentic.config.yaml">Download agentic.config.yaml</a>, <a href={at("/api/settings/download?file=WORKFLOW.md")} download="WORKFLOW.md">WORKFLOW.md</a> and <a href={at("/api/settings/download?file=AGENTS.md")} download="AGENTS.md">terafactory's notes</a>: what is in force, to keep beside your code or review offline.</p>
+      <p class="muted"><a href={at("/api/settings/download")} download="agentic.config.yaml">Download agentic.config.yaml</a>, <a href={at("/api/settings/download?file=WORKFLOW.md")} download="WORKFLOW.md">WORKFLOW.md</a> and <a href={at("/api/settings/download?file=AGENTS.md")} download="AGENTS.md">Terafactory's notes</a>: what is in force, to keep beside your code or review offline.</p>
       {history.length > 0 && (
         <ol class="settings-history__list" reversed>
           {history.map((v) => (

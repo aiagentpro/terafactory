@@ -1,4 +1,4 @@
-// The viewer's theme (docs/design.md §13.7 Tokens). The system setting
+// The viewer's theme. The system setting
 // decides until the viewer chooses; the choice is a display preference kept
 // in this browser, never lifecycle state, and needs no server call.
 

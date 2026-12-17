@@ -1,14 +1,20 @@
-# The Team Server on one VM (docs/team-server.md):
+# The Team Server on one machine (docs/team-server.md). Build the image first:
 #
-#   TERA_DOMAIN=factory.example.com TERA_SERVER_REPO=https://github.com/acme/app.git \
-#   TERA_SERVER_IMAGE=ghcr.io/terafactory/team-server:<version> docker compose up -d
+#   npm run image:build                      # terafactory-server:local
+#   export TERA_CREDENTIALS_KEY=$(openssl rand -base64 32)
+#
+# Try it on this machine, plain http on localhost:
+#   docker compose -f compose.yaml -f compose.local.yaml up -d
+#
+# Serve a team on a VM, TLS from Caddy for your domain:
+#   TERA_DOMAIN=factory.example.com docker compose up -d
 #
 # The container can be replaced at any time: everything it keeps is on the
-# terafactory-data volume. Upgrade by changing TERA_SERVER_IMAGE's tag.
+# terafactory-data volume. Upgrade by building a new image and running up -d.
 name: terafactory
 services:
   terafactory:
-    image: ${TERA_SERVER_IMAGE:?set TERA_SERVER_IMAGE to the Team Server image and tag}
+    image: ${TERA_SERVER_IMAGE:-terafactory-server:local}
     # A fixed hostname: the line and floor records on the volume name the host they run on.
     hostname: terafactory
     restart: unless-stopped
@@ -16,7 +22,7 @@ services:
     stop_grace_period: 30s
     environment:
       TERA_SERVER_REPO: ${TERA_SERVER_REPO:-}
-      TERA_PUBLIC_URL: https://${TERA_DOMAIN:?set TERA_DOMAIN to the floor's domain}
+      TERA_PUBLIC_URL: ${TERA_PUBLIC_URL:-https://${TERA_DOMAIN:-localhost}}
       # The data volume's name on the host, so sandboxes mount their folder of it.
       TERA_DOCKER_VOLUME: terafactory-data
       # Encrypts the agents' credentials saved on Connections; kept off the volume so a volume backup alone holds none of them.
@@ -55,7 +61,7 @@ services:
     image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
     restart: unless-stopped
     environment:
-      TERA_DOMAIN: ${TERA_DOMAIN}
+      TERA_DOMAIN: ${TERA_DOMAIN:-localhost}
     ports:
       - "80:80"
       - "443:443"

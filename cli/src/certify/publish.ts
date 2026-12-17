@@ -1,5 +1,5 @@
 // Certificate publication as a `terafactory/certify` Check Run (W2-CERT-009,
-// FR-CERT-04, design.md §9.8). CERTIFIED is `success`; every other verdict
+// FR-CERT-04). CERTIFIED is `success`; every other verdict
 // is `failure` — never `neutral` or `skipped`, which a host counts as a
 // satisfied required check. The summary carries the same label as the CLI.
 

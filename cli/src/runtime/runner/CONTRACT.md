@@ -1,7 +1,6 @@
 # Runner interface contract
 
-Frozen under `W1-CONTRACT-012`. Implemented by `W3`/`W7`. Design:
-`docs/design.md` §11.7 (FR-RUNNER-01..02, ADR-057).
+Frozen under `W1-CONTRACT-012`. Implemented by `W3`/`W7`. FR-RUNNER-01..02, ADR-057.
 
 Symphony's workspace manager assumes a local filesystem. A **runner**
 generalizes that: it provides the workspace and executes the agent
@@ -54,15 +53,14 @@ interface Runner {
 | Runner | Workspace | Isolation |
 |---|---|---|
 | `local` | `git worktree` (§11.2) | none: process group, permission tiers, allowlist (development) |
-| `docker` | container with the repo mounted or cloned, read-only mirrored deps | container, or gVisor under `runsc` (the hosted platform); no host secrets; egress proxy |
-| `github-actions` | ephemeral job installing the pinned CLI and agent | VM per job, least-privilege token scoped to `tera/<unit>`; built, not offered (ADR-096) |
+| `docker` | container with the repo mounted or cloned, read-only mirrored deps | container, or gVisor under `runsc`; no host secrets; egress proxy |
+| `github-actions` | ephemeral job installing the pinned CLI and agent | VM per job, least-privilege token scoped to `tera/<unit>`; built, and not yet proven on a real runner |
 | `kubernetes` / `fargate` | job or task from a pinned image | pod (non-root, seccomp) or Fargate micro-VM, network policy; Fargate not yet proven against AWS |
 
 The isolation level (`none`, `container`, `gvisor`, `vm`) is derived from the
 runner and its container runtime (`isolation.ts`), recorded in provenance,
 and decides the agent's mode: per-call tiers at `none`, full strength inside
-any sandbox (ADR-092). Every runner is a backend terafactory operates; none
-runs on a customer's machines (ADR-096).
+any sandbox (ADR-092). Every runner is a backend the server or your machine runs.
 
 Selection: `factory.runner` (default) and `runner.by_ticket_class`
 (override), with `runner.max_concurrent` capping concurrency per

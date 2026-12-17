@@ -9,7 +9,7 @@ import type { LoadedConfig } from "../config/config-loader.ts";
 import type { AcceptanceCriterion } from "../types/generated/unit-plan.ts";
 import type { Certificate } from "../types/generated/certificate.ts";
 import type { SetupExtension } from "./setup.ts";
-import type { CertificateSectionName, Extension, ExtensionCommand, ExtensionState, FloorRouteContext, ForwardedTake, GateScope, ReportSection, TicketInput, UnitContribution, UnitInput } from "./extension.ts";
+import type { CertificateExtensionSections, Extension, ExtensionCommand, ExtensionState, FloorRouteContext, ForwardedTake, GateScope, ReportSection, TicketInput, UnitContribution, UnitInput } from "./extension.ts";
 
 export class ExtensionError extends Error {
   readonly failureMode = "extension_conflict";
@@ -167,12 +167,12 @@ export class ExtensionRegistry {
   }
 
   /** The certificate sections the evidence gives, from every extension that builds any. */
-  certificateSections(records: readonly EvidenceRecord[]): Partial<Pick<Certificate, CertificateSectionName>> {
+  certificateSections(records: readonly EvidenceRecord[]): CertificateExtensionSections {
     return Object.assign({}, ...this.installed.map((e) => e.certificate?.build(records) ?? {}));
   }
 
   /** The first reason a certificate's sections do not follow from its evidence; null when none does. */
-  recomputeCertificate(certificate: Pick<Certificate, "equivalence" | "measurements" | "checks">, records: ReadonlyMap<string, EvidenceRecord>): string | null {
+  recomputeCertificate(certificate: Pick<Certificate, "extensions" | "checks">, records: ReadonlyMap<string, EvidenceRecord>): string | null {
     for (const e of this.installed) {
       const why = e.certificate?.recompute(certificate, records);
       if (why) return why;
@@ -180,10 +180,10 @@ export class ExtensionRegistry {
     return null;
   }
 
-  /** The sections of `certificate` that no registered extension recomputes: all it carries, in the open edition. */
-  unverifiedSections(certificate: Pick<Certificate, CertificateSectionName>): readonly CertificateSectionName[] {
+  /** The extension sections of `certificate` that no registered extension recomputes: all it carries, when none is registered. */
+  unverifiedSections(certificate: Pick<Certificate, "extensions">): readonly string[] {
     const handled = new Set(this.installed.flatMap((e) => e.certificate?.sections ?? []));
-    return (["equivalence", "measurements"] as const).filter((name) => certificate[name] !== undefined && !handled.has(name));
+    return Object.keys(certificate.extensions ?? {}).filter((name) => !handled.has(name));
   }
 
   /** The setup capabilities of the first extension that has any; undefined in the open edition. */

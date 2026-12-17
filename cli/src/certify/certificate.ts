@@ -1,5 +1,5 @@
-// Canonical certificate and in-toto statement (W2-CERT-008, FR-CERT-03,
-// design.md §9.5). Every field is a function of the certification inputs —
+// Canonical certificate and in-toto statement (W2-CERT-008, FR-CERT-03).
+// Every field is a function of the certification inputs —
 // including certificate_id — so two producers given the same inputs emit
 // byte-identical RFC 8785 serializations.
 
@@ -18,17 +18,8 @@ import type { CertifySubject, Evaluation, GateResult } from "./certifier.ts";
 import { merkleRoot } from "./sign.ts";
 import { extensions } from "../extension/registry.ts";
 
-/** Protocol v0 (design.md §9.5); becomes 1.0.0 after conformance. */
+/** Protocol v0; becomes 1.0.0 after conformance. */
 export const CERTIFICATE_PROTOCOL_VERSION = "0.1.0";
-/** A certificate carrying an equivalence section: a verifier must recompute it, so one that cannot refuses it. */
-export const EQUIVALENCE_PROTOCOL_VERSION = "0.2.0";
-/** A certificate carrying measurements on the legacy platform, with or without equivalence. */
-export const MEASUREMENTS_PROTOCOL_VERSION = "0.3.0";
-
-/** The protocol a certificate's content needs: the newest section it carries decides. */
-export function protocolFor(certificate: Pick<Certificate, "equivalence" | "measurements">): string {
-  return certificate.measurements ? MEASUREMENTS_PROTOCOL_VERSION : certificate.equivalence ? EQUIVALENCE_PROTOCOL_VERSION : CERTIFICATE_PROTOCOL_VERSION;
-}
 export const IN_TOTO_STATEMENT_TYPE = "https://in-toto.io/Statement/v1";
 export const CERTIFICATE_PREDICATE_TYPE = "https://terafactory.dev/certificate/v1";
 
@@ -41,6 +32,8 @@ export interface CertificateContext {
   readonly certifiedAt: Date;
   /** The session provenance record of the attempt being certified (FR-PROV-01). */
   readonly provenance?: { readonly completeness: "complete" | "partial" | "unknown"; readonly record_digest: string };
+  /** The trusted policy required no check of the project's own: the certificate says so, so it is never read as proof the project builds or tests. */
+  readonly noProjectChecks?: boolean;
   /** Criteria whose hidden test the builder was shown (ADR-097): marked, never changing the verdict. */
   readonly revealed?: readonly string[];
   /** Baseline exceptions in force for the subject (ADR-069 D3); they never change the verdict. */
@@ -96,11 +89,12 @@ export function buildCertificate(evaluation: Evaluation, ctx: CertificateContext
     .filter((r): r is EvidenceRecord => r !== undefined);
   const freshness = used.map((r) => Date.parse(r.finished_at) + (r.freshness_ttl_s ?? 0) * 1000);
   const verifiedAt = used.length > 0 ? new Date(Math.max(...used.map((r) => Date.parse(r.finished_at)))) : ctx.certifiedAt;
-  const { equivalence, measurements } = extensions.certificateSections(used);
+  const sections = extensions.certificateSections(used);
+  const extensionSections = Object.keys(sections).length > 0 ? { extensions: sections } : {};
   const acceptance = evaluation.criteria.map((c) => ({ ac_id: c.ac_id, check: c.check, ...(c.check_ref !== undefined ? { check_ref: c.check_ref } : {}), ...(c.basis !== undefined && c.basis !== "gate" ? { basis: c.basis } : {}), outcome: c.outcome, ...(ctx.revealed?.includes(c.ac_id) ? { revealed: true as const } : {}) }));
 
   const body: Omit<Certificate, "certificate_id"> = {
-    schema_version: protocolFor({ ...(equivalence ? { equivalence } : {}), ...(measurements ? { measurements } : {}) }),
+    schema_version: CERTIFICATE_PROTOCOL_VERSION,
     subject: {
       commit: ctx.subject.commit,
       tree: ctx.subject.tree,
@@ -113,10 +107,10 @@ export function buildCertificate(evaluation: Evaluation, ctx: CertificateContext
     producer: { tool: "terafactory", version: ctx.producer.version, environment_id: ctx.producer.environment_id },
     verifier: { identity: ctx.verifier.identity, mode: ctx.verifier.mode },
     ...(evaluation.inspection ? { inspection: evaluation.inspection } : {}),
+    ...(ctx.noProjectChecks ? { project_checks: "none_required" as const } : {}),
     ...(ctx.exceptions ? { exceptions: ctx.exceptions.map((e) => ({ exception_id: e.exception_id, gate_id: e.gate_id, fix: e.fix, granted_by: [...e.granted_by] as [string, ...string[]], digest: e.digest })) } : {}),
     ...(evaluation.controls ? { controls: evaluation.controls.map((c) => ({ ...c, evidence: c.evidence.map((e) => ({ ...e })), attestations: c.attestations.map((a) => ({ ...a })) })) } : {}),
-    ...(equivalence ? { equivalence } : {}),
-    ...(measurements ? { measurements } : {}),
+    ...extensionSections,
     inputs_digest: canonicalDigest({
       subject: ctx.subject,
       policy_digest: ctx.policy.digest,
@@ -124,13 +118,12 @@ export function buildCertificate(evaluation: Evaluation, ctx: CertificateContext
       acceptance_criteria: acceptance,
       // Bound only when present, so a certificate without an inspection digests as it always has.
       ...(evaluation.inspection ? { inspection: evaluation.inspection } : {}),
+      ...(ctx.noProjectChecks ? { project_checks: "none_required" } : {}),
       ...(ctx.exceptions ? { exceptions: ctx.exceptions.map((e) => e.digest).sort() } : {}),
       // Coverage is sealed with the verdict (design §12.7); bound only when the policy has controls.
       ...(evaluation.controls ? { controls: evaluation.controls } : {}),
-      // A legacy slice's equivalence is sealed with the verdict, bound only when its evidence holds a layer.
-      ...(equivalence ? { equivalence } : {}),
-      // A measurement on the legacy platform is sealed with the verdict, bound only when the evidence holds one.
-      ...(measurements ? { measurements } : {}),
+      // Extension sections are sealed with the verdict, bound only when an extension built any.
+      ...extensionSections,
     }),
     timestamps: {
       verified_at: verifiedAt.toISOString(),

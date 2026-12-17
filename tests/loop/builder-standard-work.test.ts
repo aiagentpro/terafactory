@@ -1,4 +1,4 @@
-// ADR-072 (FR-EXEC-02, FR-VERIFY-01, design.md §6): the builder's
+// ADR-072 (FR-EXEC-02, FR-VERIFY-01): the builder's
 // standard work is checked, not trusted. Weakening the tests is a
 // `test.integrity` finding from the diff, and a builder that finds the
 // ticket cannot be built as written refuses it in `cannot-build.yaml`, which

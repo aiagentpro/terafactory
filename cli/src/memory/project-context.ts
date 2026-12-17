@@ -3,7 +3,6 @@
 // (machine-curated patterns / anti-patterns / profile drift).
 //
 // Consumed by bmad skills via persistent_facts: file references —
-// docs/design.md §20.6.
 
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";

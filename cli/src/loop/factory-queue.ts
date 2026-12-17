@@ -1,6 +1,6 @@
-// The factory's own work queue (ADR-104 §2, FR-LEGACY-13): work a
+// The factory's own work queue (ADR-104 §2): work a
 // person starts on the floor that is the factory's to do, not the team's to
-// plan, such as recovering a domain's business rules. It is a kanban.md kept
+// plan, such as refreshing the project's generated documents. It is a kanban.md kept
 // in the runtime directory, never in the repository (ADR-090) and never in the
 // tracker, read beside the tracker by every pass. A unit taken from it writes
 // its status back here, as a kanban.md unit does.

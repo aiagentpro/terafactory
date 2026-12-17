@@ -1,5 +1,5 @@
-// Audit-chain verification and export (W12-AUDIT-001, FR-AUDIT-01,
-// design.md §14.5). A run's event log is the audit trail: every event —
+// Audit-chain verification and export (W12-AUDIT-001, FR-AUDIT-01).
+// A run's event log is the audit trail: every event —
 // unit, gate, evidence, certify, merge, release, operator, policy — is
 // hash-chained per run, and the head file anchors its tail. Verification
 // recomputes every link and reports deletion, insertion and mutation

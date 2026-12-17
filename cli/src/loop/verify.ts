@@ -1,5 +1,5 @@
 // Verification and certification inside the loop (W2-CERT-001/006,
-// FR-VERIFY-01, FR-CERT-01, design.md §3.2 steps 6–7, §9.2–§9.4). Each
+// FR-VERIFY-01, FR-CERT-01). Each
 // attempt's commit is checked by the trusted policy's local gates before
 // anything is pushed; a unit that reaches verifying is certified from the
 // persisted evidence by the separate certifier, which alone takes the

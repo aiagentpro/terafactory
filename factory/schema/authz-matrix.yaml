@@ -1,4 +1,4 @@
-# Capability x role authorization matrix v2 (PRD §9.5, ADR-078).
+# Capability x role authorization matrix v2 (ADR-078).
 # Evaluated in cli/src/floor/authz.ts after repository/team membership
 # (§13.3) — membership can only narrow what a row here grants, never widen
 # it. A person holding several roles gets the union of their rows, for
@@ -43,7 +43,7 @@ capabilities:
     description: Invoke the export application service (§13.5) for a run or unit.
     decisions: { admin: none, engineering_lead: "yes", delivery_lead: aggregate, product_owner: own, engineer: assigned, qa: "yes", reviewer: revision, auditor: "yes", executive: aggregate, stakeholder: own }
   - id: enter_work
-    description: Add new work from the floor or CLI (PRD §8.2; assignment in the tracker needs no grant here).
+    description: Add new work from the floor or CLI (assignment in the tracker needs no grant here).
     decisions: { admin: none, engineering_lead: "yes", delivery_lead: "yes", product_owner: "yes", engineer: none, qa: "yes", reviewer: none, auditor: none, executive: none, stakeholder: "yes" }
   - id: target_backlog
     description: Order Next up and send or target a backlog ticket onto the factory.
@@ -85,13 +85,13 @@ capabilities:
     description: >
       Read the team view: per team and requester, tickets built, first-pass rate, cost per certified change and stops.
     decisions: { admin: none, engineering_lead: read, delivery_lead: read, product_owner: none, engineer: none, qa: none, reviewer: none, auditor: none, executive: read, stakeholder: none }
-  - id: estate_view
+  - id: extension_view
     description: >
-      Read the graph view a registered extension adds: what its graph holds and could not see, domains, hotspots and dead code; uploading an artefact is configure_policy.
+      Read the views a registered extension adds to the floor; changing what the extension is set up with is configure_policy.
     decisions: { admin: none, engineering_lead: read, delivery_lead: read, product_owner: read, engineer: read, qa: read, reviewer: read, auditor: read, executive: none, stakeholder: none }
-  - id: estate_source
+  - id: extension_source
     description: >
-      Read source lines through an extension's graph (field class source): an audited sensitive read. Searching the graph and its connections is estate_view.
+      Read source lines through a registered extension (field class source): an audited sensitive read. Browsing its other views is extension_view.
     decisions: { admin: none, engineering_lead: read, delivery_lead: none, product_owner: none, engineer: read, qa: read, reviewer: read, auditor: read, executive: none, stakeholder: none }
   - id: live_mutable_actions
     description: Composite row summarizing the union of every mutating action (stop_own_unit, stop_factory, typed_recovery) available to the role, for UI surface-area review; not itself checked by authz.ts.

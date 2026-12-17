@@ -1,4 +1,4 @@
-// W2-CERT-006, FR-CERT-01, FR-VERIFY-03, design.md §9.4 — the
+// W2-CERT-006, FR-CERT-01, FR-VERIFY-03 — the
 // decision table over every outcome × policy combination, determinism, and
 // producer-supplied verdicts ignored.
 

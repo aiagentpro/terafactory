@@ -23,6 +23,16 @@ describe("the credentials reference", () => {
     assert.equal(readFileSync(join(ROOT, "docs", "credentials.md"), "utf8"), `${credentialsMarkdown()}\n`, "run npm run docs:credentials");
   });
 
+  it("separates running locally on the agent's own sign-in from a Team Server's saved credentials, with no claim that a sign-in is never used", () => {
+    const page = readFileSync(join(ROOT, "docs", "credentials.md"), "utf8");
+    assert.match(page, /^### Running locally$/m);
+    assert.match(page, /^### On a Team Server$/m);
+    for (const cmd of ["claude auth status", "claude auth login", "codex login status", "codex login", "opencode auth login"]) assert.ok(page.includes(`\`${cmd}\``), cmd);
+    assert.match(page, /that vendor's terms/);
+    assert.doesNotMatch(page, /A person's subscription sign-in is not used/);
+    assert.doesNotMatch(page, /Developing the engine on a laptop/);
+  });
+
   it("says for every secret where to get it and what it may do, and for every agent credential where its key is", () => {
     for (const reqs of [...Object.values(TRACKER_ENV_REQS), ...Object.values(GIT_HOST_ENV_REQS)]) {
       for (const r of reqs ?? []) {

@@ -1,7 +1,6 @@
 # Scheduler's own persisted state: WIP admission counters, the
 # current frontier order, and file-touch conflict edges between
 # in-flight units. Frozen contract (W1-CONTRACT-006).
-# Design: docs/design.md §11.3.
 #
 # Migration history: v1 — initial schema.
 $schema: https://json-schema.org/draft/2020-12/schema

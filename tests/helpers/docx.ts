@@ -1,4 +1,4 @@
-// A minimal Word document for tests of reading one, so they need no writer from the closed legacy code.
+// A minimal Word document for tests of reading one, so they need no document writer.
 
 import { crc32 } from "node:zlib";
 

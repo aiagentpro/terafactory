@@ -1,5 +1,5 @@
 # Output of `tera_tracker_list_available <project_key> <states_csv>
-# <exclude_assignee>` (FR-INTAKE-02, design.md §7.2): open tickets
+# <exclude_assignee>` (FR-INTAKE-02): open tickets
 # in the given states that terafactory's account does not hold yet — what
 # the floor's Backlog offers for intake. Issues use the same normalized
 # shape as tracker-assigned.schema.yaml.

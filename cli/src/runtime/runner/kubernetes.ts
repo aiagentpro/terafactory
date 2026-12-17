@@ -1,4 +1,4 @@
-// The Kubernetes runner (FR-RUNNER-01..02, ADR-057, design.md §11.7).
+// The Kubernetes runner (FR-RUNNER-01..02, ADR-057).
 // Each unit gets one pod from an image pinned by digest (built from
 // factory/runner/kubernetes/Dockerfile: node, git and the pinned CLI), with no
 // service-account token, no host volumes, no service links, a non-root user,

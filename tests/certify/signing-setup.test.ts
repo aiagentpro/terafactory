@@ -1,4 +1,4 @@
-// FR-CERT-05, design.md §9.7: `terafactory signing init` turns
+// FR-CERT-05.7: `terafactory signing init` turns
 // signing on in one step, never puts the private key in the repository, is
 // idempotent, and a loop run afterwards produces a signed certificate that
 // the floor labels Signed (an unsigned one is labelled Unsigned).

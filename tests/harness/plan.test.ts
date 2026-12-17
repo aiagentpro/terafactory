@@ -1,4 +1,4 @@
-// (FR-FLOOR-02, design.md §11.1): the builder's and inspector's own
+// (FR-FLOOR-02): the builder's and inspector's own
 // plan, and their reasoning, from both protocols into the redacted
 // transcript; the builder's plan as agent.plan_updated for the card; shown,
 // never approved.

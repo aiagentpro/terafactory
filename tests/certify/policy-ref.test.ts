@@ -1,4 +1,4 @@
-// W2-CERT-005, FR-CERT-01, design.md §9.4 step 1 — policy comes
+// W2-CERT-005, FR-CERT-01 — policy comes
 // from a trusted ref, never from the revision under test. Real git
 // repositories: a bare "origin" whose default branch holds the trusted
 // policy, and a clone whose PR branch rewrites that policy.
@@ -142,6 +142,18 @@ describe("resolveTrustedPolicy — a repository with no remote", () => {
       assert.equal(resolved.ref, "refs/heads/main:agentic.config.yaml");
       assert.equal(resolved.commit, f.mainCommit);
       assert.deepEqual(resolved.config.certify.required_gates, ["command.test_unit"]);
+    } finally {
+      f.cleanup();
+    }
+  });
+
+  it("treats the symbolic origin/HEAD a removed remote left behind as unset, and trusts the local base", async () => {
+    const f = localOnly();
+    try {
+      git(f.root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+      const resolved = await resolveTrustedPolicy({ repoRoot: f.root, localBaseBranch: "main" });
+      assert.equal(resolved.ref, "refs/heads/main:agentic.config.yaml");
+      assert.equal(resolved.commit, f.mainCommit);
     } finally {
       f.cleanup();
     }

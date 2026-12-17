@@ -1,4 +1,4 @@
-// The code at a commit, for the Git page's Files (ADR-114, design.md §13.7
+// The code at a commit, for the Git page's Files (ADR-114
 // Git): a directory's entries and a file's text, read from git's objects
 // only, never from a worktree an agent is editing, and the arguments of the
 // download that takes the code away. A ref is a branch name or a commit id;

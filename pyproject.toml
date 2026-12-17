@@ -1,6 +1,6 @@
 # Python tooling config for terafactory's bash-engine helper scripts
 # (e.g. exec_yaml.py, halt_log.py — phase 5 of docs/build-plan.md).
-# Configured strictly per CLAUDE.md principle C.
+# Configured strictly per the contributing rules in CONTRIBUTING.md (typed contracts).
 
 [tool.ruff]
 line-length = 100

@@ -1,5 +1,5 @@
-// Certifier decision table (W2-CERT-006, FR-CERT-01/02, FR-VERIFY-03,
-// design.md §9.4 step 4). A pure function of gate outcomes, acceptance
+// Certifier decision table (W2-CERT-006, FR-CERT-01/02, FR-VERIFY-03).
+// A pure function of gate outcomes, acceptance
 // criteria and policy: the same inputs always produce the same verdict,
 // and nothing a producer claims about a verdict is an input.
 
@@ -34,7 +34,7 @@ export interface DecisionInput {
   readonly required: ReadonlyMap<string, GateOutcome>;
   readonly criteria: readonly DecisionCriterion[];
   readonly policy: DecisionPolicy;
-  /** `certify.refuse_unsigned` is set and no signer is configured (design.md §9.7). */
+  /** `certify.refuse_unsigned` is set and no signer is configured. */
   readonly unsignedRefused?: boolean;
   /** The unit maps no acceptance criteria and `certify.criteria_missing` is `fail`. */
   readonly criteriaMissing?: boolean;
@@ -77,7 +77,7 @@ export interface Decision {
 const NOT_ASSESSED = "NOT_ASSESSED";
 
 /**
- * design.md §9.4 decision table. Any FAIL on a required gate, or on the
+ *. Any FAIL on a required gate, or on the
  * check a must-priority criterion maps to, is FAILED. INCONCLUSIVE and
  * NOT_RUN take the verdict their policy names (`fail` → FAILED,
  * `not_certified` → NOT_CERTIFIED). A must-priority criterion mapped to

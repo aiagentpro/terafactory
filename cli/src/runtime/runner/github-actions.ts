@@ -1,4 +1,4 @@
-// The GitHub Actions runner (FR-RUNNER-01..02, ADR-057, design.md
+// The GitHub Actions runner (FR-RUNNER-01..02, ADR-057
 // §11.7). A unit's agent sessions and gates run as runs of the
 // terafactory-session workflow (factory/runner/github-actions/) in the
 // consumer's repository: each run checks out the unit's own branch, runs

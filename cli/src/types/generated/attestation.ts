@@ -80,6 +80,7 @@ export interface Certificate {
     builder?: SessionIdentity;
     inspector?: SessionIdentity;
   };
+  project_checks?: "none_required";
   exceptions?: {
     exception_id: string;
     gate_id: string;
@@ -116,77 +117,11 @@ export interface Certificate {
       by?: string;
     }[];
   }[];
-  equivalence?: {
-    /**
-     * @minItems 1
-     */
-    layers: [
-      {
-        layer: "parity" | "scenarios" | "golden" | "tables" | "online";
-        gate_id: string;
-        /**
-         * FR-VERIFY-03 — the only four valid gate outcomes.
-         */
-        outcome: "PASS" | "FAIL" | "INCONCLUSIVE" | "NOT_RUN";
-        evidence_id: string;
-      },
-      ...{
-        layer: "parity" | "scenarios" | "golden" | "tables" | "online";
-        gate_id: string;
-        /**
-         * FR-VERIFY-03 — the only four valid gate outcomes.
-         */
-        outcome: "PASS" | "FAIL" | "INCONCLUSIVE" | "NOT_RUN";
-        evidence_id: string;
-      }[]
-    ];
-    runs: {
-      run: string;
-      baseline_origin: string;
-    }[];
-    rules_applied: {
-      rule: string;
-      approver: string;
-      differences: number;
-    }[];
-    coverage: {
-      measured: boolean;
-      unexercised: string[];
+  extensions?: {
+    [k: string]: {
+      [k: string]: unknown;
     };
   };
-  /**
-   * @minItems 1
-   */
-  measurements?: [
-    {
-      gate_id: string;
-      evidence_id: string;
-      /**
-       * FR-VERIFY-03 — the only four valid gate outcomes.
-       */
-      outcome: "PASS" | "FAIL" | "INCONCLUSIVE" | "NOT_RUN";
-      job: string;
-      metric: "cpu_s" | "elapsed_s";
-      runs: number;
-      required_runs: number;
-      before: number | null;
-      after: number | null;
-    },
-    ...{
-      gate_id: string;
-      evidence_id: string;
-      /**
-       * FR-VERIFY-03 — the only four valid gate outcomes.
-       */
-      outcome: "PASS" | "FAIL" | "INCONCLUSIVE" | "NOT_RUN";
-      job: string;
-      metric: "cpu_s" | "elapsed_s";
-      runs: number;
-      required_runs: number;
-      before: number | null;
-      after: number | null;
-    }[]
-  ];
   inputs_digest: string;
   timestamps: {
     verified_at: string;
@@ -196,7 +131,7 @@ export interface Certificate {
   eligibility_ref?: string | null;
   verdict: "CERTIFIED" | "NOT_CERTIFIED" | "FAILED";
   /**
-   * Merkle root over the content hashes of the evidence the verdict rests on (design.md §9.7).
+   * Merkle root over the content hashes of the evidence the verdict rests on.
    */
   evidence_root?: {
     digest: string;

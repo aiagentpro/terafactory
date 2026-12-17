@@ -79,8 +79,23 @@ describe("a new project's first change, certified on the inspector's proofs (ADR
       const held = await certifyResolved(subject, { ...opts, proofGates: ["test.integrity", "holdout.acceptance"] });
       assert.deepEqual(held.certificate.checks.required.map((c) => [c.gate_id, c.outcome]), [["test.integrity", "NOT_RUN"], ["holdout.acceptance", "NOT_RUN"]]);
       assert.notEqual(held.certificate.verdict, "CERTIFIED", "fails closed with the checks not run");
+      assert.equal(held.certificate.project_checks, "none_required", "the certificate says no project check was required");
       const plain = await certifyResolved(subject, opts);
       assert.deepEqual(plain.certificate.checks.required, [], "without the rule, the policy's own (none)");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("carries no such statement when the policy requires a check of the project's own", async () => {
+    const config = "project:\n  name: t\n  languages: [javascript]\n  default_base: main\n  tracker: none\n  git_host: none\n  commands:\n    unit: \"true\"\nfactory:\n  harness: none\ncertify:\n  required_gates: [command.unit]\n";
+    const root = repo({ "agentic.config.yaml": config });
+    try {
+      const commit = git(root, "rev-parse", "HEAD");
+      const subject = { commit, tree: git(root, "rev-parse", "HEAD^{tree}"), base: commit };
+      const result = await certifyResolved(subject, { repoRoot: root, policyRef: "refs/heads/main:agentic.config.yaml", verifierIdentity: "terafactory@test" });
+      assert.equal(result.certificate.project_checks, undefined);
+      assert.notEqual(result.certificate.verdict, "CERTIFIED", "its check has not run: fail closed");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

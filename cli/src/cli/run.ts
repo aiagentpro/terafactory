@@ -1,5 +1,4 @@
-// `terafactory run [--once]` — the factory loop (design.md §3.2, §5 row 1;
-// continuous mode ). Inputs: the consumer repository (cwd) with
+// `terafactory run [--once]` — the factory loop. Inputs: the consumer repository (cwd) with
 // agentic.config.yaml, WORKFLOW.md and, for tracker: none, kanban.md.
 // `--once` runs one pass and prints one line per ticket; exit 0 every
 // dispatched ticket reached verifying or was already dispatched, 3 at least

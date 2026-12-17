@@ -1,6 +1,6 @@
 // W6-FLOOR-003: the floor-level views (andon inbox, DAG with blast
 // radius, timeline, cost, throughput, policy), the Agents view, the shell,
-// and the stale and line-stopped states. docs/design.md §13.7; FR-FLOOR-03.
+// and the stale and line-stopped states. FR-FLOOR-03.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";
@@ -221,7 +221,7 @@ describe("floor view rendering", () => {
     assert.doesNotMatch(rail, /0 working/);
     assert.doesNotMatch(html, /Standard work|ccccccc/, "the instructions' fingerprint is not a person's concern on the rail");
     assert.match(html, /<a href="\/agents" class="rail__more">Compare/);
-    assert.match(html, /<a href="\/" class="brand" aria-label="terafactory: open the floor">/, "the brand opens the floor");
+    assert.match(html, /<a href="\/" class="brand" aria-label="Terafactory: open the floor">/, "the brand opens the floor");
     assert.match(html, /<a href="\/" class="project-card project-card--wait"/, "the project opens its floor and shows the line's state by colour and words");
     assert.doesNotMatch(html, /Line setup|Work comes from|Tickets from/, "where work comes from is said in Connections, the checklist and the Backlog, not on the rail");
   });
@@ -238,7 +238,7 @@ describe("floor view rendering", () => {
     assert.doesNotMatch(html, /People &amp; Teams/);
     assert.doesNotMatch(renderToString(<Sidebar me={{ ...OPERATOR, roles: ["engineer"] }} route={{ kind: "floor", view: "board" }} state={state} shell={shell} />), /href="\/people"/);
     assert.deepEqual(routeOf("/people"), { kind: "people" });
-    assert.equal(titleFor({ kind: "people" }), "People · terafactory floor");
+    assert.equal(titleFor({ kind: "people" }), "People · Terafactory floor");
   });
 });
 

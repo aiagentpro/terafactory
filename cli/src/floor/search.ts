@@ -1,4 +1,4 @@
-// Search across the floor for one viewer (W6-FLOOR-014, design.md §13.7
+// Search across the floor for one viewer (W6-FLOOR-014
 // Controls and Keyboard, FR-FLOOR-03, FR-PERSONA-01). It runs over what the
 // viewer is already authorized to read (their floor view, Git view, agents
 // and signed history), so no result, count or snippet can reveal a unit or

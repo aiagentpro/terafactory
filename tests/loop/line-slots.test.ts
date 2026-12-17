@@ -2,7 +2,7 @@
 // line runs, not per ticket. The slots on their own, then five tickets
 // through the real loop with max_concurrent 4: an agent that records how
 // many of its sessions run at once shows the limits hold, every ticket
-// finishes in the pass and is certified on its own (PRD §7.2), and parallel
+// finishes in the pass and is certified on its own, and parallel
 // units share one repository without a clash.
 
 import { describe, it } from "node:test";

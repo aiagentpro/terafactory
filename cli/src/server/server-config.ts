@@ -1,4 +1,4 @@
-// A Team Server's own settings (design.md §11.10): the projects it
+// A Team Server's own settings: the projects it
 // serves and who may sign in with which roles, set once for the whole
 // server and shared by its projects. Kept at /data/server.yaml on the data
 // volume; each project's policy stays in its own repository (agentic.config.yaml,

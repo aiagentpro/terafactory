@@ -106,7 +106,7 @@ function SystemForm({ view, onSaved, busy, act }: { view: ComplianceView; onSave
         </table>
       )}
       <div class="connection__actions">
-        <button type="submit" class="action__button action__button--primary" disabled={busy}>{unconfirmed ? "Confirm what terafactory read" : "Save these settings"}</button>
+        <button type="submit" class="action__button action__button--primary" disabled={busy}>{unconfirmed ? "Confirm what Terafactory read" : "Save these settings"}</button>
       </div>
     </form>
   );
@@ -165,7 +165,7 @@ export function DocumentRow({ pack, doc, busy, act }: { pack: string; doc: Compl
           <summary>Read the whole document, or rewrite it</summary>
           <textarea aria-label={doc.title} class="text-input mono" rows={22} value={text ?? latest.text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} />
           {text !== null && <div class="connection__actions"><button type="button" class="action__button" disabled={busy} onClick={() => void act("edit", { document: doc.id, text }, `${doc.title}: your rewrite is kept as a new version.`).then((ok) => ok && setText(null))}>Keep my rewrite as a new version</button></div>}
-          <p class="field__hint">{`Kept by terafactory, every version with who wrote or confirmed it.${doc.id === "technical_documentation" ? " Its evidence section is composed from the project's certificates and is not part of what you confirm." : ""}`}</p>
+          <p class="field__hint">{`Kept by Terafactory, every version with who wrote or confirmed it.${doc.id === "technical_documentation" ? " Its evidence section is composed from the project's certificates and is not part of what you confirm." : ""}`}</p>
         </details>
       )}
     </li>
@@ -232,7 +232,7 @@ export function ComplianceSetup({ pack, required }: { pack: SettingsPackOption; 
       <div class="pack-row" role="group" aria-label={name}>
         <span class="choice__text">
           <span class="choice__name">{name}</span>
-          <span class="choice__hint">{`${pack.framework ? `${pack.framework.version}, read as of ${pack.framework.as_of}. ` : ""}${pack.controls.length} controls, every one checked on every change once it is on. terafactory reads the repository, proposes what it found and drafts the documents the law asks for; you confirm them.`}</span>
+          <span class="choice__hint">{`${pack.framework ? `${pack.framework.version}, read as of ${pack.framework.as_of}. ` : ""}${pack.controls.length} controls, every one checked on every change once it is on. Terafactory reads the repository, proposes what it found and drafts the documents the law asks for; you confirm them.`}</span>
         </span>
         {state === "off" && <div class="connection__actions"><button type="button" class="action__button" disabled={busy} onClick={() => void act("start", {}, `${name} is being set up: nothing changes for your tickets until you turn it on.`)}>{`Set up ${name}`}</button></div>}
         {state !== "off" && !view && <p class="field__hint">Reading the setup…</p>}
@@ -251,11 +251,11 @@ export function ComplianceSetup({ pack, required }: { pack: SettingsPackOption; 
       </span>
       <div class="pack-row__body">
         <details open={state === "setting_up"}>
-          <summary>1. What terafactory read of the system</summary>
+          <summary>1. What Terafactory read of the system</summary>
           <SystemForm view={view} onSaved={() => undefined} busy={busy} act={act} />
         </details>
         <details open={state === "setting_up" && Object.keys(view.settings).length > 0}>
-          <summary>{`2. The documents terafactory keeps (${view.documents.filter((d) => d.confirmed_version !== null || d.repository_path).length} of ${view.documents.length} confirmed)`}</summary>
+          <summary>{`2. The documents Terafactory keeps (${view.documents.filter((d) => d.confirmed_version !== null || d.repository_path).length} of ${view.documents.length} confirmed)`}</summary>
           <p class="field__hint">Drafted from the repository and your answers above; only parts the provider alone can state are left for you. A change that touches what a document describes gets its update drafted, and the risk owner's sign-off confirms it.</p>
           {!view.settings["provider"] && <p class="field__hint">Name the provider in step 1 first: every document is written for them.</p>}
           <div class="connection__actions"><button type="button" class="action__button" disabled={busy || !view.settings["provider"]} onClick={() => void act("draft")}>{busy ? "Drafting… this takes a few minutes" : drafted ? "Draft them again from the repository" : "Draft the documents"}</button></div>

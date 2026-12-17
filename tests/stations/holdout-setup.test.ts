@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, design.md §9.12): holdout tests run in a fresh
+// (FR-INSPECT-01): holdout tests run in a fresh
 // copy of the commit, which has none of the project's dependencies. The
 // inspector's setup command (default: the project's install check) runs once
 // in each copy before its tests; a setup that fails leaves the tests

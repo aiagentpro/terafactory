@@ -1,4 +1,4 @@
-// (W9-PROV-001, FR-PROV-01, design.md §9.10): every attempt leaves a
+// (W9-PROV-001, FR-PROV-01): every attempt leaves a
 // session provenance record from what the runner observed; the certified
 // attempt's record digest is bound into the certificate; the signed record
 // page reads it back, and a record edited after signing no longer matches.

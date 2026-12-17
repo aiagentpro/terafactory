@@ -1,4 +1,4 @@
-// The read model (W5-EVT-002, design.md §8.4). One pure fold of an event
+// The read model (W5-EVT-002). One pure fold of an event
 // sequence into FactoryState: status, board, API and export all call this
 // and nothing else, so they cannot disagree (FR-EVENT-02). Output maps are
 // built in sorted key order so equal inputs serialize to equal bytes.
@@ -14,7 +14,7 @@ import type { CertificateVerdict, GateOutcome, RecoveryAction, Station, UnitStat
 
 /** Window for "today" counts: the 24 hours before `now`, so the fold needs no timezone. */
 const DAY_MS = 86_400_000;
-/** Signed-history strip length on the floor (design.md §13.7); older records stay in History. */
+/** Signed-history strip length on the floor; older records stay in History. */
 export const RECENT_CERTIFICATES = 10;
 /** Throughput history: seven 24-hour windows, oldest first, the week a manager compares against. */
 const DAILY_WINDOWS = [6, 5, 4, 3, 2, 1, 0];
@@ -123,7 +123,7 @@ function testingNow(u: Pick<UnitAcc, "state" | "currentAttempt" | "awaitingStart
 }
 
 function stationOf(state: UnitState, lastStation: Station): Station {
-  // A halted or superseded unit stays under the station where it stopped (PRD §8.2 andon lane).
+  // A halted or superseded unit stays under the station where it stopped (on lane).
   return state === "halted" || state === "superseded" ? lastStation : STATION_OF[state];
 }
 
@@ -210,7 +210,7 @@ export function projectFactoryState(events: readonly EventEnvelope[], opts: Proj
       case "intake.relationship_changed": {
         const r = runs.get(e.run_id);
         if (!r) break;
-        // A ticket is a unit from the moment it is taken in, keyed as the loop keys it, so it sits in Backlog (PRD §8.3).
+        // A ticket is a unit from the moment it is taken in, keyed as the loop keys it, so it sits in Backlog.
         const ticket = e.type === "intake.received" && r.source.startsWith("tracker:") ? r.source.split(":").slice(2).join(":") : "";
         // A ticket given back and sent again is a new run and a fresh unit; the ended run's history stays in the log.
         const prior = ticket ? units.get(ticket) : undefined;
@@ -371,7 +371,7 @@ export function projectFactoryState(events: readonly EventEnvelope[], opts: Proj
 
   const inWindow = (t: number | null): boolean => t !== null && t <= now && now - t < DAY_MS;
 
-  // A recorded blocker holds a unit only while it is on this floor and not yet certified or further (PRD §8.2 "Waits on").
+  // A recorded blocker holds a unit only while it is on this floor and not yet certified or further ("Waits on").
   const DONE: ReadonlySet<UnitState> = new Set(["certified", "releasing", "released", "superseded"]);
   const waitsOn = (u: UnitAcc): string[] => (runs.get(u.runId)?.blockedBy ?? []).filter((k) => units.has(k) && !DONE.has(units.get(k)!.state));
   const unitOut = sortedRecord<UnitSummary>([...units].map(([id, u]) => {

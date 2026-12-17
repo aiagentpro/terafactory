@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, ADR-070, ADR-071, design.md §9.12): a rule may
+// (FR-INSPECT-01, ADR-070, ADR-071): a rule may
 // guard what the change must keep. It holds before and after, so red-green
 // cannot apply; it is marked kept in the evidence, the certificate and the
 // report, and never counts as proof of the change. A rule that declares

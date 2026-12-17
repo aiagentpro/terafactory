@@ -63,6 +63,20 @@ export function canCommitPolicy(consumerRoot: string): boolean {
   return branch !== "" && (branch === defaultBase(consumerRoot) || isPolicyBranch(branch));
 }
 
+/**
+ * Where `commitPolicy` will leave a change made now, in words: on the default branch (no remote to review it on, or the project applies
+ * policy directly), on the open policy branch, or on a new policy branch left for review. Read before the commit, from the same facts.
+ */
+export function policyLanding(consumerRoot: string): string {
+  const git = (args: readonly string[]) => spawnSync("git", args, { cwd: consumerRoot, encoding: "utf8", timeout: GIT_TIMEOUT_MS });
+  const base = defaultBase(consumerRoot);
+  const started = currentBranch(consumerRoot);
+  const born = git(["rev-parse", "--verify", "--quiet", "HEAD"]).status === 0;
+  if (started !== base) return `on ${started}, the open policy branch, for review`;
+  if (!born || policyChangesDirect(consumerRoot)) return `on ${base}`;
+  return git(["remote"]).stdout.trim() === "" ? `on ${base} (the project has no remote to review it on)` : "on a new policy branch for review";
+}
+
 /** The commit trailers naming who made a policy change. */
 const trailersFor = (who?: ConfigChangeActor): string => (who ? `\n\nTera-Operator: ${who.id}\nTera-Roles: ${who.roles.join(", ") || "none"}` : "");
 

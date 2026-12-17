@@ -178,9 +178,9 @@ export function orgSteps(f: { readonly githubAvailable: boolean; readonly github
   const first = f.projects[0];
   return [
     // GitHub is one way in; a project kept on terafactory needs none (ADR-108).
-    ...(f.githubAvailable ? [{ id: "github", done: f.githubConnected || f.projects.length > 0, label: "Connect GitHub (an organization, your own account or a token), or keep a project on terafactory", href: `/o/${f.org}/`, who: "an Admin", external: true }] : []),
+    ...(f.githubAvailable ? [{ id: "github", done: f.githubConnected || f.projects.length > 0, label: "Connect GitHub (an organization, your own account or a token), or keep a project on Terafactory", href: `/o/${f.org}/`, who: "an Admin", external: true }] : []),
     { id: "role", done: f.deliveryRoleHeld, label: "Give someone the Engineering Lead role, who sets projects up", href: `/o/${f.org}/people`, who: "an Admin", external: true },
-    { id: "project", done: f.projects.length > 0, label: "Add a project: from GitHub, or kept on terafactory", href: `/o/${f.org}/`, who: "an Admin", external: true },
+    { id: "project", done: f.projects.length > 0, label: "Add a project: from GitHub, or kept on Terafactory", href: `/o/${f.org}/`, who: "an Admin", external: true },
     { id: "project_setup", done: false, label: first ? `Set ${first.slug} up: its tracker, an agent's key and the agent` : "Then set the project up: its tracker, an agent's key and the agent", href: first ? `/o/${f.org}/p/${first.slug}/?setup=1` : `/o/${f.org}/`, who: "an Engineering Lead", external: true },
   ];
 }

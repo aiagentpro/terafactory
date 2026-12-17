@@ -9,6 +9,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
+import { hostVenvDir, inHostVenv } from "../evidence/host-python.ts";
 import { runShell, shellQuote, type GateExec } from "../evidence/command-gate.ts";
 import { collectsHoldout } from "../loop/holdout-vitest.ts";
 import { testReportFrom, type TestReport } from "../evidence/test-results.ts";
@@ -323,7 +324,7 @@ async function runStep(
     }
   } : undefined;
   // As the CI runs a step (bash -e): its first failing line fails it.
-  const script = deps.execution === "container" ? `${containerPrelude(worktree, env)}\nset -e\n${cmd.run}` : `set -e\n${cmd.run}`;
+  const script = deps.execution === "container" ? `${containerPrelude(worktree, env)}\nset -e\n${cmd.run}` : `set -e\n${inHostVenv(cmd.run, hostVenvDir(worktree))}`;
   let result: Awaited<ReturnType<GateExec>>;
   try {
     result = await exec(script, cwd, limit, env, onOutput, soft > 0 ? cut.signal : undefined);

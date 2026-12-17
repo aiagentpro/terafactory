@@ -1,4 +1,4 @@
-// The frame around every view (docs/design.md §13.7): the sidebar with the
+// The frame around every view: the sidebar with the
 // view switcher, projects, agents and the running WORKFLOW.md, and the
 // header that states the line in one sentence.
 
@@ -22,8 +22,8 @@ import { SearchButton } from "./Search.tsx";
 import { AskButton, AskDrawer } from "./Ask.tsx";
 import { viewsFor } from "./Personas.tsx";
 import { navEntries, pageNamed, type NavDef } from "../pages.ts";
-
-/** The primary views (PRD §8.2, ADR-061), in switcher order. */
+import { BrandLogo } from "./Brand.tsx";
+/** The primary views (ADR-061), in switcher order. */
 export const PRIMARY_VIEWS = [["floor", "Floor", "/"], ["git", "Git", "/git"], ["agents", "Agents", "/agents"], ["history", "History", "/history"]] as const;
 
 function lineWord(state: FactoryState | null, loop: Shell["line"] | undefined): string {
@@ -108,7 +108,7 @@ export function Sidebar({ me, route, state = null, shell = null, projects = null
   const who = me.display_name ?? me.id;
   return (
     <aside class="rail" aria-label="Views">
-      <Link class="brand" href="/" aria-label="terafactory: open the floor"><span class="brand__mark" aria-hidden="true"></span><span class="brand__word">terafactory</span></Link>
+      <Link class="brand" href="/" aria-label="Terafactory: open the floor"><BrandLogo /></Link>
       {BASE.startsWith("/o/") ? <>
         {/* Back to the organization's projects, people and settings. */}
         <a class="nav-link nav-link--plain" href={`/o/${BASE.split("/")[2] ?? ""}/`}><span class="nav-link__label">← All projects</span></a>
@@ -202,7 +202,7 @@ export function Sidebar({ me, route, state = null, shell = null, projects = null
 export function PolicyNotice({ policy, allowed = NOTHING_ALLOWED, paused = false }: { policy: NonNullable<Shell["policy"]>; allowed?: Allowed; paused?: boolean }): JSX.Element | null {
   // The local default branch fell behind and could not catch up safely by itself.
   // On the platform the setup pull request of before ADR-090 waits on nothing: its author closes it.
-  if (policy.obsolete_pull_request) return <p class="notice policy-notice" role="status">{"Setup's "}<a href={policy.obsolete_pull_request.url} rel="noopener noreferrer" target="_blank">{`pull request #${policy.obsolete_pull_request.number}`}</a>{" is no longer needed: terafactory keeps this project's settings, workflow and signing keyring itself, and they already apply. Close it without merging."}</p>;
+  if (policy.obsolete_pull_request) return <p class="notice policy-notice" role="status">{"Setup's "}<a href={policy.obsolete_pull_request.url} rel="noopener noreferrer" target="_blank">{`pull request #${policy.obsolete_pull_request.number}`}</a>{" is no longer needed: Terafactory keeps this project's settings, workflow and signing keyring itself, and they already apply. Close it without merging."}</p>;
   // Setup proved the project's install and tests: until its checks are applied, tickets are certified on their hidden tests alone.
   if (!policy.pending && policy.checks_proposed) return <p class="notice notice--wait policy-notice" role="status">{"Setup proved this project's install and tests. "}<a href="/environment">Apply its checks on the Environment page</a>{": until then each ticket is certified on its hidden tests alone."}</p>;
   if (!policy.pending) return policy.needs_pull ? <p class="notice notice--wait policy-notice" role="status">{`This checkout's default branch is behind the remote: ${policy.needs_pull}.`}</p> : null;

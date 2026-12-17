@@ -1,5 +1,5 @@
 # JSON Schema for a Run — one intake through to a terminal outcome.
-# Frozen contract (W1-CONTRACT-001). Design: docs/design.md §7.1, §7.5.
+# Frozen contract (W1-CONTRACT-001).
 #
 # Migration history: v1 — initial schema.
 $schema: https://json-schema.org/draft/2020-12/schema

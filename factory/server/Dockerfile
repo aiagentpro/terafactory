@@ -1,4 +1,4 @@
-# The Team Server image (design.md §11.10): the floor, the line, the
+# The Team Server image: the floor, the line, the
 # harness and pinned agent CLIs in one container, with all state on the
 # /data volume. It is built in stages from one compose file, the same one
 # locally and in CI:
@@ -30,7 +30,7 @@ RUN set -eu; \
 
 FROM ${BASE} AS base
 
-# The agent CLIs at the versions terafactory's harness clients are proven against (design.md §3.4).
+# The agent CLIs at the versions terafactory's harness clients are proven against.
 ARG CLAUDE_CODE_VERSION=2.1.295
 ARG CLAUDE_AGENT_ACP_VERSION=0.88.0
 ARG CODEX_VERSION=0.162.0
@@ -38,12 +38,12 @@ ARG OPENCODE_VERSION=1.18.35
 ARG BUN_VERSION=1.4.3
 ARG GH_VERSION=2.103.3
 ARG DOCKER_CLI_VERSION=29.8.2
-# The security scanner for dependency and secret scans (Apache-2.0, ADR-076): the EU AI Act pack's Art. 15 cybersecurity control (ADR-099).
+# The security scanner for dependency and secret scans (Apache-2.0, ADR-076).
 ARG TRIVY_VERSION=0.74.0
 ARG TARGETARCH
 
 # tini reaps the line the floor starts and forwards stop signals; bash because the clients start agents with `bash -lc`.
-# python3-pip and jq: this image is the platform's sandbox, and the two programs a repository's own install and CI
+# python3-pip and jq: this image is also the sandbox the sessions run in, and the two programs a repository's own install and CI
 # guards most often find missing (a Debian python's pip is a package of its own; programs.ts).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends bash ca-certificates curl git openssh-client tini python3 python3-pip python3-venv make jq \

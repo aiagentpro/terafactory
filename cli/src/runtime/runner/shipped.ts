@@ -1,4 +1,4 @@
-// The runner kinds this package ships (FR-RUNNER-01, design.md §11.7); a kind
+// The runner kinds this package ships (FR-RUNNER-01); a kind
 // missing here HALTs runner_policy_unsupported. The conformance suite runs
 // every entry.
 

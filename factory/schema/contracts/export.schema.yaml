@@ -1,5 +1,5 @@
 # JSON sidecar accompanying `terafactory export`'s self-contained HTML
-# file. Frozen contract (W1-CONTRACT-008). Design: docs/design.md
+# file. Frozen contract (W1-CONTRACT-008).
 # §13.5 (FR-FLOOR-05). Carries evidence digests and the certificate so
 # an auditor can verify the export offline, and the audience/redaction
 # that was applied so a reviewer can tell what was withheld and why.

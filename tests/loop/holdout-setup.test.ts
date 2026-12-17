@@ -102,6 +102,8 @@ describe("a missing tool, in each tool's own words (KT-382)", () => {
     assert.equal(toolMissing(1, "[WARN  tini (2)] Tini is not running as PID 1\n\nCommand not found: pytest"), true, "ACQA-81's hidden tests");
     assert.equal(toolMissing(1, "/usr/local/bin/python3: No module named pytest"), true);
     assert.equal(toolMissing(1, "FAILED holdout/test_ac1.py::test_card - AssertionError: assert 404 == 200"), false);
+    assert.equal(toolMissing(9, "node: bad option: --experimental-strip-types"), true, "Node 20 cannot take the strip-types flag: nothing was tested");
+    assert.equal(toolMissing(1, "not ok 1 - node: bad option is rejected by the parser"), false, "a test's own words are not the runtime's");
     // ADR-097 (acme-site #3): gradlew committed without its execute bit.
     assert.equal(toolMissing(126, "sh: 1: ./gradlew: Permission denied"), true);
     assert.equal(toolMissing(1, "[WARN  tini (2)] Tini is not running as PID 1\nsh: 1: ./gradlew: Permission denied"), true);

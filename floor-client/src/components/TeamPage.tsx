@@ -1,4 +1,4 @@
-// The team view (docs/design.md §13.7): what the team gets
+// The team view: what the team gets
 // done together, per team, requester and agent and for the whole line: the
 // tickets built, first-pass rate, cost per certified change, halts by whose
 // fault, changes delivered, lead time, certified changes per week and how

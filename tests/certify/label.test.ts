@@ -1,4 +1,4 @@
-// W2-CERT-009, FR-CERT-04, design.md §9.6, §9.8 — one verifier
+// W2-CERT-009, FR-CERT-04 — one verifier
 // label, decided fail-closed, shown identically by the CLI and the Check
 // Run; publication maps only CERTIFIED to success.
 

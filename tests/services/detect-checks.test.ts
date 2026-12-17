@@ -105,11 +105,11 @@ describe("each CI job is a check, run as the job runs it (KT-197)", () => {
     }
   });
 
-  it("takes a job in a stack it has no pattern for as it is (go, cargo)", () => {
+  it("takes a job in a stack it has no pattern for as it is (go reports its tests, cargo is run as it is)", () => {
     const ci = "on: pull_request\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-go@v5\n      - uses: dtolnay/rust-toolchain@stable\n      - run: go test ./...\n      - run: cargo test --workspace\n";
     const r = repo({ ".github/workflows/test.yml": ci });
     try {
-      assert.deepEqual(detectChecks(r.root, "main").checks, { test: checkOf([{ name: "go test ./...", run: "go test ./..." }, { name: "cargo test --workspace", run: "cargo test --workspace" }]) });
+      assert.deepEqual(detectChecks(r.root, "main").checks, { test: checkOf([{ name: "go test ./...", run: "set -o pipefail && go test -v ./... 2>&1 | tee test-results.txt" }, { name: "cargo test --workspace", run: "cargo test --workspace" }], {}, { report: { format: "go-test", path: "test-results.txt" } }) });
     } finally {
       r.cleanup();
     }
@@ -287,6 +287,48 @@ describe("the unit test step's per-test report (KT-187, ADR-066 D5)", () => {
       } finally {
         r.cleanup();
       }
+    }
+  });
+});
+
+describe("go's per-test report", () => {
+  it("lists each test with -v into a file and keeps go test's exit status, for the module's own check and for a CI step", () => {
+    const mod = repo({ "go.mod": "module example.com/m\n\ngo 1.21\n" });
+    const ci = repo({ "go.mod": "module example.com/m\n", ".github/workflows/ci.yml": "on: pull_request\njobs:\n  t:\n    steps:\n      - run: go test ./...\n" });
+    try {
+      assert.deepEqual(detectChecks(mod.root).checks["test_unit"], { run: "set -o pipefail && go test -v ./... 2>&1 | tee test-results.txt", report: { format: "go-test", path: "test-results.txt" } });
+      assert.deepEqual(detectChecks(ci.root).checks["t"]?.report, { format: "go-test", path: "test-results.txt" });
+    } finally {
+      mod.cleanup();
+      ci.cleanup();
+    }
+  });
+
+  it("leaves a go test that already pipes, writes json or chains commands as it is", () => {
+    for (const run of ["go test -json ./... > out.json", "go test ./... | cat", "go test ./... && go vet ./..."]) {
+      const r = repo({ ".github/workflows/ci.yml": `on: pull_request\njobs:\n  t:\n    steps:\n      - run: ${run}\n` });
+      try {
+        assert.equal(detectChecks(r.root).checks["t"]?.report, undefined, run);
+      } finally {
+        r.cleanup();
+      }
+    }
+  });
+});
+
+describe("the per-test reports of Maven and Gradle", () => {
+  it("reads every module's JUnit files by glob, for the module's own check and for a CI step, from the folder it is in", () => {
+    const maven = repo({ "pom.xml": "<project/>" });
+    const gradle = repo({ "svc/build.gradle.kts": "", "svc/gradlew": "" });
+    const ci = repo({ ".github/workflows/ci.yml": "on: pull_request\njobs:\n  t:\n    steps:\n      - run: mvn -B test\n" });
+    try {
+      assert.deepEqual(detectChecks(maven.root).checks["test_unit"], { run: "mvn -B verify", report: { format: "junit-xml", path: "**/target/{surefire,failsafe}-reports/TEST-*.xml" } });
+      assert.deepEqual(detectChecks(gradle.root).checks["test_unit"]?.report, { format: "junit-xml", path: "svc/**/build/test-results/test/TEST-*.xml" });
+      assert.deepEqual(detectChecks(ci.root).checks["t"]?.report, { format: "junit-xml", path: "**/target/{surefire,failsafe}-reports/TEST-*.xml" });
+    } finally {
+      maven.cleanup();
+      gradle.cleanup();
+      ci.cleanup();
     }
   });
 });

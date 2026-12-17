@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { credentialKindInEnv } from "./agent-credentials.ts";
 
 export interface AgentReadiness {
   readonly agent: string;
@@ -22,7 +23,7 @@ export interface AgentReadiness {
   readonly fix_command?: string;
   /** On a server, whether the company saved this agent's credential: what its sessions run on there, not a sign-in. */
   readonly credential?: "saved" | "missing";
-  /** On a server, ready with no credential saved: what its sessions run on instead. */
+  /** Ready with no sign-in (and, on a server, no credential saved): what its sessions run on instead, by name, never a value. */
   readonly runs_on?: string;
 }
 
@@ -100,6 +101,12 @@ export const signInHint = (agent: string): string | undefined => {
   return step ? said(step) : undefined;
 };
 
+/** The vendor's read-only sign-in check as a person would type it; undefined for an agent with none. */
+export const agentSignInCheck = (agent: string): string | undefined => {
+  const probe = PROBES[agent];
+  return probe?.status ? `${probe.bin} ${probe.status.join(" ")}` : undefined;
+};
+
 export type Run = (bin: string, args: readonly string[]) => { readonly status: number | null; readonly stdout: string };
 const run: Run = (bin, args) => {
   const r = spawnSync(bin, args, { encoding: "utf8", timeout: PROBE_TIMEOUT_MS });
@@ -115,7 +122,7 @@ export function agentInstalled(agent: string, exec: Run = run, locate: (agent: s
 }
 
 /** One agent's readiness. An agent with no probe (an ACP agent configured by command) is reported, never guessed. */
-export function agentReadiness(agent: string, exec: Run = run, locate: (agent: string) => string | undefined = agentBinary): AgentReadiness {
+export function agentReadiness(agent: string, exec: Run = run, locate: (agent: string) => string | undefined = agentBinary, env: NodeJS.ProcessEnv = process.env): AgentReadiness {
   if (agent === "none") return { agent, installed: true, signedIn: true, ready: true };
   const probe = PROBES[agent];
   if (!probe) return { agent, installed: false, ready: false, fix: `terafactory cannot check ${agent} here; it is checked when a unit starts` };
@@ -126,5 +133,9 @@ export function agentReadiness(agent: string, exec: Run = run, locate: (agent: s
   if (!probe.status || !probe.signedIn) return { ...installed, ready: true };
   const status = exec(bin, probe.status);
   const signedIn = status.status !== null && probe.signedIn(status.stdout, status.status);
-  return { ...installed, signedIn, ready: signedIn, ...(signedIn ? {} : fixOf(probe.signIn!)) };
+  if (signedIn) return { ...installed, signedIn, ready: true };
+  // An agent usable on a key or cloud account in the environment needs no sign-in; the vendor is not asked whether the key works.
+  const kind = credentialKindInEnv(agent, env);
+  if (kind) return { ...installed, signedIn, ready: true, runs_on: `${/^[AEIOU]/i.test(kind.label) ? "an" : "a"} ${kind.label} in the environment` };
+  return { ...installed, signedIn, ready: false, ...fixOf(probe.signIn!) };
 }

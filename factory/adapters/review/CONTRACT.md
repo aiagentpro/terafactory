@@ -1,7 +1,6 @@
 # Review adapter contract
 
-Model reviewers are evidence, never the verdict (FR-REVIEW-01, ADR-060,
-design.md §9.11). A reviewer's findings become one `review.findings`
+Model reviewers are evidence, never the verdict (FR-REVIEW-01, ADR-060). A reviewer's findings become one `review.findings`
 evidence record; policy (`certify.review.block_at`) maps their severities
 to a gate outcome. Anything a reviewer says about the change as a whole —
 "approve", "LGTM", a score, a verdict — is discarded by the adapter and

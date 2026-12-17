@@ -1,4 +1,4 @@
-// ADR-071 (FR-INSPECT-01, FR-CERT-01, design.md §9.12): the
+// ADR-071 (FR-INSPECT-01, FR-CERT-01): the
 // inspector's proof runs once on the base revision and proves a criterion
 // only if it fails there and passes on the change; `certify.criteria_proof:
 // independent` keeps a test the builder named from proving a must criterion.

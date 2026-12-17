@@ -1,4 +1,4 @@
-// `terafactory floor` — serve the factory floor (design.md §13.1).
+// `terafactory floor` — serve the factory floor.
 // Localhost with the labelled local provider by default; any other bind
 // needs OIDC and TLS or a declared reverse proxy, and is refused otherwise.
 

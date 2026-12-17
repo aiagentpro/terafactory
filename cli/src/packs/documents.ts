@@ -1,5 +1,5 @@
 // The documents a regulatory pack needs, kept by terafactory per project
-// (ADR-099, design.md §12.7): drafted from the pack's templates and
+// (ADR-099): drafted from the pack's templates and
 // the repository, confirmed by a person, and drafted again for a change that
 // touches what they describe. On the platform they are kept beside the
 // project's settings and never written to the repository (ADR-090);

@@ -1,5 +1,5 @@
-// Read routes for the floor's shell and its policy view (W6-FLOOR-003,
-// design.md §13.7). Each is authorized from the same recorded facts as the
+// Read routes for the floor's shell and its policy view (W6-FLOOR-003).
+// Each is authorized from the same recorded facts as the
 // board (§13.3) and sends only what the viewer's roles may read; the policy
 // document is a sensitive read, audited before it leaves (§13.4).
 

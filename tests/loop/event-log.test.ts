@@ -1,4 +1,4 @@
-// W3-CORE-008 event log. docs/design.md §8.2, §14.5.
+// W3-CORE-008 event log.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

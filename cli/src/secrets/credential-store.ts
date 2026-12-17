@@ -1,4 +1,4 @@
-// The agents' credentials (design.md §11.11): each agent's own
+// The agents' credentials: each agent's own
 // model-provider credential, kept encrypted (AES-256-GCM) in the project's
 // runtime directory, never in the repository, never shown back. The key is
 // TERA_CREDENTIALS_KEY (32 bytes, base64) when the environment sets it, as a

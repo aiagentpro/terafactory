@@ -19,7 +19,7 @@
     }
   },
   {
-    "case": "certificate_id set while state is building (only the certifier may set certified/certificate_id — enforced at the application layer per design.md §7.3; schema still requires certificate_id to be a string or null)",
+    "case": "certificate_id set while state is building (only the certifier may set certified/certificate_id — enforced at the application layer; schema still requires certificate_id to be a string or null)",
     "unit": {
       "schema_version": 1,
       "unit_id": "KT-202",

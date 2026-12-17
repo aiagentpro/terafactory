@@ -1,5 +1,5 @@
 // Tracker adapter over the `tera_tracker_*` shell contract (W8-INTAKE-002,
-// FR-INTAKE-02, design.md §7.2): GitHub, Jira, Linear and a project's own
+// FR-INTAKE-02): GitHub, Jira, Linear and a project's own
 // `custom` tracker all reach the loop through one normalized read —
 // `tera_tracker_list_assigned <assignee>` — so the orchestrator never
 // branches on the provider (Symphony SPEC.md §11.2). Assigning a ticket to

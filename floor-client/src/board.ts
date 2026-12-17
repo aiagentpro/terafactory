@@ -1,4 +1,4 @@
-// The board's view model (docs/design.md §13.7): pure functions from the
+// The board's view model: pure functions from the
 // viewer's FactoryState to what the Floor draws. No DOM, so the rules
 // (which column, which lane, what the header says) are tested directly.
 
@@ -366,7 +366,7 @@ export function haltText(halt: NonNullable<CardView["halt"]>): string {
   // A project's first change has no check to certify it: it waits for a person to merge it, not for a fix (ADR-110).
   if (halt.first_change) return "First change: waiting for you to review and merge it";
   // Its checks could not run where it ran: nothing was shown wrong with the change, and checking again is the step.
-  if (halt.checks_unrun) return "Held: terafactory could not run its checks here, so nothing is shown wrong yet; check it again";
+  if (halt.checks_unrun) return "Held: Terafactory could not run its checks here, so nothing is shown wrong yet; check it again";
   // Held only by its compliance documents: the change is built and checked; the documents are a person's.
   if (halt.documents_pending) return "Built and checked: waiting for its compliance documents, then check it again";
   // Not certified with no pull request to merge it from: held for a person, never called failed (ADR-112).

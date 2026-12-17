@@ -1,4 +1,4 @@
-// Repository, team and portfolio scopes (W6-FLOOR-006, design.md §13.3,
+// Repository, team and portfolio scopes (W6-FLOOR-006,
 // FR-FLOOR-06). Each project is a repository with its own event log; this
 // folds each one with the same read model and rolls the numbers up by team
 // and across the viewer's teams. Only aggregates leave: no unit, run,

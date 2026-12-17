@@ -1,5 +1,5 @@
 # Output of `tera_tracker_list_assigned <assignee>` (W8-INTAKE-002,
-# FR-INTAKE-02, design.md §7.2): the open tickets assigned to terafactory's
+# FR-INTAKE-02): the open tickets assigned to terafactory's
 # tracker account, normalized so the loop never reads provider payloads
 # (Symphony SPEC.md §11.2). Every tracker adapter's output validates
 # against this contract in its golden suite.

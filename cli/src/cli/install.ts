@@ -21,7 +21,7 @@ import type { InstallResult } from "../skills/index.ts";
 const HELP = `terafactory install — set up a project and install skill frameworks
 
 Usage:
-  terafactory install [--only <framework>]
+  terafactory install [--only <framework>] [--skip <framework>]...
 
 If agentic.config.yaml does not exist, init runs automatically first —
 creating config, AGENTS.md, .gitignore, and .terafactory/.
@@ -38,14 +38,21 @@ no API key is exported for a local run.
 
 Idempotent — safe to re-run. Skips frameworks already at the pinned version.
 
+BMad is optional and the loop never uses it. If it cannot be fetched (no
+network, registry down), install warns, still writes the project files and
+exits 0; re-run later with --only bmad, or leave it out with --skip bmad.
+
 Flags:
   --only <framework>   Install only the named framework (e.g. bmad).
+  --skip <framework>   Do not install the named framework (e.g. bmad); repeatable.
   --help, -h           Print this help.
 `;
 
 export interface RunInstallOptions {
   readonly consumerRoot: string;
   readonly only?: string;
+  /** Frameworks the person asked not to install. */
+  readonly skip?: readonly string[];
 }
 
 export interface RunInstallResult {
@@ -65,6 +72,10 @@ export async function runInstall(opts: RunInstallOptions): Promise<RunInstallRes
 
   const results: InstallResult[] = [];
   for (const [framework, fwConfig] of filtered) {
+    if (opts.skip?.includes(framework)) {
+      results.push({ framework, version: fwConfig.version, installPath: fwConfig.install_path, status: "skipped", detail: `skipped as asked (--skip ${framework}); run terafactory install --only ${framework} to install it later` });
+      continue;
+    }
     const installer = getInstaller(framework);
     if (!installer) {
       results.push({
@@ -115,6 +126,12 @@ export function summarizeInstall(result: RunInstallResult): string {
     lines.push("No skill frameworks declared in agentic.config.yaml.skills.");
   }
   for (const r of result.results) {
+    if (r.status === "unavailable" || r.status === "skipped") {
+      lines.push(r.status === "skipped" ? `- ${r.framework}@${r.version} skipped` : `! ${r.framework}@${r.version} NOT installed (optional; the project files above are written and the loop does not need it)`);
+      if (r.detail) lines.push(`    ${r.detail}`);
+      if (r.status === "unavailable") lines.push(`    Retry: terafactory install --only ${r.framework}    Skip it: terafactory install --skip ${r.framework}`);
+      continue;
+    }
     const mark = r.status === "failed" ? "✗" : "✓";
     const verb =
       r.status === "installed"
@@ -133,13 +150,18 @@ export function summarizeInstall(result: RunInstallResult): string {
   return lines.join("\n") + "\n";
 }
 
+/** The frameworks named by `flag` (`--only`, `--skip`), in order. */
+export function flagValues(args: readonly string[], flag: string): string[] {
+  return args.flatMap((a, i) => (a === flag && i + 1 < args.length ? [args[i + 1]!] : []));
+}
+
 export async function runInstallCommand(args: readonly string[]): Promise<number> {
   if (args.includes("--help") || args.includes("-h")) {
     process.stdout.write(HELP);
     return 0;
   }
-  const onlyIdx = args.indexOf("--only");
-  const only = onlyIdx >= 0 && onlyIdx + 1 < args.length ? args[onlyIdx + 1] : undefined;
+  const only = flagValues(args, "--only")[0];
+  const skip = flagValues(args, "--skip");
   const cwd = process.cwd();
 
   // Auto-init: if no config exists, run init first so this is a single
@@ -154,15 +176,17 @@ export async function runInstallCommand(args: readonly string[]): Promise<number
     });
     for (const f of initResult.created) process.stdout.write(`  created  ${f}\n`);
     for (const f of initResult.updated) process.stdout.write(`  updated  ${f}\n`);
+    for (const g of initResult.guidance) process.stdout.write(`\n${g}\n`);
     process.stdout.write("\n");
   }
 
   try {
-    const result = await runInstall({ consumerRoot: cwd, ...(only ? { only } : {}) });
+    const result = await runInstall({ consumerRoot: cwd, ...(only ? { only } : {}), ...(skip.length > 0 ? { skip } : {}) });
     process.stdout.write(summarizeInstall(result));
+    for (const r of result.results) if (r.status === "unavailable") process.stderr.write(`terafactory install: warning: ${r.framework} was not installed: ${r.detail ?? "unknown cause"}\n`);
     const { configuredHarness, NO_AGENT_LINE, nextStepsAfterSetup } = await import("./next-steps.ts");
     if (configuredHarness(cwd) === "none") process.stdout.write(`\n${NO_AGENT_LINE}\n`);
-    process.stdout.write(`\n${nextStepsAfterSetup()}`);
+    process.stdout.write(`\n${nextStepsAfterSetup(configuredHarness(cwd) !== "none")}`);
     return result.allOk ? 0 : 1;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

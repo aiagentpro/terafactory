@@ -1,4 +1,4 @@
-// What packs know of their domain, as data (ADR-043, design.md §12.4): a shipped pack's knowledge/<name>.yaml files and a switched-on
+// What packs know of their domain, as data (ADR-043): a shipped pack's knowledge/<name>.yaml files and a switched-on
 // pack's settings, read by the mechanism that needs them by name, so neither
 // the knowledge nor a pack's id is in terafactory's source. Knowledge is read
 // once per process; it changes only with a pack's version.

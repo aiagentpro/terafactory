@@ -1,4 +1,4 @@
-// Backups of a Team Server's data volume (AC3, design.md §11.10): an
+// Backups of a Team Server's data volume (AC3): an
 // archive of everything the server keeps (server.yaml, the sealed stores,
 // every project's checkout with its event logs, halt log, evidence and
 // memory), made on a schedule and on demand. Each event log is copied under

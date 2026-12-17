@@ -24,6 +24,8 @@ describe("the runner a stack implies", () => {
     assert.equal(runnerOf(stack({ language: "javascript", manager: "npm", test: ["mocha", "cypress"] })).command?.run, "npx mocha {file}", "cypress is never a holdout runner");
     assert.equal(runnerOf(stack({ language: "javascript", manager: "bun", test: ["node:test"] })).command?.run, "node --test {file}");
     assert.equal(runnerOf(stack({ language: "javascript", manager: "npm" })).command?.run, "node --test {file}", "plain JavaScript with no runner listed runs with node's own");
+    assert.equal(runnerOf(stack({ language: "typescript", manager: "npm", test: ["node:test", "tsx"] })).command?.run, "node --import tsx --test {file}", "a project that loads TypeScript through tsx is run that way, on any Node");
+    assert.match(runnerOf(stack({ language: "typescript", manager: "npm", test: ["node:test"] })).command?.run ?? "", /--experimental-strip-types/, "without tsx, types are stripped");
     assert.equal(runnerOf(stack({ language: "typescript", manager: "pnpm + turbo" })).command, null, "TypeScript with no runner cannot be run by node alone");
   });
 

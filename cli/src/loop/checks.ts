@@ -1,5 +1,5 @@
 // PR check-status helpers for run-until-merged (W3-RUNNER-007,
-// design.md §3.2 step 6, FR-LOOP-03). Pure functions over the shape
+// FR-LOOP-03). Pure functions over the shape
 // `tera_git_pr_checks` returns (factory/adapters/git/github.sh: valid
 // `gh pr checks --json` fields are name/state/link/startedAt/
 // completedAt — 'state' values are pass|fail|pending|skipping|cancelled,

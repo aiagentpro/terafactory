@@ -1,5 +1,5 @@
 // W1-CONTRACT-002 — event envelope, vocabulary, cursor and replay
-// rules. docs/design.md §15 row 2.
+// rules.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

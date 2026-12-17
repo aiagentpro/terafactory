@@ -1,4 +1,4 @@
-// `terafactory signing init | status` (FR-CERT-05, design.md §9.7):
+// `terafactory signing init | status` (FR-CERT-05):
 // one command turns certificate signing on — key outside the repository,
 // public key in the committed keyring, `signing.provider: ssh`, and the key
 // path in the git-ignored .env the adapters already read.

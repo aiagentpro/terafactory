@@ -1,4 +1,4 @@
-// W2-CERT-010, FR-CERT-05, design.md §9.7 — certificate and
+// W2-CERT-010, FR-CERT-05 — certificate and
 // evidence-root signing: the ssh signing adapter (golden, real
 // ssh-keygen), the keyring read from the trusted ref, and verification
 // failing closed on tampered payloads, unknown and revoked keys.
@@ -174,6 +174,17 @@ async function quiet<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+async function captured(fn: () => Promise<number>): Promise<{ code: number; out: string }> {
+  const o = process.stdout.write.bind(process.stdout);
+  let out = "";
+  process.stdout.write = ((chunk: string | Uint8Array) => { out += String(chunk); return true; }) as typeof process.stdout.write;
+  try {
+    return { code: await fn(), out };
+  } finally {
+    process.stdout.write = o;
+  }
+}
+
 describe("signed certificates end to end", () => {
   it("an account-free repository with no remote verifies against its own default branch, as the loop certified it", async () => {
     const t = tmp("tera-signed-");
@@ -244,6 +255,33 @@ describe("signed certificates end to end", () => {
       } finally {
         keyring.cleanup();
       }
+    } finally {
+      delete process.env.TERA_SIGNING_SSH_KEY;
+      f.cleanup();
+      t.cleanup();
+    }
+  });
+
+  it("the CLI reports signature_invalid when only the signature of an otherwise unchanged certificate differs", async () => {
+    const t = tmp("tera-signed-");
+    const k = generateKey(t.dir, "factory-2026");
+    const f = signedFixture({ keys: [k], keyring: keyringJson("factory-2026", [{ key: k }]) });
+    process.env.TERA_SIGNING_SSH_KEY = k.privateKey;
+    try {
+      const { paths } = await certifySubject("HEAD", { repoRoot: f.clone, verifierIdentity: "ci@test" });
+      const original = JSON.parse(readFileSync(paths.certificate, "utf8")) as Certificate;
+      const sig = original.signature!.sig;
+      // Swap the first character for another base64 one: same field, same length, same structure.
+      const altered = { ...original, signature: { ...original.signature!, sig: (sig[0] === "A" ? "B" : "A") + sig.slice(1) } };
+      assert.deepEqual(Object.keys(altered), Object.keys(original), "only a value changed, not the structure");
+      const tampered = join(t.dir, "tampered.json");
+      writeFileSync(tampered, JSON.stringify(altered));
+      const ok = await captured(() => runCertifyCommand(["verify", paths.certificate], f.clone));
+      assert.equal(ok.code, 0);
+      assert.match(ok.out, /VERIFIED — /);
+      const bad = await captured(() => runCertifyCommand(["verify", tampered], f.clone));
+      assert.equal(bad.code, 1);
+      assert.match(bad.out, /NOT VERIFIED — .*signature_invalid/);
     } finally {
       delete process.env.TERA_SIGNING_SSH_KEY;
       f.cleanup();

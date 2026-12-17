@@ -73,7 +73,7 @@ describe("the Connections page", () => {
 
   it("for Jira asks the login first and fills the rest from it (KT-189)", () => {
     const connected = renderToString(<ConnectionsPage initial={VIEW} />);
-    assert.match(connected, /JIRA_API_TOKEN[\s\S]*>Look up from Jira<\/button>[\s\S]*What terafactory will use[\s\S]*id="conn-tracker-tracker_key"[^>]*value="KAN"/, "the login, then the look-up, then what it filled");
+    assert.match(connected, /JIRA_API_TOKEN[\s\S]*>Look up from Jira<\/button>[\s\S]*What Terafactory will use[\s\S]*id="conn-tracker-tracker_key"[^>]*value="KAN"/, "the login, then the look-up, then what it filled");
     const fresh = renderToString(<ConnectionsPage initial={{ ...VIEW, connections: [{ ...VIEW.connections[0]!, ready: false, settings: {} }, VIEW.connections[1]!] }} />);
     assert.match(fresh, /class="action__button action__button--primary"[^>]*>Look up from Jira/, "nothing to type but the login: the look-up is the next step");
     assert.doesNotMatch(fresh, /id="conn-tracker-assignee"/, "no account id to type");

@@ -1,5 +1,4 @@
 // W6-FLOOR-001 floor view routes, client serving and the build.
-// docs/design.md §13.1, §13.3, §13.6-§13.7.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";
@@ -173,11 +172,12 @@ describe("floor client build", () => {
       return h.digest("hex");
     };
     assert.equal(digest(a), digest(b));
-    for (const f of ["index.html", "assets/app.js", "assets/app.css", "assets/fonts/geist.woff2", "assets/fonts/geist-mono.woff2", "assets/THIRD_PARTY_NOTICES.txt"]) {
+    for (const f of ["index.html", "assets/app.js", "assets/app.css", "assets/fonts/geist.woff2", "assets/fonts/jetbrains-mono-latin.woff2", "assets/brand/terafactory-primary.svg", "assets/brand/favicon-32.png", "assets/THIRD_PARTY_NOTICES.txt"]) {
       assert.ok(existsSync(join(a, f)), `built ${f}`);
     }
     const notices = readFileSync(join(a, "assets", "THIRD_PARTY_NOTICES.txt"), "utf8");
     assert.match(notices, /SIL Open Font License/);
+    assert.match(notices, /JetBrains Mono/);
     assert.match(notices, /MIT License|Permission is hereby granted/);
     assert.doesNotMatch(readFileSync(join(a, "index.html"), "utf8"), /https?:\/\//, "no CDN");
     rmSync(a, { recursive: true, force: true });

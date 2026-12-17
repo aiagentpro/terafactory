@@ -1,5 +1,5 @@
 // W7-AUTH-001 floor identity: local development provider and
-// OIDC. docs/design.md §13.1-§13.2; FR-PERSONA-02.
+// OIDC. FR-PERSONA-02.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

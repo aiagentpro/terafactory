@@ -4,7 +4,6 @@
 # before asking. The loop reads it, halts the unit `ticket_not_buildable` with
 # a correct_input recovery, puts the questions in Needs a person and never
 # commits it; one that does not validate goes back to the agent once with why.
-# Design: docs/design.md §6.
 #
 # Migration history: v1 — initial schema. v2 — `category`,
 # `questions` and `looked_at` required. The file lives only in the workspace

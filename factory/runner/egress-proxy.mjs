@@ -1,4 +1,4 @@
-// The container runner's egress allowlist (FR-RUNNER-02, design.md
+// The container runner's egress allowlist (FR-RUNNER-02
 // §11.7). Runs in its own container, on both the internal network the unit's
 // container is confined to (no route out) and a network that reaches the
 // internet. It is the only way out: an HTTP CONNECT tunnel, or a plain HTTP

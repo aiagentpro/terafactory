@@ -1,9 +1,9 @@
-// Floor authorization (W7-AUTH-002, design.md §13.3-§13.4, PRD §9.5,
+// Floor authorization (W7-AUTH-002,
 // FR-PERSONA-01). The capability x persona matrix is data
 // (factory/schema/authz-matrix.yaml); this module gives each decision word
 // its meaning and is called before a projection is built. Actions, row
 // visibility and field reads all take the union of a person's roles: a role
-// added never takes access away (ADR-113, PRD §8.5).
+// added never takes access away (ADR-113).
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
@@ -25,7 +25,7 @@ export type Decision =
 export type Capability =
   | "own_ticket_status" | "all_active_units" | "redacted_transcript" | "diff_and_files" | "gate_evidence" | "policy"
   | "stop_own_unit" | "stop_factory" | "typed_recovery" | "evidence_export" | "enter_work" | "target_backlog" | "approve_criteria" | "raise_limit" | "merge_pull_request"
-  | "configure_connections" | "manage_credentials" | "manage_people" | "configure_policy" | "grant_exception" | "sign_control" | "routing_telemetry" | "signed_history" | "team_view" | "estate_view" | "estate_source";
+  | "configure_connections" | "manage_credentials" | "manage_people" | "configure_policy" | "grant_exception" | "sign_control" | "routing_telemetry" | "signed_history" | "team_view" | "extension_view" | "extension_source";
 
 /** The roles in the matrix's order (ADR-078). */
 export const PERSONAS: readonly Persona[] = ["admin", "engineering_lead", "delivery_lead", "product_owner", "engineer", "qa", "reviewer", "auditor", "executive", "stakeholder"];
@@ -200,7 +200,7 @@ export function outcomesReadable(roles: readonly Role[], subject: Subject, matri
   return anyRoleGrants("gate_evidence", roles, { ...subject, summary: true }, matrix) || (subject.signer === true && anyRoleGrants("sign_control", roles, subject, matrix));
 }
 
-/** Event types whose payload belongs to a redacted field class (design.md §13.4); others are lifecycle facts. */
+/** Event types whose payload belongs to a redacted field class; others are lifecycle facts. */
 const FIELD_CLASS_OF_EVENT: Readonly<Record<string, Capability>> = {
   "harness.activity": "redacted_transcript",
   "harness.hook": "redacted_transcript",

@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, FR-EXEC-02, design.md §9.12): an inspector
+// (FR-INSPECT-01, FR-EXEC-02): an inspector
 // session has a time and tool-call budget. One that goes round in circles
 // is stopped, what it wrote by then is judged criterion by criterion
 // (ADR-095), and it is asked for no correction; it never holds the unit.

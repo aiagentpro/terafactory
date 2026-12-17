@@ -1,4 +1,4 @@
-// FR-CERT-04, design.md §13.7: "See what tampering does" on a
+// FR-CERT-04.7: "See what tampering does" on a
 // signed record. The real verifier (real ssh signatures, keyring from the
 // trusted ref) and the real evidence check refuse the copies changed in
 // memory, the original still verifies, nothing under .terafactory changes,

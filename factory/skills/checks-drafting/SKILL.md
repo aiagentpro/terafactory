@@ -28,8 +28,8 @@ What to do:
    vitest `--reporter=junit --outputFile.junit=<file>`, jest
    `--json --outputFile=<file>` (format json-test-reporter), pytest
    `--junitxml=<file>`, node `--test-reporter=junit
-   --test-reporter-destination=<file>`, go through gotestsum
-   `--junitfile <file>`. Leave the report out when you are not sure.
+   --test-reporter-destination=<file>`, go
+   `set -o pipefail && go test -v ./... 2>&1 | tee <file>` (format go-test). Leave the report out when you are not sure.
 4. If the tests need a service running beside them (a database, a cache),
    name it under `needs` with the host and port the tests connect to.
 5. Answer with one YAML block only, in exactly this form, and nothing else:

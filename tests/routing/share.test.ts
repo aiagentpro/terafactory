@@ -1,4 +1,4 @@
-// (FR-ROUTE-02, FR-REG-06, design.md §11.8): opt-in telemetry
+// (FR-ROUTE-02, FR-REG-06): opt-in telemetry
 // sharing. After a real loop builds units whose tickets carry a person's
 // email, file paths, code and a private class name, the export that leaves
 // holds only the aggregate contract's fields: the private class is "other",

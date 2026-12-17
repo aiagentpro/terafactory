@@ -5,6 +5,17 @@ import type { AgentModel, Station } from "./stations.ts";
 
 export const COMMAND_GATE_PREFIX = "command.";
 
+/** Said wherever a project requires no check of its own: what a certificate then proves, and the exact way to change it. */
+export const NO_PROJECT_CHECKS = {
+  line: "No project checks are required (certify.required_gates is empty): a certificate then proves only the inspector's tests for the ticket's criteria and the test-integrity check, not that the project builds, tests or lints.",
+  fix: "Once the project has code, run `terafactory bootstrap run` (it proves what the project builds and tests and records a no_checks finding), then `terafactory bootstrap apply <finding id>`; or declare project.commands.<name> and add command.<name> to certify.required_gates in agentic.config.yaml.",
+} as const;
+
+/** The notice for a project that requires no check of its own, or null when it requires one. */
+export function noProjectChecks(config: Pick<LoadedConfig, "certify">): typeof NO_PROJECT_CHECKS | null {
+  return config.certify.required_gates.length === 0 ? NO_PROJECT_CHECKS : null;
+}
+
 /**
  * The gate a new acceptance criterion names by default: the first required
  * gate that reports each test, since only such a gate can prove a named test

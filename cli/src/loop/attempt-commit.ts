@@ -1,4 +1,4 @@
-// The loop, not the agent, commits an attempt's work (PRD §3 step 3, §8.7
+// The loop, not the agent, commits an attempt's work (§8.7
 // "prompting the agent to commit" is refused; ADR-062). After a completed
 // turn, whatever the agent left in its worktree is committed here — a
 // deterministic step, so no WORKFLOW.md has to ask for it. An agent that

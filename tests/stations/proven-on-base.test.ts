@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, ADR-071, design.md §9.12): the inspector's proofs
+// (FR-INSPECT-01, ADR-071): the inspector's proofs
 // run on the base before the inspection is kept. A proof that already passes,
 // a keep that does not hold, or a test that breaks in its own setup is named
 // to the inspector on each of its correction turns; what is still unsound
@@ -76,6 +76,32 @@ describe("the inspector proves its own tests on the base (KT-263)", () => {
       const inspector = scripted([writeFiles({ "holdout/AC-1.test.sh": PROVES, "holdout/AC-2.test.sh": "test -f scripts/install.sh\n", "holdout/keeps.json": JSON.stringify(["AC-2"]) })]);
       await runOnce({ repoRoot: f.root, terafactoryRoot: REPO_ROOT, harness: scripted([writeFiles({ "built.txt": "ok\n" })]), inspectorHarness: inspector });
       assert.match(inspector.prompts[1]!, /holdout\/AC-2\.test\.sh is a keep, but it does not hold before the change/);
+    } finally {
+      f.cleanup();
+    }
+  });
+
+  it("a criterion that reads as 'stays the same' is told to the inspector as a keep, and a characterization test listed as one is kept, not proof of the change", async () => {
+    const f = stationProject("## Ready\n- [BASE-3] Add ok\n  AC-1: given a build, when it finishes, then built.txt says ok (check: holdout.acceptance).\n  AC-2: given the install script, when the build runs, then it stays the same as before (check: holdout.acceptance).\n\n## Done\n");
+    try {
+      const inspector = scripted([writeFiles({ "holdout/AC-1.test.sh": PROVES, "holdout/AC-2.test.sh": "test -f agentic.config.yaml\n", "holdout/keeps.json": JSON.stringify(["AC-2"]) })]);
+      const { dispatched } = await runOnce({ repoRoot: f.root, terafactoryRoot: REPO_ROOT, harness: scripted([writeFiles({ "built.txt": "ok\n" })]), inspectorHarness: inspector });
+      assert.match(inspector.prompts[0]!, /- AC-2 \(must; write a test; reads as a keep: write a characterization test of today's behaviour, which passes before the change, and list this id in holdout\/keeps\.json\)/);
+      assert.doesNotMatch(inspector.prompts[0]!, /- AC-1 \([^)]*reads as a keep/);
+      assert.equal(inspector.prompts.length, 1, "nothing more was asked of it");
+      assert.equal(dispatched[0]!.kind === "verifying" && dispatched[0]!.certification.kind === "decided" && dispatched[0]!.certification.verdict, "CERTIFIED");
+    } finally {
+      f.cleanup();
+    }
+  });
+
+  it("a passing proof of a criterion that reads as a keep, left unlisted, is named with how to list it, and is never taken as a keep on the words alone", async () => {
+    const f = stationProject("## Ready\n- [BASE-4] Keep\n  AC-1: given a build, when it finishes, then built.txt says ok (check: holdout.acceptance).\n  AC-2: given the install script, when the build runs, then it is unchanged (check: holdout.acceptance).\n\n## Done\n");
+    try {
+      const inspector = scripted([writeFiles({ "holdout/AC-1.test.sh": PROVES, "holdout/AC-2.test.sh": "test -f agentic.config.yaml\n" })]);
+      await runOnce({ repoRoot: f.root, terafactoryRoot: REPO_ROOT, harness: scripted([writeFiles({ "built.txt": "ok\n" })]), inspectorHarness: inspector });
+      assert.match(inspector.prompts[1]!, /AC-2\.test\.sh already passes before any change.*AC-2 reads as a keep, so if it is one, list AC-2 in holdout\/keeps\.json/);
+      assert.deepEqual(criteria(f.root).filter((c) => c.ac_id === "AC-2").map((c) => [c.outcome, c.reason]), [["INCONCLUSIVE", "passes_on_base"]], "still fail-closed: unlisted, it proves nothing");
     } finally {
       f.cleanup();
     }

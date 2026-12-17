@@ -10,28 +10,36 @@ Once v1 ships, the supported-versions matrix will expand here.
 
 ## Reporting a vulnerability
 
-**Do not file public GitHub issues for security vulnerabilities.**
+**Do not file public GitHub issues, pull requests or discussions for security
+vulnerabilities.**
 
-Instead, email a maintainer privately. Open a private GitHub
-Security Advisory if available for this repo, or contact via the
-project's published email address.
+Report privately through GitHub: open the repository's **Security** tab,
+choose **Report a vulnerability**, and describe the problem, the version or
+commit, and how to reproduce it. Only you and the maintainer see the report.
 
-We aim to:
+GitHub private vulnerability reporting is switched on for the repository
+before it is made public; this repository cannot be reported to that way
+while it is private. If the **Report a vulnerability** button is not shown to
+you, open a public issue titled only "security contact request", with no
+details, and the maintainer will arrange a private channel.
 
-- Acknowledge receipt within **3 business days**.
-- Provide an initial assessment within **7 business days**.
-- Coordinate disclosure with the reporter; default disclosure
-  window is 90 days from initial report unless the reporter
-  requests otherwise.
+terafactory is maintained by one person, so these are targets, not
+guarantees:
+
+- Acknowledge a report within **7 days**.
+- Give an initial assessment within **30 days**.
+- Coordinate disclosure with the reporter; the default window is **90 days**
+  from the report, shorter for a fix that is ready, longer only by agreement.
+
+Reports are credited in the advisory unless the reporter asks otherwise.
 
 ## What's in scope
 
-terafactory is a hosted service (ADR-096): customers run none of it. In scope:
+In scope:
 
 - terafactory's own code: the engine (`cli/`), the adapters and schemas
-  (`factory/adapters/`, `factory/schema/`), the hosted platform and Team
-  Server (`cli/src/platform/`, `cli/src/server/`, `factory/server/`,
-  `factory/platform/`), the session images and egress proxy
+  (`factory/adapters/`, `factory/schema/`), the Team
+  Server (`cli/src/server/`, `factory/server/`), the session images and egress proxy
   (`factory/runner/`), and the floor's browser client (`floor-client/`).
 - Escaping a ticket's sandbox: reaching the host, another ticket's
   sandbox, the platform's own services or the model keys the egress proxy
@@ -53,8 +61,8 @@ terafactory is a hosted service (ADR-096): customers run none of it. In scope:
 
 ## Hardening checklist
 
-Per `factory/guardrails.md` §7 (trust boundaries) and `CLAUDE.md`
-principle B:
+Per `factory/guardrails.md` §7 (trust boundaries) and the contributing
+rule that secrets live only in the environment:
 
 - Secrets live exclusively in environment variables or the platform's
   credential store; agents' model keys stay in the egress proxy and never

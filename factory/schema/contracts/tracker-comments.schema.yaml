@@ -1,5 +1,5 @@
 # Output of `tera_tracker_list_comments <issue_key>` (ADR-093,
-# FR-INTAKE-02, design.md §7.2): a ticket's comments, oldest first, each
+# FR-INTAKE-02): a ticket's comments, oldest first, each
 # body as plain text, so the loop reads a person's reply to the builder's
 # questions without ever reading a provider payload. Every tracker
 # adapter's output validates against this contract in its golden suite.

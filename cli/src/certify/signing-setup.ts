@@ -1,4 +1,4 @@
-// One-command signing setup (FR-CERT-05, design.md §9.7). Creates
+// One-command signing setup (FR-CERT-05). Creates
 // an ed25519 key outside the repository, records its public half in the
 // committed keyring, turns on `signing.provider: ssh`, and points
 // TERA_SIGNING_SSH_KEY at the key in the git-ignored .env the adapter loader

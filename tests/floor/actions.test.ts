@@ -1,6 +1,6 @@
 // (W6-FLOOR-004): the floor's action routes. Only the closed set,
 // only as JSON from this floor's origin, only for roles the matrix grants
-// and on units the viewer can see; refusals are typed. design.md §8.5,
+// and on units the viewer can see; refusals are typed.
 // §13.3; FR-FLOOR-04; ADR-042 (today's control set; ADR-063 lets stories add more).
 
 import { describe, it, before, after } from "node:test";

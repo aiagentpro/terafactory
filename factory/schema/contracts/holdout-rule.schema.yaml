@@ -2,7 +2,7 @@
 # criterion proven by `holdout.rule`, as `holdout/<ac_id>.rule.json`.
 # terafactory evaluates it itself over the tracked files of a revision:
 # `absent` holds when no line of a matching file matches `pattern`,
-# `present` when at least one does. Design: docs/design.md §9.12.
+# `present` when at least one does.
 #
 # Migration history: v1 — initial schema.
 $schema: https://json-schema.org/draft/2020-12/schema

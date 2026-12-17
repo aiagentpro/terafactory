@@ -1,4 +1,4 @@
-// Who a run belongs to, for one viewer (W7-AUTH-005, design.md §13.3).
+// Who a run belongs to, for one viewer (W7-AUTH-005).
 // The matrix's own, assigned and relevant words grant only on recorded
 // facts: the requester and assignees intake recorded (tracker names,
 // matched through membership aliases) and the gates a QA lead owns. The

@@ -21,16 +21,16 @@ export function configuredHarness(cwd: string): string | undefined {
 
 export const NO_AGENT_LINE = "No agent is chosen (factory.harness is none), so tickets are read but nothing is built. Choose one in Settings on the floor, or set factory.harness to claude-code or codex.";
 
-export function nextStepsAfterSetup(): string {
-  return [
-    "Next:",
-    "  1. Choose the agent: set factory.harness in agentic.config.yaml (claude-code or codex), or choose it in Settings on the floor. Until then nothing is built.",
-    "  2. Sign the agent in with its own tool (claude auth login, or codex login).",
-    "  3. terafactory doctor        checks the setup and names what to fix",
-    "  4. terafactory floor         the floor, at http://127.0.0.1:7433; sign in as the person it lists",
-    "  5. terafactory run --once    one pass over the tracker's ready tickets",
-    "",
-  ].join("\n");
+/** The steps after setup; choosing the agent is one only while none is chosen, so a project that has one is not told to again. */
+export function nextStepsAfterSetup(agentChosen: boolean): string {
+  const steps = [
+    ...(agentChosen ? [] : ["Choose the agent: set factory.harness in agentic.config.yaml (claude-code or codex), or choose it in Settings on the floor. Until then nothing is built."]),
+    "Sign the agent in with its own tool (claude auth login, or codex login).",
+    "terafactory doctor        checks the setup and names what to fix",
+    "terafactory floor         the floor, at http://127.0.0.1:7433; sign in as the person it lists",
+    "terafactory run --once    one pass over the tracker's ready tickets",
+  ];
+  return ["Next:", ...steps.map((step, i) => `  ${i + 1}. ${step}`), ""].join("\n");
 }
 
 /** The command nearest `typed` among `known`, by edit distance, or undefined when none is near. */

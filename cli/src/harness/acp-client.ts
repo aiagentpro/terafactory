@@ -1,5 +1,5 @@
 // ACP (Agent Client Protocol) harness client (W3-RUNNER-002, FR-EXEC-01,
-// ADR-054). Design: docs/design.md §11.1; interface: cli/src/harness/
+// ADR-054). interface: cli/src/harness/
 // CONTRACT.md. Covers Claude Code (via its ACP adapter), Cline,
 // OpenCode, Kimi Code and DeepSeek Harness with one client — no
 // per-vendor shell adapter, per ADR-054. Built on the transport shared

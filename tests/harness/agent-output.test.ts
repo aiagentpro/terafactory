@@ -1,4 +1,4 @@
-// (FR-EXEC-02, FR-PROV-01, design.md §11.1): an agent's own stderr is
+// (FR-EXEC-02, FR-PROV-01): an agent's own stderr is
 // kept per attempt, redacted like the transcript, and an agent that fails
 // to start explains itself in the halt and on the andon lane, for both
 // agent protocols.

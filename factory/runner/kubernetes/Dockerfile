@@ -1,5 +1,5 @@
-# The session image for terafactory's Kubernetes and Fargate runners (
-# design.md §11.7). Build it from the exact CLI you run, push it, and name it
+# The session image for terafactory's Kubernetes and Fargate runners ().
+# Build it from the exact CLI you run, push it, and name it
 # in policy by digest (runner.kubernetes.image / the Fargate task definition):
 #
 #   npm pack @terafactory/terafactory@<version>          # → terafactory.tgz next to this file

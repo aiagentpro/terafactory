@@ -1,4 +1,4 @@
-// `terafactory floor` (design.md §13.1; FR-PERSONA-02).
+// `terafactory floor` (FR-PERSONA-02).
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

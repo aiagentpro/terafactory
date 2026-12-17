@@ -1,4 +1,4 @@
-// Certifier evaluation (W2-CERT-006/007, FR-CERT-01/02, design.md §9.4
+// Certifier evaluation (W2-CERT-006/007, FR-CERT-01/02
 // steps 2–4). Recomputes a subject's verdict from persisted evidence and
 // trusted policy only: records that are defective, bound to another
 // subject or policy, expired, or a narrow run are dropped; every required gate left
@@ -96,7 +96,7 @@ export interface Evaluation {
   readonly controls?: readonly ControlCoverage[];
 }
 
-/** Recomputes the verdict for `subject` (design.md §9.4 steps 2–4). Deterministic in its inputs. */
+/** Recomputes the verdict for `subject`. Deterministic in its inputs. */
 export function evaluate(input: EvaluateInput): Evaluation {
   const { usable, dropped } = usableEvidence(input);
   const latest = latestPerGate(usable);

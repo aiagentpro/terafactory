@@ -1,4 +1,4 @@
-// W2-CERT-004, FR-VERIFY-01, design.md §9.2 — CI check runs
+// W2-CERT-004, FR-VERIFY-01 — CI check runs
 // become revision-bound evidence. Real subprocess calls through the adapter
 // loader against a fixture git adapter (tests/evidence/fixtures/...), plus
 // the shipped `none` adapter for the not-configured path.

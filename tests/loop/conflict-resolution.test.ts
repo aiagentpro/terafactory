@@ -1,4 +1,4 @@
-// (FR-RUN, W4, PRD §7.2, design.md §11.5 step 2): a certified unit
+// (FR-RUN, W4): a certified unit
 // whose rebase onto a default branch that moved under it conflicts gets one
 // bounded attempt by its builder; every gate then runs again on the resolved
 // commit, so only a verified resolution merges. Real git, the none adapters,

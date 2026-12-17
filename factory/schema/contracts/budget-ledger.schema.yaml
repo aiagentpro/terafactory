@@ -1,5 +1,5 @@
 # Cumulative budget ledger, kept per run and per unit. Frozen contract
-# (W1-CONTRACT-006). Design: docs/design.md §11.4 (FR-RUN-01, FR-RUN-03).
+# (W1-CONTRACT-006). (FR-RUN-01, FR-RUN-03).
 # The ledger never resets on recovery; exceeding any limit is a typed
 # HALT (budget_exceeded), never a silent cap.
 #

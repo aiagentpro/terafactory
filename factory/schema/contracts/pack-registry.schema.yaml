@@ -1,5 +1,5 @@
 # Pack registry index (`index.json`). Frozen contract (W1-CONTRACT-007).
-# Design: docs/design.md §12.5 (FR-PACK-03). A signed static index
+# (FR-PACK-03). A signed static index
 # reachable over HTTPS or git — no hosted registry service required.
 #
 # Migration history: v1 — initial schema.

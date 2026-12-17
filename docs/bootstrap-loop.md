@@ -1,12 +1,10 @@
 # Environment bootstrap loop (proposal)
 
-Status: **implemented** (2026-10-10; ADR-086, epic BOOT.1..BOOT.5, PRD
-FR-BOOT-01..06). This document is the loop's specification; `docs/design.md`
-§11.14 is where it sits in the system. Drafted from a review of
+Status: **implemented** (2026-10-10; FR-BOOT-01..06). This document is
+the loop's specification. Drafted from a review of
 `services/setup.ts`, `services/repo-survey.ts`, `services/detect-checks.ts`,
 `runtime/runner/toolchain.ts`, `runtime/runner/readiness.ts` and
-`loop/holdout-runners.ts`. Epic and stories:
-`_bmad-output/planning-artifacts/epics-bootstrap.md`.
+`loop/holdout-runners.ts`. 
 
 ## 1. Problem
 
@@ -25,7 +23,7 @@ network and no repository (`readiness.ts`). So:
 - Whether `main` is green is learned per ticket, from host CI runs.
 
 Listing these as warnings does not help a developer. The loop makes
-terafactory *fix* them, and proves the fix by running the project.
+Terafactory *fix* them, and proves the fix by running the project.
 
 ## 2. Goal and non-goals
 
@@ -39,13 +37,12 @@ configuration, so every later ticket starts from a known-good environment.
 - Changing project source, tests or lockfiles to make them pass.
 - Making failing tests pass. A red base is *recorded*, not repaired.
 - Provisioning production, GPU, hardware or macOS/Windows-only toolchains.
-- Replacing `repair_environment` recovery (ADR-042); the loop is what it
+- Replacing `repair_environment` recovery; the loop is what it
   can invoke.
 - Any approval prompt inside the loop (principle G.1). A person reviews the
   recipe as a settings change, as for every other setup change.
-- A recipe that changes the hosted platform's sandbox itself: on the
-  platform a bootstrap runs as a worker's job inside the organization's
-  sandbox (ADR-088), and the sandbox's image and egress stay the operator's.
+- A recipe that changes the sandbox's own image or egress, which stay the
+  operator's.
 
 ## 3. Terms
 
@@ -127,11 +124,11 @@ The bootstrap outcome is its own enum, separate from the gate vocabulary
 | Outcome | Condition |
 |---|---|
 | `green` | install and build exit 0; the test command ran (a report exists with ≥1 test, or the runner's own summary shows tests ran) and all passed. A project with no tests at all is `green` with `tests_ran: false` and a high `no_tests` finding. |
-| `green_with_baseline` | as above, but some tests failed on the base. Failures are recorded and become baseline exceptions (ADR-069). |
+| `green_with_baseline` | as above, but some tests failed on the base. Failures are recorded and become baseline exceptions. |
 | `needs_input` | blocked only by items typed `external` (a credential, a license, a private registry). One named ask per item. |
 | `unconverged` | budget exhausted or no progress. Best partial recipe is saved; certification is tiered (§11). |
 
-A proof starts from what the last proof of the repository learned (ADR-091): the kept recipe while the seed the files give is unchanged, only its
+A proof starts from what the last proof of the repository learned: the kept recipe while the seed the files give is unchanged, only its
 system packages once they have moved, and always the `--from-config` recipe
 when one is asked for.
 
@@ -140,7 +137,7 @@ read, a sampled test step ends after `bootstrap.test_soft_cut_minutes`
 (default 2) as soon as test files are seen finishing, and goes on to the
 sample limit while none have; an unreadable CI leaves the sample at its limit.
 
-A test step with no limit of its own is a sample (ADR-091): cut at
+A test step with no limit of its own is a sample: cut at
 `bootstrap.test_smoke_minutes` (default 5; 0 runs it to the step limit). One
 cut off while tests were running, with nothing wrong with the machine, is the
 step class `unfinished`, not `timeout`; the outcome is `green`, the baseline
@@ -211,6 +208,7 @@ finding:
   id: "…"
   kind: red_base | no_tests | flaky_tests | unpinned_toolchain | missing_external_input
         | ci_job_not_reproducible | matrix_not_gated | no_holdout_runner | uncovered_workspace
+        | toolchain_mismatch   # proof ran on this machine: runtime older than stated, or a program not installed
   severity: high | medium | low
   evidence: [ { probe: "…", excerpt: "…" } ]          # redacted
   proposed_fix:
@@ -249,8 +247,17 @@ Stories are raised outside the loop, so principle G.1 (no approval prompts
 in the loop) holds. A story is a card in kanban.md's Backlog or a ticket
 through the tracker adapter (`tera_tracker_create_issue`; the local `none`
 tracker keeps it as a file); it never enters the factory's active state.
-A finding terafactory applies itself (`no_checks`) is not raised: applying
+A finding Terafactory applies itself (`no_checks`) is not raised: applying
 it is the fix.
+
+When the proof runs on the machine itself (no sandbox), it compares the
+machine's Node.js, Python, Go, JDK and Ruby with the versions the project
+states and checks that the programs its commands call (Maven, Bundler, ...)
+are installed; a mismatch is a `toolchain_mismatch` finding whose fix is to
+install the tool or use a sandbox. Repairs that change a sandbox image
+(`add_system_package`, `set_image`, `add_service`) are refused there, since
+they would do nothing, and Python installs go into a virtual environment
+kept outside the checkout, never the machine's own Python.
 
 ## 10. Persistence and trust boundary
 
@@ -330,10 +337,8 @@ run anything).
 
 Still open:
 
-1. ~~The hosted platform: a worker job that runs a bootstrap in the
-   organization's sandbox, and who pays for repair tokens.~~ Decided in
-   ADR-088 (BOOT.12): a worker's job in the organization's sandbox; the
-   organization's own model key pays, metered against its plan.
+1. ~~A bootstrap on a server: who runs it and who pays for repair tokens.~~
+   Decided: it runs in the server's sandbox on the project's own model key.
 2. Private registries and credentials during install: how a `needs_input`
    item is satisfied without putting a secret in the recipe (today: named,
    asked for, never stored).

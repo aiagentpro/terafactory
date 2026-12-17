@@ -1,9 +1,8 @@
-# Event envelope. Frozen contract (W1-CONTRACT-002). Design:
-# docs/design.md §8.1-§8.3. Every event on the stream — regardless of
+# Event envelope. Frozen contract (W1-CONTRACT-002). Every event on the stream — regardless of
 # `type` — validates against this envelope; the `payload` shape is
 # additionally validated against the per-type schema named
 # `events/<type-with-dots-replaced-by-dashes>.schema.yaml` in this
-# directory. Not every type in docs/design.md §8.3's ~50-entry
+# directory. Not every type in the ~50-entry
 # vocabulary has its own schema file yet — the nine shipped here are
 # representative of every family (run, unit, attempt, gate, certify,
 # release, learn, operator) and prove the envelope+dispatch pattern;
@@ -38,7 +37,7 @@ properties:
   type:
     type: string
     # family.name for most events; a bare lowercase_name is also valid
-    # for the one design.md §8.3 special case, operator_action.
+    # for the one special case, operator_action.
     pattern: "^[a-z][a-z_]*(\\.[a-z_]+)?$"
   payload:
     type: object

@@ -1,4 +1,4 @@
-// Merge queue (W3-RUNNER-009, FR-EXEC-05, design.md §11.5, PRD §7.2/§10.4).
+// Merge queue (W3-RUNNER-009, FR-EXEC-05).
 // Two policy-selected modes (`factory.merge_queue`):
 //  - local: one worker dequeues the lowest-rank gate-passed unit, pins the
 //    base sha, rebases onto it through `tera_git_rebase`, invalidates and
@@ -355,7 +355,7 @@ function fastForward(repoRoot: string, base: string, expected: string, commit: s
 }
 
 /**
- * Processes one candidate end to end (design.md §11.5 steps 1–5, minus
+ * Processes one candidate end to end (minus
  * post-merge revert). Only a unit at `verifying` is processed; any other
  * state is `skipped` before any event. Returns `merged`, `enqueued` (host
  * mode), `certified_unmerged` (no PR system), `not_certified` (fail

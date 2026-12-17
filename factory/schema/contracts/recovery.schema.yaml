@@ -1,5 +1,5 @@
 # Recovery record — one `terafactory recover` invocation against a
-# halted unit. Frozen contract (W1-CONTRACT-006). Design: docs/design.md
+# halted unit. Frozen contract (W1-CONTRACT-006).
 # §7.4 (ADR-042). The only five recovery actions; a precondition that
 # isn't met is refused, never silently retried.
 #

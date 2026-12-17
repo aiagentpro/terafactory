@@ -1,4 +1,4 @@
-// The floor's routes (docs/design.md §13.7): stable deep links, all served
+// The floor's routes: stable deep links, all served
 // the same page by the server (cli/src/floor/static.ts APP_ROUTES). Moving
 // between them keeps the live feed open, so the history API is used rather
 // than a page load.
@@ -99,5 +99,5 @@ export function titleFor(route: Route): string {
     : route.kind === "git" ? "Git" : route.kind === "agents" ? "Agents" : route.kind === "history" ? "Signed history" : route.kind === "portfolio" ? "Portfolio" : route.kind === "team" ? "Team"
     : route.kind === "connections" ? "Connections" : route.kind === "settings" ? "Settings" : route.kind === "environment" ? "Environment" : route.kind === "page" ? (pageNamed(route.id)?.title(route.params) ?? "Not found") : route.kind === "people" ? "People" : route.kind === "profile" ? "Your notifications" : route.kind === "server_setup" ? "Set up this server" : route.kind === "persona" ? PERSONA_TITLE[route.persona]
     : route.kind === "unit" ? `Unit ${route.id}` : route.kind === "record" ? `Record ${route.id}` : route.kind === "ticket" ? `Story ${route.key}` : route.kind === "epic" ? `Epic ${route.key}` : "Not found";
-  return `${page} · terafactory floor`;
+  return `${page} · Terafactory floor`;
 }

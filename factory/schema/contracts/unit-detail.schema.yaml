@@ -1,5 +1,5 @@
 # Unit detail: what GET /api/units/{unit_id} returns for one viewer
-# (W6-FLOOR-002, docs/design.md §13.6-§13.7, PRD §8.2 card detail tabs).
+# (W6-FLOOR-002 card detail tabs).
 # Every section states why it is or is not shown: `available` carries its
 # data; `withheld` means none of the viewer's roles may read that
 # field class and the server sent none of it (§13.4); `not_recorded` means
@@ -372,45 +372,11 @@ properties:
                     why: { type: string }
               # Additive: what the change reaches, as its last impact evidence recorded it.
               impact: { $ref: "#/$defs/change_impact" }
-              # Additive: on a legacy slice, each layer of equivalence and each run's baseline, as its certificate sealed them.
-              equivalence:
+              # Additive: the extension sections of the unit's certificate, by name, as it sealed them.
+              extensions:
                 type: object
-                additionalProperties: false
-                required: [layers, runs]
-                properties:
-                  layers:
-                    type: array
-                    items:
-                      type: object
-                      additionalProperties: false
-                      required: [layer, outcome]
-                      properties:
-                        layer: { type: string, enum: [parity, scenarios, golden, tables, online] }
-                        outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
-                  runs:
-                    type: array
-                    items:
-                      type: object
-                      additionalProperties: false
-                      required: [run, baseline_origin]
-                      properties:
-                        run: { type: string }
-                        baseline_origin: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
-              # Additive: what the change was measured to cost on the legacy platform, as its certificate sealed it.
-              measurements:
-                type: array
-                items:
-                  type: object
-                  additionalProperties: false
-                  required: [job, metric, runs, required_runs, before, after, outcome]
-                  properties:
-                    job: { type: string }
-                    metric: { type: string, enum: [cpu_s, elapsed_s] }
-                    runs: { type: integer, minimum: 0 }
-                    required_runs: { type: integer, minimum: 1 }
-                    before: { type: [number, "null"] }
-                    after: { type: [number, "null"] }
-                    outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
+                propertyNames: { pattern: "^[a-z][a-z0-9_]*$" }
+                additionalProperties: { type: object }
               # Additive: per control of the policy's packs, as the unit's certificate sealed it, and the sign-offs it waits for.
               controls:
                 type: array

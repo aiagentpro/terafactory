@@ -1,4 +1,4 @@
-// W1-CONTRACT-005 (harness client result). docs/design.md §15 row 5;
+// W1-CONTRACT-005 (harness client result).
 // interface: cli/src/harness/CONTRACT.md.
 
 import { describe, it } from "node:test";

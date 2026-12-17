@@ -2,7 +2,7 @@
 // FR-RUNNER-01..02) against a real AWS account. Runs only with
 // TERA_IT_FARGATE set to a JSON runner.fargate policy — {region, profile?,
 // cluster, task_definition (family:revision), container, subnets,
-// security_groups, bucket} — for resources prepared as design.md §11.7
+// security_groups, bucket} — for resources prepared as
 // describes: a Fargate task definition whose image is
 // factory/runner/kubernetes/Dockerfile built with AWS_CLI=true and pinned by
 // digest, a task role that can read and write the bucket prefix, private

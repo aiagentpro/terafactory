@@ -1,4 +1,4 @@
-// `terafactory index` (FR-AUDIT-01, FR-CERT-04, design.md §9.13):
+// `terafactory index` (FR-AUDIT-01, FR-CERT-04):
 // one read-only index of the certificates and audit chains of a declared
 // list of repositories, searched, verified and exported for an auditor.
 

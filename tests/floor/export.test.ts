@@ -1,7 +1,7 @@
 // W6-FLOOR-005: the audience-scoped export. Opened offline, no
 // field appears that the audience (or the person exporting) could not read
 // on the floor, and its digests verify; any change to the report, an
-// evidence record or the certificate is caught. design.md §13.5; FR-FLOOR-05.
+// evidence record or the certificate is caught. FR-FLOOR-05.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

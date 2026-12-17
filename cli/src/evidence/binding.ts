@@ -1,4 +1,4 @@
-// Producer-context binding (W2-CERT-002, FR-VERIFY-02, design.md §9.2).
+// Producer-context binding (W2-CERT-002, FR-VERIFY-02).
 // A record's content_hash already covers every bound field; this module
 // computes the fields a producer binds (environment fingerprint, declared
 // input digests) and decides whether a stored record may be reused by a
@@ -72,7 +72,7 @@ export type ReuseMismatch =
   | "freshness_expired";
 
 /**
- * Every reason `record` cannot satisfy `context` at `now` (design.md §9.2
+ * Every reason `record` cannot satisfy `context` at `now` (
  * reuse rule): subject, command, tool version, environment, policy digest
  * and the complete input digest set must all match, and `freshness_ttl_s`
  * must not have elapsed since `finished_at`. A TTL of 0 means "never

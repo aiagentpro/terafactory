@@ -1,16 +1,12 @@
-# Canonical certificate. Frozen contract (W1-CONTRACT-003). Design:
-# docs/design.md §9.5, §9.4 (PRD certificate protocol). Canonical
+# Canonical certificate. Frozen contract (W1-CONTRACT-003). Canonical
 # serialization is RFC 8785 (JCS) over this shape so two independent
 # producers reach byte-identical output for the same inputs.
 #
 # Migration history: v1 — initial schema, protocol version "0.x". v1 additive —
-# evidence_root and signature key_provider/rotation (W2-CERT-010, design.md §9.7). v1 additive —
-# inspection; exceptions; controls (FR-REG-01, design.md §12.7);
-# check_result scope; check_result security. Protocol 0.2.0 — equivalence (FR-LEGACY-10..11): carried only by a
-# certificate whose evidence holds a layer of equivalence, recomputed from that evidence by a verifier.
-# Protocol 0.3.0 — measurements (FR-LEGACY-12): carried only by a certificate whose evidence holds a
-# measurement on the legacy platform, recomputed from that evidence by a verifier. Additive to equivalence: the
-# online layer, replayed CICS transactions.
+# evidence_root and signature key_provider/rotation (W2-CERT-010). v1 additive —
+# inspection; exceptions; controls (FR-REG-01);
+# check_result scope; check_result security. v1 additive — extensions: sections an extension derives
+# from evidence, sealed with the verdict and recomputed by a verifier that knows them.
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://terafactory.dev/schema/contracts/certificate.schema.yaml
 title: Certificate
@@ -96,6 +92,9 @@ properties:
       holdout_outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
       builder: { $ref: "#/$defs/session_identity" }
       inspector: { $ref: "#/$defs/session_identity" }
+  # Additive: present only when the trusted policy required no check of the project's own, so the change was held to
+  # the inspector's proofs and the test-integrity check alone; a reader never takes the certificate for more.
+  project_checks: { type: string, enum: [none_required] }
   # Additive (ADR-069 D3): baseline exceptions in effect for the subject. Never changes the verdict:
   # a person may merge past these failing checks, which fail the same way on the base, while their fix is open.
   exceptions:
@@ -151,72 +150,12 @@ properties:
               role: { type: string }
               attestation_id: { type: string }
               by: { type: string }
-  # A legacy slice's proof of behaving as the legacy code did, derived from the evidence it names.
-  equivalence:
+  # Sections an extension derives from the evidence the verdict rests on, by section name. Each is sealed in
+  # inputs_digest; a verifier that does not know a section's extension refuses the certificate as not verified.
+  extensions:
     type: object
-    additionalProperties: false
-    required: [layers, runs, rules_applied, coverage]
-    properties:
-      layers:
-        type: array
-        minItems: 1
-        items:
-          type: object
-          additionalProperties: false
-          required: [layer, gate_id, outcome, evidence_id]
-          properties:
-            layer: { type: string, enum: [parity, scenarios, golden, tables, online] }
-            gate_id: { type: string }
-            outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
-            evidence_id: { type: string }
-      # Each captured run compared, and what its outputs were compared against.
-      runs:
-        type: array
-        items:
-          type: object
-          additionalProperties: false
-          required: [run, baseline_origin]
-          properties:
-            run: { type: string }
-            baseline_origin: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
-      # Reviewed equivalence rules that excused a difference, and how many.
-      rules_applied:
-        type: array
-        items:
-          type: object
-          additionalProperties: false
-          required: [rule, approver, differences]
-          properties:
-            rule: { type: string }
-            approver: { type: string }
-            differences: { type: integer, minimum: 0 }
-      coverage:
-        type: object
-        additionalProperties: false
-        required: [measured, unexercised]
-        properties:
-          measured: { type: boolean }
-          # Confirmed rules and changed paragraphs (file#paragraph) no captured run reached.
-          unexercised: { type: array, items: { type: string } }
-  # What the change was measured to cost on the legacy platform, derived from the evidence it names: each
-  # side's median over its runs; null figures when fewer runs completed than policy required.
-  measurements:
-    type: array
-    minItems: 1
-    items:
-      type: object
-      additionalProperties: false
-      required: [gate_id, evidence_id, outcome, job, metric, runs, required_runs, before, after]
-      properties:
-        gate_id: { type: string }
-        evidence_id: { type: string }
-        outcome: { $ref: "vocabulary.schema.yaml#/$defs/gate_outcome" }
-        job: { type: string }
-        metric: { type: string, enum: [cpu_s, elapsed_s] }
-        runs: { type: integer, minimum: 0 }
-        required_runs: { type: integer, minimum: 1 }
-        before: { type: [number, "null"] }
-        after: { type: [number, "null"] }
+    propertyNames: { pattern: "^[a-z][a-z0-9_]*$" }
+    additionalProperties: { type: object }
   inputs_digest: { type: string, pattern: "^sha256:[0-9a-f]{64}$" }
   timestamps:
     type: object
@@ -229,7 +168,7 @@ properties:
   eligibility_ref: { type: ["string", "null"] }
   verdict: { $ref: "vocabulary.schema.yaml#/$defs/certificate_verdict" }
   evidence_root:
-    description: Merkle root over the content hashes of the evidence the verdict rests on (design.md §9.7).
+    description: Merkle root over the content hashes of the evidence the verdict rests on.
     type: object
     additionalProperties: false
     required: [digest]

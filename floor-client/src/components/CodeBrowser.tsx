@@ -1,4 +1,4 @@
-// The Git page's Files (ADR-114, design.md §13.7 Git): the whole code at a
+// The Git page's Files (ADR-114 Git): the whole code at a
 // branch or commit, read-only, one folder and one file at a time, and the
 // download that takes it away. Every read is the server's, gated there.
 

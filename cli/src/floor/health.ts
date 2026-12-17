@@ -1,4 +1,4 @@
-// What a Team Server reports about itself (design.md §11.10): the
+// What a Team Server reports about itself: the
 // floor, the line, the agent CLIs and their versions, and the sandbox
 // runtime. `/healthz` answers liveness to anyone who reaches the floor (the
 // container's health check, the proxy); `/api/health` gives the detail to

@@ -1,6 +1,6 @@
 // W6-FLOOR-006: repository, team and portfolio scopes. Aggregates
 // reconcile with each repository's own totals, and nothing identifies a
-// unit, run or another team's project. design.md §13.3; FR-FLOOR-06.
+// unit, run or another team's project. FR-FLOOR-06.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

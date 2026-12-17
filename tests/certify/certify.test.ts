@@ -1,4 +1,4 @@
-// W2-CERT-008, FR-CERT-01..03, design.md §9.4 step 5 — the
+// W2-CERT-008, FR-CERT-01..03 — the
 // certification service end to end on real git: `terafactory certify`,
 // its exit codes, and the merge queue's CertifierPort over a real run
 // registry.

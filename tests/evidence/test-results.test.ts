@@ -69,6 +69,14 @@ describe("test reports (KT-158)", () => {
     assert.deepEqual(parseTestReport("tap", NODE_TAP).map((r) => [r.name, r.outcome]), [["enqueues", "PASS"], ["acks", "FAIL"], ["later", "NOT_RUN"], ["queue", "PASS"]]);
   });
 
+  it("reads go test -v output: every test and subtest, a failure and a skip", () => {
+    const out = ["=== RUN   TestSI", "--- PASS: TestSI (0.00s)", "=== RUN   TestOrdinal", "=== RUN   TestOrdinal/neg", "    --- FAIL: TestOrdinal/neg (0.00s)", "--- FAIL: TestOrdinal (0.00s)", "--- SKIP: TestLater (0.00s)", "FAIL", "FAIL\texample.com/m\t0.2s", ""].join("\n");
+    assert.deepEqual(parseTestReport("go-test", out), [
+      { name: "TestSI", outcome: "PASS" }, { name: "TestOrdinal/neg", outcome: "FAIL" }, { name: "TestOrdinal", outcome: "FAIL" }, { name: "TestLater", outcome: "NOT_RUN" },
+    ]);
+    assert.throws(() => parseTestReport("go-test", "nothing here"), TestReportParseError);
+  });
+
   it("refuses what is not a report of its format, and records why", () => {
     assert.throws(() => parseTestReport("junit-xml", "all good"), TestReportParseError);
     assert.throws(() => parseTestReport("json-test-reporter", "{"), TestReportParseError);

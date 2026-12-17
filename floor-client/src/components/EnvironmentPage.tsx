@@ -205,7 +205,7 @@ export function EnvironmentPage({ settingUp = false, initial = null }: { setting
     <section class="env" aria-labelledby="env-title">
       <header class="env__head">
         <h1 id="env-title">Prove the environment</h1>
-        <p class="env__lead">{`terafactory runs this repository's own install, build and tests on ${view.base}, repairs what stops them without touching your code, and keeps the proof every ticket starts from.`}</p>
+        <p class="env__lead">{`Terafactory runs this repository's own install, build and tests on ${view.base}, repairs what stops them without touching your code, and keeps the proof every ticket starts from.`}</p>
       </header>
 
       <div class={`verdict verdict--${r.tone}`} role="status" aria-live="polite">
@@ -229,7 +229,7 @@ export function EnvironmentPage({ settingUp = false, initial = null }: { setting
       ) : (
         <div class="env__start">
           <p class="env__where">{view.where.worker
-            ? "It runs on terafactory's workers, in your organization's sandbox: the repository its only mount, nothing private reachable. Repairs are asked of your organization's agent on its own model key, read-only, and what they cost counts in its monthly spend."
+            ? "It runs on Terafactory's workers, in your organization's sandbox: the repository its only mount, nothing private reachable. Repairs are asked of your organization's agent on its own model key, read-only, and what they cost counts in its monthly spend."
             : view.where.execution === "container"
             ? "It runs in a container, with the repository its only mount and the sandbox's own network rules."
             : "No container sandbox is configured, so it runs the project's commands on this machine, the way its own checks run here, with your credentials kept out of their environment."}</p>

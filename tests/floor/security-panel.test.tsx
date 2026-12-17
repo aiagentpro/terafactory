@@ -29,7 +29,7 @@ describe("a ticket's security scans on its page (KT-777)", () => {
     assert.equal(section.status, "available");
     const [scan] = section.scanners!;
     assert.deepEqual([scan!.gate_id, scan!.outcome, scan!.introduced, scan!.preexisting, scan!.account, scan!.versions], ["security.secrets", "PASS", 0, 1, "platform", { gitleaks: "8.30.1" }]);
-    assert.match(renderToString(<UnitPage detail={detail(section)} initialTab="security" />), /gitleaks 8\.30\.1, on terafactory's account\./, "the page names the version that scanned");
+    assert.match(renderToString(<UnitPage detail={detail(section)} initialTab="security" />), /gitleaks 8\.30\.1, on Terafactory's account\./, "the page names the version that scanned");
     assert.deepEqual(scan!.findings!.map((f) => [f.fingerprint, f.state, f.fixed_in_attempt ?? null]), [["f2", "preexisting", null], ["f1", "fixed", 2]]);
     const outcomesOnly = securitySection(RECORDS, (d) => reports[d] ?? null, false).scanners![0]!;
     assert.equal(outcomesOnly.findings, undefined, "a finding's place and text is evidence, for its readers alone");

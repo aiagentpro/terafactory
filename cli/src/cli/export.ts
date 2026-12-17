@@ -1,5 +1,4 @@
-// `terafactory export` and `terafactory export verify` (design.md §13.5,
-// FR-FLOOR-05): the same export service the floor calls, written to files,
+// `terafactory export` and `terafactory export verify` (FR-FLOOR-05): the same export service the floor calls, written to files,
 // and the offline check an auditor runs on a file they were sent.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

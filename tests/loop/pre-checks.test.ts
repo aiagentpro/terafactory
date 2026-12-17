@@ -1,4 +1,4 @@
-// (W2, W3, design.md §9.2): a CI job the policy requires, whose local
+// (W2, W3): a CI job the policy requires, whose local
 // form setup wrote to project.commands under the job's name, runs on every
 // attempt before anything is pushed. Its failure goes back to the agent at
 // once, so CI never fails first on what the attempt could have seen (a lint

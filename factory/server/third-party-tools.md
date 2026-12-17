@@ -19,7 +19,7 @@ given, with a newer Go than its release binaries carry (CVE-2025-68121).
 | Trivy | 0.74.0 | Apache-2.0 | https://github.com/aquasecurity/trivy | `security.deps`, `security.secrets` |
 | Gitleaks | 8.30.1 | MIT | https://github.com/gitleaks/gitleaks | `security.secrets` |
 | Snyk CLI | 1.1308.1 | Apache-2.0 | https://github.com/snyk/cli | `security.deps` and `security.sast` (`snyk`), on the project's Snyk account or the platform's |
-| SonarQube Community Build | 26.11.0.134175 | LGPL-3.0 | https://github.com/SonarSource/sonarqube | the platform's own Sonar server, a separate service beside the stacks (`factory/platform/sonarqube.compose.yaml`), its own official image |
+| SonarQube Community Build | 26.11.0.134175 | LGPL-3.0 | https://github.com/SonarSource/sonarqube | the platform's own Sonar server, a separate service beside the stacks, its own official image |
 | SonarScanner | 8.2.0.6438 | LGPL-3.0 | https://github.com/SonarSource/sonar-scanner-cli | `security.sast` (`sonar`), on the project's Sonar server or the platform's; carries its own Java runtime |
 | Opengrep | 1.33.1 | LGPL-2.1 | https://github.com/opengrep/opengrep | `security.sast` (`terafactory`), with terafactory's own rules only |
 | Bandit | 1.9.4 | Apache-2.0 | https://github.com/PyCQA/bandit | `security.sast` (`terafactory`), Python |

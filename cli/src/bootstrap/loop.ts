@@ -67,7 +67,7 @@ export interface LoopDeps {
   readonly remembered?: { readonly recipe: Recipe; readonly seed_digest: string };
   /** Ask the agent for holdout runners where the detectors have none (needs `ask`); off for a probe-only run. */
   readonly deriveHoldouts?: boolean;
-  /** An extension indexed the project: with no workspace to run, it is proven statically instead of repaired (FR-LEGACY-05). */
+  /** An extension indexed the project: with no workspace to run, it is proven statically instead of repaired. */
   readonly staticFallback?: boolean;
   /** The repository has no code yet: with nothing to run, no agent is asked to repair it (FR-GREEN-03). */
   readonly nothingToBuild?: boolean;
@@ -152,6 +152,9 @@ export function gitWorktree(root: string, ref: string): { make(): { readonly pat
     },
   };
 }
+
+// Patch operations that change the sandbox the project runs in: no effect on a proof that runs on this machine.
+const SANDBOX_ONLY_OPS: ReadonlySet<string> = new Set(["add_system_package", "set_image", "add_service"]);
 
 /**
  * What a failing run says is missing, for the ones this knows how to add:
@@ -317,14 +320,25 @@ export async function runBootstrap(deps: LoopDeps): Promise<BootstrapResult> {
       continue;
     }
     emit("bootstrap.repair_proposed", { iteration: iterations, source: "agent", ops: describeOps(proposal.ops), addressing: addressing(verdict) });
-    const applied = applyPatch(recipe, proposal.ops);
+    // On this machine there is no image to add a package to and no service to start: those ops would do nothing, so they are refused and the answer says so.
+    const usable = deps.probe.execution === "container" ? proposal.ops : proposal.ops.filter((o) => !SANDBOX_ONLY_OPS.has(o.op));
+    if (usable.length < proposal.ops.length) {
+      const refused = proposal.ops.filter((o) => SANDBOX_ONLY_OPS.has(o.op)).map((o) => o.op);
+      const why = `${[...new Set(refused)].join(", ")} change the sandbox image and do nothing where the project runs on this machine itself; install the program on the machine, or use a sandbox`;
+      emit("bootstrap.repair_refused", { iteration: iterations, stage: "repair", kind: "refused", problems: [why] });
+      if (usable.length === 0) {
+        attempts.push({ iteration: iterations, ops: describeOps(proposal.ops), result: `refused: ${why}`.slice(0, 200) });
+        continue;
+      }
+    }
+    const applied = applyPatch(recipe, usable);
     if (!applied.ok) {
       emit("bootstrap.repair_refused", { iteration: iterations, stage: "repair", kind: applied.kind, problems: applied.problems });
-      attempts.push({ iteration: iterations, ops: describeOps(proposal.ops), result: `${applied.kind}: ${applied.problems[0] ?? ""}`.slice(0, 200) });
+      attempts.push({ iteration: iterations, ops: describeOps(usable), result: `${applied.kind}: ${applied.problems[0] ?? ""}`.slice(0, 200) });
       continue;
     }
     if (recipeDigest(applied.recipe) === recipeDigest(recipe)) {
-      attempts.push({ iteration: iterations, ops: describeOps(proposal.ops), result: "no change to the recipe" });
+      attempts.push({ iteration: iterations, ops: describeOps(usable), result: "no change to the recipe" });
       // The same answer to the same failure twice: nothing more to try.
       if (attempts.filter((a) => a.result === "no change to the recipe").length >= 2) {
         stopped = { failure_mode: "bootstrap.no_progress", detail: "the agent proposed no change twice" };
@@ -333,12 +347,12 @@ export async function runBootstrap(deps: LoopDeps): Promise<BootstrapResult> {
       continue;
     }
     recipe = applied.recipe;
-    emit("bootstrap.repair_applied", { iteration: iterations, stage: "repair", source: "agent", ops: describeOps(proposal.ops) });
+    emit("bootstrap.repair_applied", { iteration: iterations, stage: "repair", source: "agent", ops: describeOps(usable) });
     probe = await runProbe();
     verdict = judge(recipe, probe);
     emit("bootstrap.probe_result", { iteration: iterations, outcome: verdict.outcome, reasons: verdict.reasons });
     const progressed = failureFingerprint(verdict) !== before;
-    attempts.push({ iteration: iterations, ops: describeOps(proposal.ops), result: isReady(verdict.outcome) ? `converged (${verdict.outcome})` : progressed ? "failed differently" : "same failure" });
+    attempts.push({ iteration: iterations, ops: describeOps(usable), result: isReady(verdict.outcome) ? `converged (${verdict.outcome})` : progressed ? "failed differently" : "same failure" });
     // The same failure again after a recipe change that should have mattered is no progress.
     if (!isReady(verdict.outcome) && !progressed && attempts.length >= 2 && attempts.slice(-2).every((a) => a.result === "same failure")) {
       stopped = { failure_mode: "bootstrap.no_progress", detail: "the same failure twice after a change to the recipe" };

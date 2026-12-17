@@ -1,4 +1,4 @@
-# Harness conformance reference unit (W3-RUNNER-011, PRD §10.6 item 3).
+# Harness conformance reference unit (W3-RUNNER-011 item 3).
 # Account-free; the conformance suite sets factory.harness per agent.
 project:
   name: conformance

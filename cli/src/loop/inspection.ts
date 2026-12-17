@@ -1,5 +1,5 @@
-// The inspector station (FR-INSPECT-01, FR-EXEC-03, ADR-065,
-// design.md §9.12). A second agent session, in its own worktree on the base
+// The inspector station (FR-INSPECT-01, FR-EXEC-03, ADR-065).
+// A second agent session, in its own worktree on the base
 // revision, reads only the ticket and its criteria and writes one holdout
 // acceptance test per criterion. What it wrote inside its write scope is kept
 // outside every worktree, under `runs/<run>/holdout/<unit>/`; anything else it
@@ -58,6 +58,7 @@ import { activityOf } from "../harness/activity.ts";
 import { statedCriteria, usesExample, workedExamples } from "./ticket-criteria.ts";
 import type { LiveUnits } from "./orchestrator.ts";
 import type { PayloadInspectionFinished } from "../types/generated/events/inspection-finished.ts";
+import { KEEP_HINT, readsAsKeep } from "./keep-criteria.ts";
 import { toolchainMismatch } from "../evidence/toolchain-mismatch.ts";
 import type { HarnessClientResult } from "../types/generated/harness-result.ts";
 
@@ -161,6 +162,8 @@ const TOOL_MISSING: readonly RegExp[] = [
   /^Command not found: \S+$/m,
   // `python -m pytest` with pytest not installed.
   /^(?:\/\S+\/)?python[0-9.]*: No module named \S+$/m,
+  // Node older than the flag the runner needs (`node: bad option: --experimental-strip-types` on Node 20): it never reached a test.
+  /^(?:\/\S+\/)?node(?:js)?: bad option: \S+$/m,
 ];
 
 /** Whether a test command's program is missing, or not the version the project needs, so nothing was tested. */
@@ -760,7 +763,11 @@ async function provenOnBase(o: InspectionOptions, result: Inspection): Promise<{
     if (keeps.has(r.ac_id)) return r.outcome === "FAIL" ? [`${file} is a keep, but it does not hold before the change${seen}`] : [];
     // A rule over a place the change creates has nothing in scope before it; the gate judges it once the place exists.
     if (r.outcome === "PASS" && r.observed === NOTHING_IN_SCOPE) return [];
-    if (r.outcome === "PASS") return [`${file} already passes before any change, so it proves nothing about ${r.ac_id}: it must fail until the criterion holds, or be listed as a keep if the criterion is that something stays as it is`];
+    if (r.outcome === "PASS") {
+      const criterion = result.criteria.find((c) => c.ac_id === r.ac_id);
+      const reads = criterion && readsAsKeep(criterion) ? `; ${r.ac_id} reads as a keep, so if it is one, list ${r.ac_id} in holdout/keeps.json and leave the test as it is` : "";
+      return [`${file} already passes before any change, so it proves nothing about ${r.ac_id}: it must fail until the criterion holds, or be listed as a keep if the criterion is that something stays as it is${reads}`];
+    }
     if (r.reason === "proof_broken") return [`${file} breaks in its own setup instead of checking ${r.ac_id}${seen}`];
     if (r.reason === "no_tests_ran") return [`${file} runs no test${seen}`];
     return [];
@@ -896,7 +903,7 @@ async function withinBudget<T>(o: InspectionOptions, path: string, run: (signal:
 /** The inspector's skill with the ticket and its criteria filled in; nothing else of the unit reaches the inspector. */
 export function renderInstructions(skill: StationSkill, issue: Issue, criteria: readonly AcceptanceCriterion[] | null, checks: readonly string[] = [], commands: HoldoutCommands = { byFiles: [], fallback: null }, repository = ""): string {
   const list = criteria && criteria.length > 0
-    ? criteria.map((c) => `- ${c.ac_id} (${c.priority}; ${inspected(c) ? (c.check === HOLDOUT_RULE_GATE ? "write a rule" : "write a test") : `proven by ${c.check}, write nothing`}): given ${c.given}, when ${c.when}, then ${c.then}`).join("\n")
+    ? criteria.map((c) => `- ${c.ac_id} (${c.priority}; ${inspected(c) ? (c.check === HOLDOUT_RULE_GATE ? "write a rule" : "write a test") : `proven by ${c.check}, write nothing`}${inspected(c) && readsAsKeep(c) ? `; ${KEEP_HINT}` : ""}): given ${c.given}, when ${c.when}, then ${c.then}`).join("\n")
     : "Not yet in terafactory's form. Whatever the ticket says done means, in its own words above, becomes your holdout/criteria.json first (step 6); each criterion the ticket states must be carried there.";
   const values: Record<string, string> = {
     unit_id: issue.identifier,

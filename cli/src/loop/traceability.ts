@@ -1,5 +1,5 @@
 // AC-to-check mapping and the traceability audit (W4-PLAN-003,
-// FR-PLAN-02, design.md §18 v2). Every acceptance criterion maps to an
+// FR-PLAN-02 v2). Every acceptance criterion maps to an
 // executable check (`test.<suite>`, `pack.<pack>.<oracle>`) or explicit
 // NOT_ASSESSED; the audit is a typed gate — PASS only when 100% of
 // must-priority criteria are covered. Policy decides the effect of a

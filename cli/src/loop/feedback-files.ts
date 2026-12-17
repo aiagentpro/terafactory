@@ -1,4 +1,4 @@
-// A retry's whole failure, not only its tail (ADR-092, design.md
+// A retry's whole failure, not only its tail (ADR-092
 // §3.2 step 8). Each failing check's full output and the previous attempt's
 // diff are written, redacted, into the unit's own session home, and the
 // retry prompt names each file by the path the next session sees. The

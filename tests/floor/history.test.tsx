@@ -2,7 +2,7 @@
 // Records verify against the hash chain and the certificate file; a
 // tampered, changed or missing record says so and names itself. Deep links
 // are stable, fields follow each role's rows, and evidence reads are
-// audited. docs/design.md §13.7; FR-FLOOR-02, FR-CERT-01..05, FR-PROV-01.
+// audited. FR-FLOOR-02, FR-CERT-01..05, FR-PROV-01.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

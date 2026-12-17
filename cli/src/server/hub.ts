@@ -1,4 +1,4 @@
-// The Team Server's one floor over several projects (design.md
+// The Team Server's one floor over several projects (
 // §11.10): one sign-in shared by every project, a floor handler per
 // project over its own repository, line and records, and the project a
 // request is for chosen by the tera_project cookie. Which projects a person

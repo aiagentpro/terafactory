@@ -1,4 +1,4 @@
-// Runners (FR-RUNNER-01..02, ADR-057, design.md §11.7, CONTRACT.md in this
+// Runners (FR-RUNNER-01..02, ADR-057, CONTRACT.md in this
 // directory). A runner owns where a unit's session executes: it prepares the
 // workspace on the unit's own branch, collects the branch's diff, and destroys the workspace on every
 // path. The loop, tracker and git steps stay where the loop runs. A kind this

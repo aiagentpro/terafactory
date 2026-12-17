@@ -1,4 +1,4 @@
-// (FR-RUNNER-01..02, design.md §11.7): the container runner, without a
+// (FR-RUNNER-01..02): the container runner, without a
 // Docker daemon. A fake `docker` on PATH records every call, so the policy the
 // runner applies is asserted exactly: a pinned image, the worktree as the only
 // host mount, env var names never values, no capabilities, no network or only

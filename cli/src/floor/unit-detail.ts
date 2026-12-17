@@ -1,4 +1,4 @@
-// One unit's detail for one viewer (W6-FLOOR-002, design.md §13.6-§13.7,
+// One unit's detail for one viewer (W6-FLOOR-002,
 // factory/schema/contracts/unit-detail.schema.yaml). Each of the eight
 // sections is read from where the loop wrote it and gated by its own matrix
 // row over the viewer's roles together (ADR-113); a withheld section carries no data, and a

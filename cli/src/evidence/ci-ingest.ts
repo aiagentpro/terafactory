@@ -1,4 +1,4 @@
-// CI check-run ingester (W2-CERT-004, FR-VERIFY-01, design.md §9.2). The
+// CI check-run ingester (W2-CERT-004, FR-VERIFY-01). The
 // repository's own CI is the primary evidence source: each completed check
 // run on the exact revision becomes one evidence record carrying the host's
 // conclusion (mapped to the gate outcome vocabulary), its log URI and the
@@ -23,7 +23,7 @@ import { testReportFrom, type TestReport } from "./test-results.ts";
 
 // A test report larger than this is not one a gate reads (command-gate.ts keeps the same bound).
 const MAX_REPORT_BYTES = 1024 * 1024;
-const REPORT_MEDIA_TYPE: Readonly<Record<CiReport["format"], string>> = { "junit-xml": "application/xml", tap: "text/plain; charset=utf-8", "json-test-reporter": "application/json" };
+const REPORT_MEDIA_TYPE: Readonly<Record<CiReport["format"], string>> = { "junit-xml": "application/xml", tap: "text/plain; charset=utf-8", "go-test": "text/plain; charset=utf-8", "json-test-reporter": "application/json" };
 
 /** One check run exactly as `tera_git_commit_check_runs` reports it (factory/adapters/git/CONTRACT.md). */
 export interface HostCheckRun {

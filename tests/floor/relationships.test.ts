@@ -1,6 +1,6 @@
 // W7-AUTH-005: requester and assignee are recorded facts, so the
 // matrix's own, assigned and relevant grants let people see their work, and
-// a reassignment revokes access on the next request. design.md §13.3;
+// a reassignment revokes access on the next request.
 // FR-PERSONA-01, FR-INTAKE-01.
 
 import { describe, it, before, after } from "node:test";

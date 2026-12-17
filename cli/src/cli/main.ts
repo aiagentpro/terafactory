@@ -10,7 +10,7 @@ const HELP_TEXT = `terafactory — the engine of the terafactory service
 
 terafactory implements the OpenAI Symphony orchestration contract for any
 coding agent and any tracker. \`terafactory run --once\` runs one pass of the
-factory loop (docs/design.md §3); "terafactory run" keeps the line running.
+factory loop; "terafactory run" keeps the line running.
 
 Usage:
   terafactory                 open the floor in the browser; a repository
@@ -65,7 +65,7 @@ Global flags:
   --version, -V       Print version.
   --help, -h          Print this help.
 
-Reference: docs/terafactory-reset-prd.md (what is built), docs/design.md (architecture).
+(what is built) (architecture).
 `;
 
 /** The help text with the commands registered extensions add. */
@@ -236,9 +236,9 @@ async function main(argv: readonly string[]): Promise<number> {
 const KNOWN_COMMANDS: readonly string[] = ["run", "install", "init", "upgrade", "uninstall", "doctor", "bootstrap", "status", "floor", "server", "stop", "recover", "add", "export", "adapter", "skill", "run-command", "hooks", "session", "telemetry", "record-outcome", "audit", "certify", "index", "signing"];
 
 async function runStatusCommand(): Promise<number> {
-  const { readStatus, formatStatus } = await import("./status.ts");
+  const { readStatus, formatStatus, checksNotice } = await import("./status.ts");
   const result = readStatus(process.cwd());
-  process.stdout.write(formatStatus(result));
+  process.stdout.write(formatStatus(result, await checksNotice(process.cwd())));
   return 0;
 }
 
@@ -266,8 +266,9 @@ async function runInitCommand(args: readonly string[]): Promise<number> {
   for (const f of result.created) process.stdout.write(`created  ${f}\n`);
   for (const f of result.updated) process.stdout.write(`updated  ${f}\n`);
   for (const f of result.skipped) process.stdout.write(`skipped  ${f}\n`);
+  for (const g of result.guidance) process.stdout.write(`\n${g}\n`);
   const { configuredHarness, NO_AGENT_LINE, nextStepsAfterSetup } = await import("./next-steps.ts");
-  process.stdout.write(`\n${configuredHarness(process.cwd()) === "none" ? `${NO_AGENT_LINE}\n\n` : ""}${nextStepsAfterSetup()}\`terafactory install\` does this and installs the skill frameworks too.\n`);
+  process.stdout.write(`\n${configuredHarness(process.cwd()) === "none" ? `${NO_AGENT_LINE}\n\n` : ""}${nextStepsAfterSetup(configuredHarness(process.cwd()) !== "none")}\`terafactory install\` does this and installs the skill frameworks too.\n`);
   return 0;
 }
 

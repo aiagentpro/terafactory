@@ -16,6 +16,7 @@ import { runtimeDir } from "../runtime/runtime-state.ts";
 import type { BootstrapResult, BuiltOnly } from "./loop.ts";
 import { PACKAGE_REGISTRIES } from "../runtime/runner/docker.ts";
 import type { Recipe } from "./recipe.ts";
+import { compareVersions, type HostToolchain } from "./host-toolchain.ts";
 import type { CiReport } from "../config/config-loader.ts";
 import type { CiProposal } from "../services/ci-proposal.ts";
 import { ciGaps, type CheckKind, type CiCoverage } from "../services/ci-pipelines.ts";
@@ -45,6 +46,8 @@ export const FINDING_KINDS = [
   "ci_report_upload",
   "duplicated_check",
   "required_check_unrunnable",
+  // The checks run on this machine and its runtime is older than the project states, or a program they call is not installed.
+  "toolchain_mismatch",
 ] as const;
 /** Finding kinds a registered extension adds; it declares them by merging into this interface (ADR-121 D5). */
 export interface ExtensionFindingKinds {}
@@ -60,7 +63,7 @@ export type ConfigChange =
   /** The commands of the recipe as the project's checks. */
   | {
     readonly kind: "set_checks";
-    readonly checks: Readonly<Record<string, { readonly run: string; readonly report?: { readonly format: string; readonly path: string } }>>;
+    readonly checks: Readonly<Record<string, { readonly run: string; readonly report?: { readonly format: string; readonly path: string }; readonly env?: Readonly<Record<string, string>> }>>;
     /** Added to certify.required_gates, as setup does for the checks it finds. */
     readonly require: readonly string[];
   }
@@ -146,6 +149,8 @@ export interface FindingContext {
   readonly extension?: unknown;
   /** Stacks the survey found that no sandbox of terafactory carries yet, with their folders. */
   readonly unsupported?: readonly { readonly stack: string; readonly dirs: readonly string[] }[];
+  /** What this machine has, when the proof ran on it (no sandbox): compared with the versions the project states. */
+  readonly host?: HostToolchain;
   /** The scanner each security gate runs now; absent or all none, setup proposes them. */
   readonly security?: { readonly sast: string; readonly secrets: string; readonly deps: string };
   readonly now: Date;
@@ -177,7 +182,9 @@ export type Draft = Omit<Finding, "id" | "fingerprint" | "status" | "first_seen"
  * would hold every ticket on a failure that was there before it (ADR-097).
  */
 export function checksFromRecipe(recipe: Recipe, redBase: ReadonlySet<string> = new Set(), built: readonly BuiltOnly[] = [], ranNothing: ReadonlySet<string> = new Set()): Extract<ConfigChange, { kind: "set_checks" }> {
-  const checks: Record<string, { run: string; report?: { format: string; path: string } }> = {};
+  const checks: Record<string, { run: string; report?: { format: string; path: string }; env?: Record<string, string> }> = {};
+  // What the proof ran with (a plain value or a placeholder), so the ticket's checks run in the environment the proof did; a derived or external value is not one to write.
+  const env = Object.fromEntries(Object.entries(recipe.env).flatMap(([name, spec]) => (spec.kind === "value" ? [[name, spec.value]] : spec.kind === "dummy" ? [[name, "dummy"]] : [])));
   const slug = (dir: string): string => (dir === "." ? "" : `${dir.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase()}_`);
   const at = (dir: string, run: string): string => (dir === "." ? run : `cd ${JSON.stringify(dir)} && ${run}`);
   const passed = built.filter((b) => b.ok);
@@ -189,6 +196,7 @@ export function checksFromRecipe(recipe: Recipe, redBase: ReadonlySet<string> = 
     // A test step that found nothing to run exits non-zero on every revision (pytest's 5), so it is no check at all.
     if (w.test && !ranNothing.has(w.dir)) checks[`${prefix}test_unit`] = { run: at(w.dir, w.test.run), ...(w.test.report ? { report: { format: w.test.report.format, path: w.dir === "." ? w.test.report.path : `${w.dir}/${w.test.report.path}` } } : {}) };
   }
+  if (Object.keys(env).length > 0) for (const check of Object.values(checks)) check.env = env;
   // Only the tests are required to certify: an install or a build that has gone green is a precondition, and each test check's own steps carry it.
   const redNames = new Set(recipe.workspaces.filter((w) => redBase.has(w.dir)).map((w) => `${multi ? slug(w.dir) : ""}test_unit`));
   const require = Object.keys(checks).filter((n) => n.endsWith("test_unit") && !redNames.has(n)).map((n) => `command.${n}`);
@@ -412,6 +420,7 @@ export function findingsFrom(result: BootstrapResult, ctx: FindingContext): Find
       fix: { type: "recipe_patch", detail: `If ${dir} is part of the product, add a test command for it to the recipe.`, auto_applicable: false },
     });
   }
+  if (result.probe.execution === "host" && ctx.host) drafts.push(...toolchainDrafts(recipe, ctx.host));
   const unpinned = [...new Set(recipe.workspaces.map((w) => w.stack))].filter((s) => ["javascript", "typescript", "python", "go", "rust", "ruby", "java", "dotnet"].includes(s)).filter((s) => {
     const name = s === "javascript" || s === "typescript" ? "node" : s;
     return !recipe.toolchains.some((t) => t.name === name);
@@ -467,6 +476,56 @@ export function findingsFrom(result: BootstrapResult, ctx: FindingContext): Find
   }
   if (ctx.extension !== undefined) drafts.push(...(extensions.setup()?.drafts?.(ctx.extension) ?? []));
   return asFindings(drafts, ctx.now);
+}
+
+const PROGRAM_WORDS: Readonly<Record<string, string>> = { mvn: "Maven (mvn)", gradle: "Gradle", bundle: "Bundler (bundle)", gem: "RubyGems (gem)", composer: "Composer", cargo: "Cargo", pnpm: "pnpm", yarn: "Yarn" };
+const RUNTIME_WORDS: Readonly<Record<string, string>> = { node: "Node.js", python: "Python", go: "Go", java: "the JDK", ruby: "Ruby", dotnet: ".NET", rust: "Rust", php: "PHP" };
+
+/**
+ * Findings for a proof that ran on this machine: a runtime older than the
+ * project states (or missing), and programs its commands call that are not
+ * installed. The fix is the machine's, said as such: install it, or use a
+ * sandbox, where a package or an image would have been the answer.
+ */
+export function toolchainDrafts(recipe: Recipe, host: HostToolchain): Draft[] {
+  const drafts: Draft[] = [];
+  const sandbox = "or run the checks in a sandbox (runner.checks_container), where the image carries it";
+  for (const t of recipe.toolchains) {
+    const have = host.runtimes[t.name];
+    if (have === undefined) continue;
+    const name = RUNTIME_WORDS[t.name] ?? t.name;
+    const where = t.source ? ` (${t.source})` : "";
+    if (have === null) {
+      drafts.push({
+        scope: `toolchain:${t.name}`, kind: "toolchain_mismatch", severity: "high",
+        title: `${name} ${t.version} is not installed on this machine`,
+        detail: `The project states ${name} ${t.version}${where}; this proof ran on the machine itself and found no ${name}. A failure here is the machine's, not the project's.`,
+        evidence: [`stated: ${name} ${t.version}${where}`, `installed: none`],
+        fix: { type: "external_input", detail: `Install ${name} ${t.version} on this machine (a version manager such as nvm, pyenv, rbenv or sdkman does it without touching the system's), ${sandbox}.`, auto_applicable: false },
+      });
+      continue;
+    }
+    const verdict = compareVersions(t.name, have, t);
+    if (verdict === "ok") continue;
+    drafts.push({
+      scope: `toolchain:${t.name}`, kind: "toolchain_mismatch", severity: verdict === "older" ? "medium" : "low",
+      title: `This machine has ${name} ${have}, and the project states ${t.version}`,
+      detail: `${verdict === "older" ? `${name} ${have} is older than the ${t.version} the project states${where}, so its build or tests can fail here for that reason alone.` : `The project pins ${name} ${t.version}${where} and this machine runs ${have}; a result here may differ from the one the project was written on.`}`,
+      evidence: [`stated: ${name} ${t.version}${where}`, `installed: ${name} ${have}`],
+      fix: { type: "external_input", detail: `Install ${name} ${t.version} on this machine and put it first on PATH, ${sandbox}.`, auto_applicable: false },
+    });
+  }
+  if (host.missing.length > 0) {
+    const named = host.missing.map((m) => PROGRAM_WORDS[m] ?? m).join(", ");
+    drafts.push({
+      scope: `toolchain:missing:${[...host.missing].sort().join(",")}`, kind: "toolchain_mismatch", severity: "high",
+      title: `${named} ${host.missing.length === 1 ? "is" : "are"} not installed on this machine`,
+      detail: `The project's commands call ${named}, which this machine does not have, and this proof ran on the machine itself. Nothing the proof ran could use it, so its result says nothing about the project.`,
+      evidence: host.missing.map((m) => `not found: ${m}`),
+      fix: { type: "external_input", detail: `Install ${named} on this machine, ${sandbox}.`, auto_applicable: false },
+    });
+  }
+  return drafts;
 }
 
 // How each kind of check is said in a finding.

@@ -1,4 +1,4 @@
-// Control attestations (ADR-040, design.md §12.7): a named
+// Control attestations (ADR-040): a named
 // person's sign-off for a pack control's rule, bound to one revision and
 // recorded only after the floor has checked server-side that the person
 // holds the role the control names. Stored beside the certificates, in the

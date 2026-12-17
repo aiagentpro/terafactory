@@ -1,4 +1,4 @@
-// Station skills (ADR-073, FR-STATION-01, design.md §9.12): a station's
+// Station skills (ADR-073, FR-STATION-01): a station's
 // standard work in the Agent Skills format — `SKILL.md` with `name` and
 // `description` front matter, and `references/*.md` — read by terafactory and
 // inlined into the station's prompt, so every agent gets the same standard

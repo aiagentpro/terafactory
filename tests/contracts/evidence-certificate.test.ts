@@ -1,5 +1,5 @@
 // W1-CONTRACT-003 (evidence/certificate/attestation) and
-// W1-CONTRACT-004 (eligibility). docs/design.md §15 rows 3-4.
+// W1-CONTRACT-004 (eligibility).
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

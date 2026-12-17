@@ -1,4 +1,4 @@
-// (FR-RUNNER-01..02, design.md §11.7): the Fargate runner, end to end
+// (FR-RUNNER-01..02): the Fargate runner, end to end
 // through the loop with an `aws` that plays ECS and S3 (tests/runtime/
 // fake-aws.mjs runs the task's container script here, with the real
 // `terafactory session`). What the runner asks AWS for is asserted exactly:

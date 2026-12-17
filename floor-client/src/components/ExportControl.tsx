@@ -1,4 +1,4 @@
-// Export for audit (docs/design.md §13.5, §13.7 Controls): pick who the
+// Export for audit (§13.7 Controls): pick who the
 // report is for, and the browser saves a self-contained file carrying only
 // what that audience may read. Non-mutating: it changes no lifecycle state.
 

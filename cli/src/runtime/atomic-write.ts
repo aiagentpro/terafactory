@@ -1,4 +1,4 @@
-// Shared write-to-temp-then-rename primitive (ADR-010, design.md §19.5).
+// Shared write-to-temp-then-rename primitive (ADR-010).
 // Without it, a SIGKILL mid-write leaves a truncated file and resume
 // becomes impossible — every runtime YAML/JSON write in the codebase
 // goes through this one function so that guarantee holds everywhere,
@@ -9,7 +9,7 @@ import { dirname } from "node:path";
 import { randomBytes } from "node:crypto";
 
 export interface AtomicWriteOptions {
-  /** fsync the file and its directory so the write also survives power loss, not just a process kill (evidence, design.md §9.2). */
+  /** fsync the file and its directory so the write also survives power loss, not just a process kill (evidence). */
   readonly durable?: boolean;
 }
 

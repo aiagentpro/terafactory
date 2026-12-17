@@ -20,7 +20,7 @@ export type UnitState =
   | "halted"
   | "superseded";
 /**
- * Display name for a unit_state on the floor (docs/design.md §7.3, §13.6).
+ * Display name for a unit_state on the floor.
  *
  * This interface was referenced by `CanonicalVocabularies`'s JSON-Schema
  * via the `definition` "station".
@@ -103,7 +103,7 @@ export type VerifierMode = "self_certified" | "independent";
  */
 export type RunTerminalState = "released" | "halted" | "superseded";
 /**
- * The floor's roles, the job titles companies use (ADR-078, PRD §8.4/§9.5).
+ * The floor's roles, the job titles companies use (ADR-078).
  *
  * This interface was referenced by `CanonicalVocabularies`'s JSON-Schema
  * via the `definition` "persona".

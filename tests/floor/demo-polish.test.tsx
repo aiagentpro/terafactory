@@ -2,7 +2,7 @@
 // card never reads as a pass, checks say how many passed, the header and
 // sidebar agree on whether the line runs, a redacted name reads in words,
 // the report names tests by their short name, and policy lists of objects
-// render as values. docs/design.md §13.7.
+// render as values.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

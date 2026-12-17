@@ -1,4 +1,4 @@
-// The floor server (design.md §8.2, §13.1-§13.6). Serves the prebuilt
+// The floor server. Serves the prebuilt
 // client, the viewer's floor view (snapshot and live stream), and cursor
 // replay and Server-Sent Events over the per-run logs: a consumer that
 // disconnects resumes from its last event_id and loses and duplicates
@@ -457,7 +457,7 @@ function stream(req: IncomingMessage, res: ServerResponse, runId: string, cursor
   res.on("close", stop);
 }
 
-/** Builds the floor HTTP server. The caller listens on it; binding beyond localhost needs TLS and OIDC (design.md §13.1). */
+/** Builds the floor HTTP server. The caller listens on it; binding beyond localhost needs TLS and OIDC. */
 export function createFloorServer(options: FloorServerOptions): Server {
   return createServer(createFloorHandler(options));
 }
@@ -770,7 +770,7 @@ export function createFloorHandler(options: FloorServerOptions): (req: IncomingM
       if (days !== null && !TEAM_WINDOWS.has(days)) return sendError(res, 400, "floor.bad_request", `days is one of ${[...TEAM_WINDOWS].join(", ")}`);
       return sendJson(res, 200, buildTeamView({ state: full(), events: loadEvents(opts.consumerRoot), members: opts.auth.members(req), findings: integrityFindings(opts.consumerRoot), now: opts.now(), ...(days !== null ? { days: Number(days) } : {}) }));
     }
-    // The legacy extension's pages and actions (ADR-121): none registered, none answered, and the request falls through to the 404.
+    // A registered extension's pages and actions (ADR-121): none registered, none answered, and the request falls through to the 404.
     if (await extensions.route({ req, res, url, who, consumerRoot: opts.consumerRoot, config: () => loadConfig(opts.consumerRoot, terafactoryRoot()), traceId: newTraceId(), controls: opts.controls, settings: opts.settings, now: opts.now })) return;
     if (req.method === "GET" && url.pathname === "/api/portfolio") {
       const view = portfolioView(opts.consumerRoot, opts.projects, who, opts.now());
@@ -809,7 +809,7 @@ export function createFloorHandler(options: FloorServerOptions): (req: IncomingM
         recordSensitiveRead(opts.consumerRoot, who, { runId, view: url.pathname, fieldClass: "policy", target: "policy" }));
       return view ? sendJson(res, 200, view) : sendError(res, 403, "authz.denied", `no role of ${who.id} may read the policy of any run it sees (${who.roles.join(", ") || "no roles"})`);
     }
-    // A floor view carrying live activity lines is a transcript read: recorded per run, before it is sent (design.md §13.4).
+    // A floor view carrying live activity lines is a transcript read: recorded per run, before it is sent.
     const auditActivity = (view: FactoryState, audited: Set<string>): void => {
       for (const [unitId, u] of Object.entries(view.units)) {
         if (!u.activity || audited.has(u.run_id)) continue;
@@ -1427,7 +1427,6 @@ export function createFloorHandler(options: FloorServerOptions): (req: IncomingM
         throw e;
       }
     }
-    // Reverse-engineering tickets from the graph's domains: entering work, enter_work, checked here.
     // A new product described on the floor (J15): planned into the backlog by the project's agent; entering work.
     // The idea given when the project was started: read by the board to offer it, planned or not.
     if (req.method === "GET" && url.pathname === "/api/product/idea") {

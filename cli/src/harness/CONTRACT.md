@@ -1,7 +1,7 @@
 # Harness client contract
 
-Frozen under `W1-CONTRACT-005`. Implemented by `W3`. Design:
-`docs/design.md` §11.1, §16.9 (Symphony §10, ADR-054).
+Frozen under `W1-CONTRACT-005`. Implemented by `W3`.
+See `docs/symphony-conformance.md` (Symphony §10, ADR-054).
 
 The harness client is how the factory writes code. It is **not** a
 `tera_*` shell adapter like tracker/git/deploy/observability — a shell
@@ -44,9 +44,8 @@ No per-vendor shell adapters (ADR-054). Cloning an open-source harness
 (DeepSeek Harness, Kimi Code, OpenCode) is rejected — they are agents
 the factory drives, not the factory. `claude -p --output-format json`
 one-shot mode is a last-resort fallback only where no protocol client
-is available. The in-repo headless driver (`cli/src/llm/driver.ts`)
-remains a fallback for artifact-only phases and is never the autonomy
-story (ADR-037) — it does not implement this interface.
+is available. A headless prompt-to-response driver is never the autonomy
+story (ADR-037).
 
 ## Rules every implementation must satisfy
 

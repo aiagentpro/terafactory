@@ -1,5 +1,5 @@
-// W1-CONTRACT-009 (identity config, authz matrix). docs/design.md
-// §15 row 9, §13.2-§13.3, PRD §9.5.
+// W1-CONTRACT-009 (identity config, authz matrix).
+// §15 row 9, §13.2-§13.3.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
@@ -50,7 +50,7 @@ describe("contract: authz-matrix.schema.yaml + factory/schema/authz-matrix.yaml"
     assert.equal(ok, true, JSON.stringify(validate.errors));
   });
 
-  it("covers every PRD §9.5 capability row", () => {
+  it("covers every capability row", () => {
     const expected = [
       "own_ticket_status",
       "all_active_units",

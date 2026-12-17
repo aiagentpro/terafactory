@@ -1,4 +1,4 @@
-// W2-CERT-003, FR-VERIFY-03, design.md §9.1 — exactly four gate
+// W2-CERT-003, FR-VERIFY-03 — exactly four gate
 // outcomes; CONDITIONAL_PASS and SKIP never reappear.
 
 import { describe, it } from "node:test";

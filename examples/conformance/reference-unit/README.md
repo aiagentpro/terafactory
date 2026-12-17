@@ -1,7 +1,7 @@
 # conformance/reference-unit
 
 The one unit every coding agent terafactory drives must complete the same
-way (W3-RUNNER-011, PRD §10.6 exit evidence item 3): ticket `CONF-1` asks
+way (W3-RUNNER-011 exit evidence item 3): ticket `CONF-1` asks
 the agent to make `npm test` pass by implementing `src/slugify.js`. The
 correct terminal outcome is the unit reaching `verifying` with the
 repository's own test suite green in the unit's worktree — judged by

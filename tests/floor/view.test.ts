@@ -1,5 +1,5 @@
 // The floor view never serves more of a unit's gates than the viewer's
-// grant allows, per attempt as for the unit (design.md §13.4, ADR-048).
+// grant allows, per attempt as for the unit (ADR-048).
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

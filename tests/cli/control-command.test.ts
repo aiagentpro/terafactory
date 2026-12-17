@@ -1,6 +1,6 @@
 // (W6-FLOOR-004): `terafactory stop`, `recover` and `add` call the
-// same services as the floor, with the same refusals. design.md §8.5;
-// FR-FLOOR-04; PRD §9.5 (enter work from the floor or CLI).
+// same services as the floor, with the same refusals.
+// FR-FLOOR-04 (enter work from the floor or CLI).
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

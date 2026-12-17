@@ -1,4 +1,4 @@
-// Holdout rules (ADR-070 D2, FR-INSPECT-01, design.md §9.12): an invariant
+// Holdout rules (ADR-070 D2, FR-INSPECT-01): an invariant
 // the inspector writes for a criterion proven by `holdout.rule`, evaluated
 // by terafactory itself over the tracked files of a revision. Deterministic:
 // no model reads it and nothing runs outside the repository.

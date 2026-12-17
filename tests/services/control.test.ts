@@ -1,6 +1,6 @@
 // (W6-FLOOR-004): the closed action set's services. Stop a unit or
 // the line, resume, take a named recovery only after its change happened,
-// and add work to kanban.md. docs/design.md §8.5, FR-FLOOR-04, ADR-042.
+// and add work to kanban.md. FR-FLOOR-04, ADR-042.
 
 import { describe, it, beforeEach, afterEach } from "node:test";
 import { strict as assert } from "node:assert";
@@ -134,6 +134,10 @@ describe("recovering", () => {
   it("takes only a recovery the HALT names, and only on a stopped unit", async () => {
     assert.equal(await refusalAsync(() => recoverNow(root, "KT-201", "resume", OP, deps())), "control.recovery_not_named");
     assert.equal(await refusalAsync(() => recoverNow(root, "KT-203", "resume", OP, deps())), "control.not_halted");
+  });
+
+  it("says what to do next when the unit is still in progress rather than stopped", async () => {
+    await assert.rejects(() => recoverNow(root, "KT-203", "resume", OP, deps()), /KT-203 is \w+, not stopped: it is still in progress, and a recovery applies once it stops, or after you stop it \(terafactory stop KT-203\)/);
   });
 
   it("change_policy: refused while the policy digest is unchanged, re-verifies once it changed", async () => {

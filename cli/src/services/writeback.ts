@@ -1,5 +1,5 @@
-// Typed write-back to the source ticket (W8-INTAKE-003, FR-INTAKE-03,
-// design.md §7.2). As a unit moves, its ticket shows the station,
+// Typed write-back to the source ticket (W8-INTAKE-003, FR-INTAKE-03).
+// As a unit moves, its ticket shows the station,
 // branch/PR, commit, certificate and terminal state — carrying the same
 // unit, run, trace and event identifiers as the event log — in one status
 // comment the tracker adapter upserts. The requester sees progress without

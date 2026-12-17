@@ -1,9 +1,9 @@
 // `terafactory init` — one-time consumer-project setup.
 // Writes agentic.config.yaml, AGENTS.md (or appends fenced block),
 // WORKFLOW.md (the agent's standard work), AGENTS.memory.md, .gitignore,
-// .env.example.tera, docs/decisions/ and renovate.json.
-// Idempotent — re-runs update generated sections; never overwrite
-// human-edited files.
+// and .env.example.tera. Idempotent; never edits a file a person owns:
+// an existing AGENTS.md is left byte for byte as it is (guidance is returned
+// for the caller to print), and no renovate.json or docs/decisions/ is made.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -51,6 +51,8 @@ const GITIGNORE_BLOCK = `${GI_FENCE_START}
 .terafactory/
 # The learn step's lessons live on terafactory's records branch, not this one (ADR-082).
 AGENTS.memory.md
+# Rendered from AGENTS.memory.md by the learn step, so it follows the same rule.
+project-context.md
 _bmad/
 _gstack/
 .env
@@ -92,7 +94,7 @@ project:
 
   # The project's checks by name; certify.required_gates lists command.<name> for each one
   # certification needs. A check is its command, or { run, report: { format, path } } when its
-  # test runner writes a per-test report (junit-xml | tap | json-test-reporter).
+  # test runner writes a per-test report (junit-xml | tap | json-test-reporter | go-test).
   # e.g.  lint: "npm run lint"
   #       unit: { run: "npm test", report: { format: junit-xml, path: test-results.xml } }
   commands: {}                    # run through \`terafactory run-command <name>\`
@@ -277,22 +279,6 @@ SLACK_CHANNEL=
 DISCORD_WEBHOOK_URL=
 `;
 
-const RENOVATE_CONFIG = JSON.stringify(
-  {
-    $schema: "https://docs.renovatebot.com/renovate-schema.json",
-    extends: ["config:recommended"],
-    packageRules: [
-      {
-        matchUpdateTypes: ["patch"],
-        automerge: true,
-      },
-    ],
-    ignorePaths: ["_bmad/**", "_gstack/**", ".terafactory/**"],
-  },
-  null,
-  2,
-) + "\n";
-
 // ─── Core helpers ─────────────────────────────────────────────────────────────
 
 function applyFenced(existing: string, block: string, fenceStart: string, fenceEnd: string): string {
@@ -323,6 +309,8 @@ export interface InitResult {
   readonly created: readonly string[];
   readonly updated: readonly string[];
   readonly skipped: readonly string[];
+  /** Text for the caller to print: what terafactory would have added to a file it does not edit. */
+  readonly guidance: readonly string[];
 }
 
 /**
@@ -361,16 +349,13 @@ export function runInit(opts: InitOptions): InitResult {
     opts.forceOverwrite ? updated.push("agentic.config.yaml") : created.push("agentic.config.yaml");
   }
 
-  // 2. AGENTS.md — append fenced block if exists, create otherwise.
+  // 2. AGENTS.md — created when absent; an existing one is never edited (the project's own).
   const agentsPath = join(opts.cwd, "AGENTS.md");
+  const guidance: string[] = [];
   if (existsSync(agentsPath)) {
-    const existing = readFileSync(agentsPath, "utf8");
-    const merged = applyFenced(existing, AGENTS_BLOCK, MD_FENCE_START, MD_FENCE_END);
-    if (merged !== existing) {
-      writeFileSync(agentsPath, merged);
-      updated.push("AGENTS.md (harness block refreshed)");
-    } else {
-      skipped.push("AGENTS.md (harness block unchanged)");
+    skipped.push("AGENTS.md (yours; terafactory never edits it)");
+    if (!readFileSync(agentsPath, "utf8").includes(MD_FENCE_START)) {
+      guidance.push(`AGENTS.md was left as it is. WORKFLOW.md already carries the factory's instructions to the agent; to tell agents about terafactory in AGENTS.md as well, add this yourself:\n\n${AGENTS_BLOCK}`);
     }
   } else {
     writeFileSync(agentsPath, DEFAULT_AGENTS_MD(projectName));
@@ -399,11 +384,14 @@ export function runInit(opts: InitOptions): InitResult {
   const gitignorePath = join(opts.cwd, ".gitignore");
   if (existsSync(gitignorePath)) {
     const existing = readFileSync(gitignorePath, "utf8");
-    if (existing.includes(GI_FENCE_START)) {
+    const fenced = existing.includes(GI_FENCE_START);
+    const next = applyFenced(existing, GITIGNORE_BLOCK, GI_FENCE_START, GI_FENCE_END);
+    if (fenced && next === existing) {
       skipped.push(".gitignore (terafactory block already present)");
     } else {
-      writeFileSync(gitignorePath, applyFenced(existing, GITIGNORE_BLOCK, GI_FENCE_START, GI_FENCE_END));
-      updated.push(".gitignore (terafactory block appended)");
+      // A block an older version wrote is replaced, so the files a later version generates are ignored in old projects too.
+      writeFileSync(gitignorePath, next);
+      updated.push(fenced ? ".gitignore (terafactory block refreshed)" : ".gitignore (terafactory block appended)");
     }
   } else {
     writeFileSync(gitignorePath, GITIGNORE_BLOCK + "\n");
@@ -426,26 +414,5 @@ export function runInit(opts: InitOptions): InitResult {
     created.push(".terafactory/runtime/");
   }
 
-  // 8. docs/decisions/
-  const decisionsDir = join(opts.cwd, "docs", "decisions");
-  if (!existsSync(decisionsDir)) {
-    mkdirSync(decisionsDir, { recursive: true });
-    writeFileSync(
-      join(decisionsDir, ".gitkeep"),
-      "# Architecture decision records for this project.\n",
-    );
-    created.push("docs/decisions/");
-  }
-
-  // 9. renovate.json — dependency-update automation config. Never overwrite
-  //    the consumer's existing config (they may have project-specific rules).
-  const renovatePath = join(opts.cwd, "renovate.json");
-  if (existsSync(renovatePath)) {
-    skipped.push("renovate.json (already exists; consumer config preserved)");
-  } else {
-    writeFileSync(renovatePath, RENOVATE_CONFIG);
-    created.push("renovate.json");
-  }
-
-  return { created, updated, skipped };
+  return { created, updated, skipped, guidance };
 }

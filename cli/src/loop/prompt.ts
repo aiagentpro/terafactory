@@ -1,4 +1,4 @@
-// Per-attempt prompt assembly (W4-PLAN-001, FR-PLAN-01, design.md §3.2
+// Per-attempt prompt assembly (W4-PLAN-001, FR-PLAN-01
 // step 3, §11.1 step 1). The coding agent plans inside its own session;
 // this module only gathers what it plans from — the rendered WORKFLOW.md,
 // the ticket, a linked spec if the ticket names one, AGENTS.md and the
@@ -12,7 +12,7 @@
 
 import { readAgentNotes } from "../services/agent-notes.ts";
 import { DEFAULT_GUIDANCE_BUDGET, type GuidanceBudget } from "../config/config-loader.ts";
-import { mergedSince, readNarrative } from "../services/narrative.ts";
+import { mergedSince, readNarrative, readNarrativeFile, withoutNarrative } from "../services/narrative.ts";
 import { findGuidance } from "../services/repo-survey.ts";
 import { existsSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
@@ -157,13 +157,18 @@ export function assemblePrompt(input: PromptInput): string {
   sections.push(...(input.extensionSections ?? []));
   for (const w of input.standardWork ?? []) sections.push(`## Standard work: ${w.title}\n\n${w.text}`);
 
-  const agents = readOptional(join(worktree, "AGENTS.md"));
+  // terafactory's own narrative file wins over one an earlier version wrote into AGENTS.md or the notes, which is then left out.
+  const narrativeFile = readNarrativeFile(worktree).trim();
+  const agentsRaw = readOptional(join(worktree, "AGENTS.md"));
+  const agents = agentsRaw && narrativeFile ? withoutNarrative(agentsRaw) : agentsRaw;
   if (agents) sections.push(`## Repository guidance (AGENTS.md)\n\n${agents}`);
   // On the platform terafactory's notes are kept with the settings, never in the repository (ADR-090): given here instead.
-  const notes = readAgentNotes(worktree);
+  const keptNotes = readAgentNotes(worktree);
+  const notes = keptNotes && narrativeFile ? withoutNarrative(keptNotes) : keptNotes;
   if (notes) sections.push(notes.trim());
+  if (narrativeFile) sections.push(narrativeFile);
   // What merged since the narrative described the base, so a dated narrative is not read as the present.
-  const described = notes ?? agents;
+  const described = narrativeFile || (notes ?? agents);
   const narrative = described ? readNarrative(described) : null;
   const since = narrative ? mergedSince(worktree, narrative.meta.base) : [];
   if (narrative && since.length > 0) sections.push([`## Merged since the narrative was written (${narrative.meta.date}, base ${narrative.meta.base})`, "", ...since.map((l) => `- ${l}`)].join("\n"));

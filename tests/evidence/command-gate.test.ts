@@ -1,10 +1,10 @@
-// Command gates (W2-CERT-001, FR-VERIFY-01/03, design.md §9.2): a required
+// Command gates (W2-CERT-001, FR-VERIFY-01/03): a required
 // `command.<name>` gate runs the trusted policy's command and always leaves
 // exactly one evidence record — PASS, FAIL, NOT_RUN or INCONCLUSIVE.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -67,6 +67,27 @@ certify:\n  required_gates: [command.backend-checks, command.dashboard-checks]\n
     assert.equal(tests.status, "parsed");
     assert.deepEqual(tests.results.map((t) => [t.name, t.outcome]), [["test_orders", "PASS"]]);
     assert.equal(records[1]!.summary?.["tests"], undefined, "a check with no report is judged as a whole");
+  });
+
+  it("reads a report path that is a glob as every file it matches, one per module, and not a stale one", async () => {
+    const case_ = (name: string, outcome: string) => `<testsuite><testcase classname=\\"t\\" name=\\"${name}\\">${outcome}</testcase></testsuite>`;
+    const text = `project:\n  name: t\n  languages: [java]\n  default_base: main\n  tracker: none\n  git_host: none\n  commands:
+    unit:
+      run: "mkdir -p core/target/surefire-reports app/target/failsafe-reports node_modules/x/target/surefire-reports && printf '${case_("coreTest", "")}' > core/target/surefire-reports/TEST-a.xml && printf '${case_("appIT", "<failure/>")}' > app/target/failsafe-reports/TEST-b.xml && printf '${case_("ignored", "")}' > node_modules/x/target/surefire-reports/TEST-c.xml"
+      report: { format: junit-xml, path: "**/target/{surefire,failsafe}-reports/TEST-*.xml" }
+certify:\n  required_gates: [command.unit]\n`;
+    const repo = tempRepo("tera-command-gate-");
+    mkdirSync(join(repo, "core/target/surefire-reports"), { recursive: true });
+    writeFileSync(join(repo, "core/target/surefire-reports/TEST-stale.xml"), '<testsuite><testcase name="stale"/></testsuite>');
+    try {
+      const policy = { ref: "refs/heads/main:agentic.config.yaml", commit: COMMIT, digest: POLICY_DIGEST, config: await loadConfigFromText(text, REPO_ROOT) };
+      const records = await runCommandGates({ store: newStore(repo), policy, worktree: repo, subject: { commit: COMMIT, tree: TREE, base: BASE }, runId: "run-1", unitId: "U-1", attemptNo: 1, timeoutMs: 10_000 });
+      const tests = records[0]!.summary?.["tests"] as { status: string; results: { name: string; outcome: string }[] };
+      assert.equal(tests.status, "parsed");
+      assert.deepEqual(tests.results.map((t) => [t.name, t.outcome]), [["appIT", "FAIL"], ["coreTest", "PASS"]]);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
   });
 
   describe("a check of steps (KT-208, ADR-066 D9)", () => {
@@ -331,11 +352,27 @@ describe("a project's declared install runs before its checks (KT-724)", () => {
     }
   });
 
-  it("leaves a Node install to the dependency layer, and the install check itself, as they were", async () => {
-    const node = await run(await policyWith({ install: "npm ci", test_unit: "true" }, ["command.test_unit"]));
+  it("leaves a Node install to the dependency layer where there is one, and the install check itself, as they were", async () => {
+    const layered = await policyWith({ install: "npm ci", test_unit: "true" }, ["command.test_unit"]);
+    const node = await run({ ...layered, config: { ...layered.config, factory: { ...layered.config.factory, runner: "docker" } } });
     assert.deepEqual(stepNames(node.records[0]!), []);
     const own = await run(await policyWith({ install: ": pip install .; touch .installed", test_unit: INSTALLED }, ["command.install", "command.test_unit"]));
     assert.deepEqual(own.records.map((r) => [r.gate_id, r.outcome, stepNames(r).length]), [["command.install", "PASS", 0], ["command.test_unit", "PASS", 2]]);
+  });
+
+  it("runs a Node install first on the local runner, which has no dependency layer", async () => {
+    const local = await run(await policyWith({ install: ": npm ci; touch .installed", test_unit: INSTALLED }, ["command.test_unit"]));
+    assert.deepEqual(local.records.map((r) => [r.outcome, stepNames(r)]), [["PASS", ["install", "check"]]]);
+  });
+
+  it("gives each workspace's checks that workspace's install, and the plain install to the rest", async () => {
+    const { records } = await run(await policyWith({
+      web_install: ": web; touch .web", api_install: ": api; touch .api", install: ": root; touch .root",
+      web_test_unit: "test -f .web", api_test_unit: "test -f .api", other_test_unit: "test -f .root",
+    }, ["command.web_test_unit", "command.api_test_unit", "command.other_test_unit"]));
+    assert.deepEqual(records.map((r) => [r.gate_id, r.outcome, stepNames(r)]), [
+      ["command.web_test_unit", "PASS", ["install", "check"]], ["command.api_test_unit", "PASS", ["install", "check"]], ["command.other_test_unit", "PASS", ["install", "check"]],
+    ]);
   });
 
   it("leaves a check that prepares its own machine, as its CI does, to its own setup steps", () => {

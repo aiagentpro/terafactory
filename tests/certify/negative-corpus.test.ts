@@ -1,4 +1,4 @@
-// W2-CERT-007, FR-CERT-02, design.md §9.4 — the full negative
+// W2-CERT-007, FR-CERT-02 — the full negative
 // corpus through the real certifier: zero false CERTIFIED.
 
 import { describe, it } from "node:test";
@@ -43,7 +43,7 @@ describe("negative corpus — fail closed", () => {
     });
   }
 
-  it("covers the design.md §9.4 minimum: missing, absent gate, stale subject/policy, expiry, tampered hash and blob", () => {
+  it("covers the minimum: missing, absent gate, stale subject/policy, expiry, tampered hash and blob", () => {
     const names = cases.map((c) => c.case).join("\n");
     for (const required of ["no evidence", "required gate absent", "stale subject", "stale policy", "freshness", "tampered content_hash", "tampered artifact blob", "INCONCLUSIVE", "producer-supplied verdict", "must-priority"]) {
       assert.match(names, new RegExp(required), `corpus lacks a "${required}" case`);

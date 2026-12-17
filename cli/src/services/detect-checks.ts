@@ -117,6 +117,7 @@ const CHECK_NAME_MAX = 63;
 // The report file each runner writes, beside the command.
 const JUNIT_FILE = "test-results.xml";
 const JSON_FILE = "test-results.json";
+const GO_TEST_FILE = "test-results.txt";
 // A step that installs the CI machine's own tools, not the project's: this machine has its own (like a setup-* action).
 const TOOLCHAIN_STEP = /^(sudo\s|apt(-get)?\s|brew\s|choco\s|corepack\s|pipx\s|rustup\s|npm\s+(i|install)\s+(-g|--global)\b|(python3?\s+-m\s+)?pip3?\s+install\s+(?!(.*\s)?(-r|-e|--editable|--requirement|\.|\.\[[^\]]*\])(\s|$))(?!.*requirements)[\w.=<>~\[\], -]+$)/;
 const MAX_PORT = 65_535;
@@ -421,7 +422,31 @@ function withReport(root: string, step: Step): { readonly step: Step; readonly r
   const node = nodeTestReportCommand(text);
   if (node) return { step: as(node), report: { format: "junit-xml", path: at(JUNIT_FILE) } };
   if (pytestReportable(root, step)) return { step: as(`PYTEST_ADDOPTS=--junitxml=${JUNIT_FILE} ${step.run}`), report: { format: "junit-xml", path: at(JUNIT_FILE) } };
+  const jvm = jvmReportGlob(step.run);
+  if (jvm) return { step, report: { format: "junit-xml", path: at(jvm) } };
+  const go = goTestReport(step.run);
+  if (go) return { step: as(go), report: { format: "go-test", path: at(GO_TEST_FILE) } };
   return undefined;
+}
+
+// Maven and Gradle write a JUnit XML per test class under each module's build folder; the report is all of them.
+const MAVEN_REPORTS = "**/target/{surefire,failsafe}-reports/TEST-*.xml";
+const GRADLE_REPORTS = "**/build/test-results/test/TEST-*.xml";
+
+/** Where a Maven or Gradle step that runs tests leaves its reports (a glob), or undefined for any other step. */
+function jvmReportGlob(run: string): string | undefined {
+  if (/[|>;&]/.test(run)) return undefined;
+  if (/^(\.\/mvnw|mvnw|mvn)\b.*\b(test|verify|install|package)\b/.test(run)) return MAVEN_REPORTS;
+  if (/^(\.\/gradlew|gradlew|gradle)\b.*\b(test|check|build)\b/.test(run)) return GRADLE_REPORTS;
+  return undefined;
+}
+
+/** A plain `go test` run as one that also lists each test (-v) and keeps that list; the exit status stays go test's, not tee's. */
+function goTestReport(run: string): string | undefined {
+  const m = /^go test\b(?!.*(?:-json|[|>;&]))(.*)$/.exec(run);
+  if (!m) return undefined;
+  const args = /(^|\s)-v(\s|$)/.test(m[1]!) ? m[1]! : ` -v${m[1]!}`;
+  return `set -o pipefail && go test${args} 2>&1 | tee ${GO_TEST_FILE}`;
 }
 
 /** A job as its check: the first test step that can write a report writes it (one report per check); and that step, as it was and with the report. */
@@ -664,7 +689,7 @@ export function stackChecks(root: string, dir: string): [string, Record<string, 
       : has("uv.lock") ? ["uv sync", "uv run "]
       : has("Pipfile") ? ["pipenv install --dev", "pipenv run "]
       : has("pdm.lock") ? ["pdm install", "pdm run "]
-      : [has("requirements.txt") ? `pip install -r requirements.txt${has("requirements-dev.txt") ? " -r requirements-dev.txt" : ""}` : "pip install -e .", "python -m "];
+      : [has("requirements.txt") ? `python -m pip install -r requirements.txt${has("requirements-dev.txt") ? " -r requirements-dev.txt" : ""}` : "python -m pip install -e .", "python -m "];
     const checks: Record<string, ProjectCheck> = { install: run(install) };
     if (/\bruff\b/.test(all) || has("ruff.toml") || has(".ruff.toml")) checks["lint"] = run(`${runner}ruff check .`);
     if (/\bmypy\b/.test(all) || has("mypy.ini")) checks["type_check"] = run(`${runner}mypy .`);
@@ -675,10 +700,18 @@ export function stackChecks(root: string, dir: string): [string, Record<string, 
     }
     out.push(["python", checks]);
   }
-  if (has("go.mod")) out.push(["go", { install: run("go mod download"), lint: run("go vet ./..."), test_unit: run("go test ./...") }]);
+  if (has("go.mod")) {
+    const goTest: Step = { name: "test", setup: false, run: "go test ./...", dir };
+    const reported = withReport(root, goTest);
+    out.push(["go", { install: run("go mod download"), lint: run("go vet ./..."), test_unit: { run: inDir(dir, (reported?.step ?? goTest).run), ...(reported ? { report: reported.report } : {}) } }]);
+  }
   if (has("Cargo.toml")) out.push(["rust", { ...(has("clippy.toml") || has(".clippy.toml") ? { lint: run("cargo clippy --all-targets -- -D warnings") } : {}), test_unit: run(`cargo test${/^\[workspace\]/m.test(text("Cargo.toml")) ? " --workspace" : ""}`) }]);
-  if (has("pom.xml")) out.push(["java", { test_unit: run(has("mvnw") ? "./mvnw -B verify" : "mvn -B verify") }]);
-  else if (has("build.gradle") || has("build.gradle.kts")) out.push(["gradle", { test_unit: run(has("gradlew") ? "./gradlew check" : "gradle check") }]);
+  const jvmTest = (command: string): ProjectCheck => {
+    const report = withReport(root, { name: "test", setup: false, run: command, dir });
+    return { ...run(command), ...(report ? { report: report.report } : {}) };
+  };
+  if (has("pom.xml")) out.push(["java", { test_unit: jvmTest(has("mvnw") ? "./mvnw -B verify" : "mvn -B verify") }]);
+  else if (has("build.gradle") || has("build.gradle.kts")) out.push(["gradle", { test_unit: jvmTest(has("gradlew") ? "./gradlew check" : "gradle check") }]);
   if (readdirSync(join(root, dir)).some((f) => f.endsWith(".sln") || f.endsWith(".slnx") || f.endsWith(".slnf") || f.endsWith(".csproj"))) out.push(["dotnet", { test_unit: run("dotnet test") }]);
   if (has("Gemfile")) {
     const test = has(".rspec") || existsSync(at("spec")) ? "bundle exec rspec" : has("Rakefile") ? "bundle exec rake" : null;

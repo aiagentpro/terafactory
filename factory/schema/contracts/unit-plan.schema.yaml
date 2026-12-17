@@ -1,5 +1,5 @@
-# Child-ticket plan for an oversized ticket (W4-PLAN-002, FR-PLAN-01,
-# design.md §6.3 step 2 and §18 v2 unit fields). The coding agent writes
+# Child-ticket plan for an oversized ticket (W4-PLAN-002, FR-PLAN-01).
+# The coding agent writes
 # it inside its own session; the decomposition station
 # (cli/src/loop/decompose.ts) validates it — this schema plus placeholder,
 # manual-gate, reference and cycle checks — before any child ticket is
@@ -54,7 +54,7 @@ $defs:
         type: array
         minItems: 1
         items: { $ref: "#/$defs/acceptance_criterion" }
-      # Feeds file-touch conflict edges (design.md §11.3).
+      # Feeds file-touch conflict edges.
       predicted_files:
         type: array
         minItems: 1
@@ -112,8 +112,8 @@ $defs:
       check: { type: string, pattern: "^(command\\.[a-z0-9][a-z0-9_-]{0,62}|test\\.[a-z0-9_-]+|pack\\.[a-z0-9_-]+\\.[a-z0-9_-]+|holdout\\.acceptance|holdout\\.rule|NOT_ASSESSED|[A-Za-z0-9][A-Za-z0-9 ._/()-]{0,99})$" }
       # Additive: the criterion was drafted by the inspector from a ticket that stated none; the builder never writes its own.
       drafted_by: { type: string, enum: [inspector] }
-      # Additive: why a NOT_ASSESSED criterion cannot be assessed here; legacy_runtime_unconnected: it is measured on a legacy system none is connected to.
-      not_assessed_reason: { type: string, enum: [legacy_runtime_unconnected] }
+      # Additive: why a NOT_ASSESSED criterion cannot be assessed here; measurement_unavailable: it is measured on a system none is connected to.
+      not_assessed_reason: { type: string, enum: [measurement_unavailable] }
       # An existing test id or oracle input the check runs; absent for a holdout method (the criterion's own id) or a check
       # that proves the criterion by its outcome (ADR-070).
       check_ref: { type: string, minLength: 1 }

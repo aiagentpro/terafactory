@@ -1,5 +1,5 @@
 // The client's only way to the server: the viewer's identity, the live
-// floor view and the closed action set (design.md §8.5). The browser never
+// floor view and the closed action set. The browser never
 // writes lifecycle state itself (ADR-051): an action asks the server, which
 // authorizes it, records it and changes state through the run registry.
 
@@ -808,9 +808,6 @@ export const orgSetTeamMembers = (teamId: string, members: readonly string[]) =>
 export const orgDeleteTeam = (teamId: string) => orgCall(`/teams/${encodeURIComponent(teamId)}`, "DELETE");
 /** A project whose repository the platform keeps (ADR-105): for source on no git host, or a project with none yet. */
 export const orgCreatePlatformProject = (input: { readonly slug: string; readonly name?: string; /** A new product's idea, planned once the project is set up. */ readonly idea?: string }) => jsonCall<{ readonly ok: boolean; readonly id: string; readonly next: string }>("/api/org/projects", { method: "POST", body: JSON.stringify({ ...input, keep: "platform" }) });
-/** A legacy-code project started from its archive: the archive is its first commit, or nothing is made. */
-export const orgStartLegacyProject = (input: { readonly slug: string; readonly name?: string; readonly source: { readonly name: string; readonly content_base64: string; readonly code_page: string; readonly record_length?: number; readonly personal_accepted?: string } }) =>
-  jsonCall<{ readonly ok: boolean; readonly id: string; readonly next: string; readonly files: number }>("/api/org/projects/legacy", { method: "POST", body: JSON.stringify(input) });
 /** Creates a new private repository in the company's GitHub and adds it as a project, where the App may (ADR-105 §3). */
 export const orgCreateOnGithub = (input: { readonly name: string; readonly slug?: string; readonly description?: string; readonly connection?: string; readonly idea?: string }) => jsonCall<{ readonly ok: boolean; readonly repository: string; readonly next: string }>("/api/org/projects", { method: "POST", body: JSON.stringify({ ...input, create: "github" }) });
 /** Moves a platform-kept repository to an empty GitHub repository, with its history (ADR-105 §4). */

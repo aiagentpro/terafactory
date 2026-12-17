@@ -2,7 +2,7 @@
 // rate, cost per certified change and halts by class (AC1); test-integrity
 // findings that recur across tickets, with those tickets (AC2); and only
 // the manager and operator may read it, refused server-side (AC3).
-// FR-FLOOR-01, W6/W7; design.md §13.7.
+// FR-FLOOR-01, W6/W7.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

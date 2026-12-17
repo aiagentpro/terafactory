@@ -1,6 +1,6 @@
 # Connect a tracker
 
-terafactory reads tickets from your tracker, builds the ones sent to it in the status you choose, and writes progress back. Do this under **Connections** on the floor; the values and what each may do are in [credentials.md](credentials.md). Test it with **Test connection** before saving.
+Terafactory reads tickets from your tracker, builds the ones sent to it in the status you choose, and writes progress back. Do this under **Connections** on the floor; the values and what each may do are in [credentials.md](credentials.md). Test it with **Test connection** before saving.
 
 How a ticket is sent depends on the tracker: on Jira and Linear it is assigned to an account only the factory uses; on GitHub it carries the `terafactory` label. Either way, the floor's Backlog sends a ticket for you.
 

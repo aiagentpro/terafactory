@@ -1,5 +1,5 @@
 // Command gates (W2-CERT-001, FR-VERIFY-01 "gate adapters terafactory runs
-// when policy requires a check CI lacks", design.md §9.2). A required gate
+// when policy requires a check CI lacks"). A required gate
 // named `command.<name>` runs the project's check `<name>`
 // (`project.commands.<name>`, ADR-066) in the unit's worktree and records
 // one evidence record for the attempt's commit, with the check's own
@@ -11,13 +11,14 @@
 // failure of the machine rather than of the change.
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { EvidenceRecord } from "../types/generated/evidence-record.ts";
 import { stepsScript, type CheckNeed, type CheckReport, type CheckStep, type ProjectCheck } from "../config/config-loader.ts";
 import type { TrustedPolicy } from "../certify/policy-ref.ts";
 import { redactText } from "../harness/redaction.ts";
+import { globToRegExp } from "../routing/ticket-class.ts";
 import { terafactoryVersion } from "../runtime/version.ts";
 import { currentEnvironment, environmentFingerprint } from "./binding.ts";
 import { runGate, type GateRunResult } from "./gate.ts";
@@ -27,6 +28,7 @@ import { testReportFrom, type TestReport } from "./test-results.ts";
 import type { ServiceProvider, StartedServices } from "../runtime/runner/services.ts";
 import { parseDiagnostics, type Diagnostic } from "./diagnostics.ts";
 import { COMMAND_GATE_PREFIX, toolsOf } from "../config/checks.ts";
+import { hostVenvDir, inHostVenv } from "./host-python.ts";
 import { toolchainMismatch } from "./toolchain-mismatch.ts";
 export { COMMAND_GATE_PREFIX };
 // Output kept per gate: enough for a failing test report, bounded so a chatty build cannot fill the disk.
@@ -46,7 +48,7 @@ const NARROW_FILES_MAX = 200;
 const NARROW_STEP = "narrow";
 /** The record summary reason for a check whose declared need does not answer. */
 export const ENVIRONMENT_UNAVAILABLE = "environment_unavailable";
-const REPORT_MEDIA_TYPE: Readonly<Record<string, string>> = { "junit-xml": "application/xml", tap: "text/plain; charset=utf-8", "json-test-reporter": "application/json" };
+const REPORT_MEDIA_TYPE: Readonly<Record<string, string>> = { "junit-xml": "application/xml", tap: "text/plain; charset=utf-8", "go-test": "text/plain; charset=utf-8", "json-test-reporter": "application/json" };
 
 export interface CommandGateOptions {
   readonly store: EvidenceStore;
@@ -95,7 +97,7 @@ export function commandGateIds(policy: TrustedPolicy): readonly string[] {
 }
 
 /**
- * The pre-checks (design.md §9.2): a CI job the policy requires whose local form setup wrote to
+ * The pre-checks: a CI job the policy requires whose local form setup wrote to
  * `project.commands` under the job's name, as `command.<name>` gate ids. CI's own run certifies; the attempt runs
  * the local form before anything is pushed, so what CI would fail on comes back to the agent without a round trip.
  */
@@ -161,14 +163,15 @@ async function runEach(opts: CommandGateOptions): Promise<readonly EvidenceRecor
   const records: EvidenceRecord[] = [];
   const required = commandGateIds(opts.policy);
   const ids = [...required, ...(opts.preChecks ? preCheckIds(opts.policy) : [])];
-  const install = passInstall(opts.policy);
-  let installed = false;
+  const installs = passInstalls(opts.policy);
+  const installed = new Set<string>();
   for (const gateId of ids.filter((id) => !opts.only || opts.only.includes(id))) {
     const name = gateId.slice(COMMAND_GATE_PREFIX.length);
     const declared = Object.hasOwn(opts.policy.config.project.commands, name) ? opts.policy.config.project.commands[name] : undefined;
     const narrow = declared && opts.changedFiles ? narrowed(declared, opts.changedFiles) : null;
     const own = narrow ?? declared;
-    const check = own && install && !installed && name !== INSTALL_CHECK ? afterInstall(own, install) : own;
+    const install = installFor(installs, name);
+    const check = own && install && !installed.has(install.name) && name !== INSTALL_CHECK && !installs.has(name) ? afterInstall(own, install.check) : own;
     const command = check?.run ?? "";
     records.push(
       await runGate(
@@ -192,7 +195,7 @@ async function runEach(opts: CommandGateOptions): Promise<readonly EvidenceRecor
       ),
     );
     const steps = records.at(-1)!.summary?.["steps"];
-    if (Array.isArray(steps) && (steps as StepResult[]).some((s) => s.name === INSTALL_CHECK && s.setup && s.outcome === "PASS")) installed = true;
+    if (install && Array.isArray(steps) && (steps as StepResult[]).some((s) => s.name === INSTALL_CHECK && s.setup && s.outcome === "PASS")) installed.add(install.name);
   }
   return records;
 }
@@ -202,11 +205,21 @@ const INSTALL_CHECK = "install";
 // A Node install: its dependencies come from the dependency layer; every other stack's from the pass's install.
 const NODE_INSTALL = /\b(npm|pnpm|yarn|bun|corepack)\b/;
 
-/** The project's declared install, unless it installs Node dependencies; null when there is none. */
-function passInstall(policy: TrustedPolicy): ProjectCheck | null {
-  const commands = policy.config.project.commands;
-  const install = Object.hasOwn(commands, INSTALL_CHECK) ? commands[INSTALL_CHECK]! : null;
-  return install && install.run.trim() !== "" && !NODE_INSTALL.test(install.run) ? install : null;
+/**
+ * The project's declared installs by check name: `install`, and a monorepo's `<workspace>_install`, each used by the
+ * checks of its own workspace. A Node install is left out where a dependency layer provides it, which the local runner has not.
+ */
+function passInstalls(policy: TrustedPolicy): ReadonlyMap<string, ProjectCheck> {
+  const layered = policy.config.factory.runner !== "local";
+  return new Map(Object.entries(policy.config.project.commands).filter(([name, check]) =>
+    (name === INSTALL_CHECK || name.endsWith(`_${INSTALL_CHECK}`)) && check.run.trim() !== "" && !(layered && NODE_INSTALL.test(check.run))));
+}
+
+/** The install a check runs after: the one whose workspace prefix its name starts with, the longest first. */
+function installFor(installs: ReadonlyMap<string, ProjectCheck>, name: string): { readonly name: string; readonly check: ProjectCheck } | null {
+  const best = [...installs.entries()].map(([key, check]) => ({ name: key, check, prefix: key.slice(0, key.length - INSTALL_CHECK.length) }))
+    .filter((i) => name.startsWith(i.prefix)).sort((a, b) => b.prefix.length - a.prefix.length)[0];
+  return best ?? null;
 }
 
 /**
@@ -246,6 +259,37 @@ function reportPath(opts: CommandGateOptions, check: CheckReport | undefined): s
   const full = resolve(opts.worktree, check.path);
   const rel = relative(realpathSync(opts.worktree), resolve(realpathSync(opts.worktree), check.path));
   return rel.startsWith("..") || isAbsolute(rel) ? null : full;
+}
+
+// A build with a report per test class (Maven's surefire, Gradle) writes thousands of files; a few more than any real project's.
+const MAX_REPORT_FILES = 5_000;
+// Dependency and VCS folders never hold the check's own report, and walking them would dominate a glob's cost.
+const REPORT_WALK_SKIP: ReadonlySet<string> = new Set([".git", "node_modules"]);
+
+// Reports of a whole build together; as large as any real project's, bounded for the evidence store.
+const MAX_REPORT_BYTES = 16 * 1024 * 1024;
+const isGlob = (path: string): boolean => /[*?{]/.test(path);
+
+/** The files a report path names: the one file, or every file a glob (`*`, `**`) matches under the worktree. */
+function reportFiles(opts: CommandGateOptions, check: CheckReport | undefined): string[] {
+  if (!check) return [];
+  if (!isGlob(check.path)) {
+    const one = reportPath(opts, check);
+    return one ? [one] : [];
+  }
+  const root = realpathSync(opts.worktree);
+  const pattern = globToRegExp(check.path.replace(/^\.\//, ""));
+  const out: string[] = [];
+  const walk = (dir: string, rel: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (out.length >= MAX_REPORT_FILES || REPORT_WALK_SKIP.has(entry.name)) continue;
+      const entryRel = rel === "" ? entry.name : `${rel}/${entry.name}`;
+      if (entry.isDirectory()) walk(join(dir, entry.name), entryRel);
+      else if (entry.isFile() && pattern.test(entryRel)) out.push(join(dir, entry.name));
+    }
+  };
+  walk(root, "");
+  return out.sort();
 }
 
 /** A shell line that opens a TCP connection to the need, in sh or bash; exits PROBE_UNAVAILABLE_EXIT when it has no way to. Host and port are schema-checked. */
@@ -346,17 +390,17 @@ async function executeWith(opts: CommandGateOptions, check: ProjectCheck, checkR
     const why = services && services.failed.length > 0 ? `; ${services.failed.map((f) => f.detail).join("; ")}` : "";
     return { outcome: "INCONCLUSIVE", summary: { reason: ENVIRONMENT_UNAVAILABLE, detail: `not reachable before the check ran: ${needsText(missing)}${why}`, unmet: missing.map(needRef), ...startedServices } };
   }
-  const report = reportPath(opts, checkReport);
   // A report left by an earlier run must never stand in for this one.
-  if (report) rmSync(report, { force: true });
+  for (const stale of reportFiles(opts, checkReport)) rmSync(stale, { force: true });
   const run = await runCheck(check, opts.worktree, opts.timeoutMs, opts.env ?? process.env, opts.exec, services ? (e) => services.env(e) : undefined);
   const output = redactText(run.output);
   const digest = opts.store.putBlob(output);
   const artifacts: { kind: "log" | "report"; uri: string; digest: string; media_type: string }[] = [{ kind: "log", uri: `blob:${digest}`, digest, media_type: LOG_MEDIA_TYPE }];
   let tests: TestReport | undefined;
-  if (report && checkReport) {
+  if (checkReport && (isGlob(checkReport.path) || reportPath(opts, checkReport) !== null)) {
     const format = checkReport.format;
-    const text = existsSync(report) && statSync(report).size <= MAX_OUTPUT_BYTES ? redactText(readFileSync(report, "utf8")) : null;
+    const files = reportFiles(opts, checkReport).filter((f) => existsSync(f) && statSync(f).size <= MAX_OUTPUT_BYTES);
+    const text = files.length > 0 ? redactText(files.map((f) => readFileSync(f, "utf8")).join("\n").slice(0, MAX_REPORT_BYTES)) : null;
     if (text !== null) {
       const reportDigest = opts.store.putBlob(text);
       artifacts.push({ kind: "report", uri: `blob:${reportDigest}`, digest: reportDigest, media_type: REPORT_MEDIA_TYPE[format] ?? LOG_MEDIA_TYPE });
@@ -400,8 +444,10 @@ export async function runCheck(check: ProjectCheck, worktree: string, timeoutMs:
   const withCheckEnv = pointAt({ ...env, ...(check.env ?? {}) });
   // Its CI environment and the secrets it declares reach it in a sandbox too; nothing else of this process's environment does.
   const names = [...new Set([...Object.keys(check.env ?? {}), ...(check.secrets ?? [])])];
-  if (check.steps) return runSteps(check.steps, worktree, timeoutMs, withCheckEnv, exec, names);
-  return { ...(await exec(check.run, worktree, timeoutMs, withCheckEnv, undefined, undefined, names)), steps: undefined, setupFailed: undefined };
+  // On this machine the project's Python goes into a virtual environment, never the machine's own.
+  const prepared: (script: string) => string = exec === runShell ? (script) => inHostVenv(script, hostVenvDir(worktree)) : (script) => script;
+  if (check.steps) return runSteps(check.steps, worktree, timeoutMs, withCheckEnv, exec, names, prepared);
+  return { ...(await exec(prepared(check.run), worktree, timeoutMs, withCheckEnv, undefined, undefined, names)), steps: undefined, setupFailed: undefined };
 }
 
 // Diagnostics kept in a record's summary: enough to compare, bounded for the evidence store.
@@ -427,7 +473,7 @@ export interface StepResult {
  * one failed, except that a setup step that fails, or running out of time,
  * leaves the rest NOT_RUN. The check's exit is the first failing step's.
  */
-async function runSteps(steps: readonly CheckStep[], worktree: string, timeoutMs: number, env: NodeJS.ProcessEnv, exec: GateExec, names: readonly string[]): Promise<CheckRun> {
+async function runSteps(steps: readonly CheckStep[], worktree: string, timeoutMs: number, env: NodeJS.ProcessEnv, exec: GateExec, names: readonly string[], prepared: (script: string) => string): Promise<CheckRun> {
   const deadline = Date.now() + timeoutMs;
   const results: StepResult[] = [];
   const outputs: string[] = [];
@@ -442,7 +488,7 @@ async function runSteps(steps: readonly CheckStep[], worktree: string, timeoutMs
       continue;
     }
     // As the CI runs a step (bash -e): its first failing line fails it.
-    const r = await exec(`set -e\n${step.run}`, step.dir ? resolve(worktree, step.dir) : worktree, left, env, undefined, undefined, names);
+    const r = await exec(`set -e\n${prepared(step.run)}`, step.dir ? resolve(worktree, step.dir) : worktree, left, env, undefined, undefined, names);
     outputs.push(`### ${step.name}\n${r.output}`);
     stepOutputs[step.name] = r.output;
     const outcome = r.timedOut || r.exitCode === null ? "INCONCLUSIVE" : r.exitCode === 0 ? "PASS" : "FAIL";

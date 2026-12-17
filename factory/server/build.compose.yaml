@@ -1,13 +1,11 @@
-# The server image's three builds: one file, read by
-# `docker compose build` locally and by `docker buildx bake` in CI, so both
-# build the same targets from the same context. Build-only: the stacks run
-# from factory/platform/compose.yaml.
+# The Team Server image's builds: one file, read by `docker compose build`,
+# so a build is the same on every machine.
 #
+#   npm run image:build            # builds the app target as terafactory-server:local
+#
+# or by hand:
 #   scripts/image-context.sh <ctx>
 #   TERA_IMAGE_CONTEXT=<ctx> docker compose -f factory/server/build.compose.yaml build [base|app|dev]
-#
-# qa and prod are not builds of their own: they are tags on the app digest
-# QA ran, in the host's registry (docs/platform-runbook.md §9).
 name: terafactory-build
 
 x-build: &build

@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, ADR-070, design.md §9.12): two of the inspector's
+// (FR-INSPECT-01, ADR-070): two of the inspector's
 // rules that no change can satisfy together — an absent rule forbidding text
 // a present rule requires, in a file both apply to — are named in one more
 // turn, then fail the inspection rules_conflict; they never reach a builder.

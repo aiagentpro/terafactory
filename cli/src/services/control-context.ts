@@ -1,4 +1,4 @@
-// Where the closed action set reads the world from (design.md §8.5): the
+// Where the closed action set reads the world from: the
 // project's config, WORKFLOW.md, its tracker and doctor. Shared by the
 // floor's action routes and the CLI's stop, recover and add commands.
 
@@ -34,7 +34,7 @@ import { draftChecks } from "./checks-draft.ts";
 import { floorBootstrap, type BootstrapQueue } from "./bootstrap-control.ts";
 import type { TrackerTarget } from "../bootstrap/recommend.ts";
 import { commitPolicy } from "./config-commit.ts";
-import { baseRevision, draftNarrative, narrativeFromAnswer, writeNarrative } from "./narrative.ts";
+import { baseRevision, draftNarrative, NARRATIVE_FILE, narrativeFromAnswer, writeNarrative } from "./narrative.ts";
 import { findGuidance, hasNoCode, mapRepository } from "./repo-survey.ts";
 import { askReadOnly, readOnlySession, type ReadOnlyAgent } from "./agent-draft.ts";
 import { runDoctor } from "../cli/doctor.ts";
@@ -63,7 +63,7 @@ import { awaitingApproval, awaitingSignOff, signControlNow, signedBy } from "./s
 import { approveDraftedCriteria } from "./approve-criteria.ts";
 
 /**
- * The closed action set's view of the world (design.md §8.5). Config and
+ * The closed action set's view of the world. Config and
  * WORKFLOW.md are re-read on every check, so a policy changed while the
  * floor runs is seen by the next recovery. Undefined without WORKFLOW.md:
  * the floor still shows the line but offers no controls.
@@ -278,7 +278,7 @@ export function floorControls(consumerRoot: string, config: LoadedConfig): Floor
 }
 
 /**
- * The project facts the floor's shell and policy view read (design.md
+ * The project facts the floor's shell and policy view read (
  * §13.7): name, default branch, trackers, the WORKFLOW.md digest and the
  * factory policy, each re-read on every call so an edit shows on the next
  * request.
@@ -411,7 +411,7 @@ export function floorSettings(consumerRoot: string, org?: { readonly signOffRole
     // The codebase narrative: the agent drafts it read-only from the survey, the guidance and recent history; a person approves it.
     draftNarrative: async () => {
       const agent = existsSync(managedFilePath(consumerRoot, "WORKFLOW.md")) ? await readOnlyAgent(consumerRoot) : undefined;
-      if (!agent) return { ok: false as const, detail: "no agent is chosen to draft it; choose one above, or write the narrative in AGENTS.md by hand" };
+      if (!agent) return { ok: false as const, detail: `no agent is chosen to draft it; choose one above, or write the narrative in ${NARRATIVE_FILE} by hand` };
       const config = await loadConfig(consumerRoot, terafactoryRoot());
       // What a registered extension indexed of the base revision belongs in the narrative.
       const facts = await extensions.setup()?.narrativeFacts?.(consumerRoot, config, config.project.default_base);
@@ -425,7 +425,7 @@ export function floorSettings(consumerRoot: string, org?: { readonly signOffRole
       writeNarrative(consumerRoot, read.narrative, { date: new Date().toISOString().slice(0, 10), base: baseRevision(consumerRoot), by: who.id }, who);
       // On the platform the narrative is kept with the settings and applies now; nothing goes to the repository (ADR-090).
       if (settingsManaged(consumerRoot)) return { committed: false };
-      const committed = commitPolicy(consumerRoot, ["AGENTS.md"], "Approve the codebase narrative (terafactory floor)", who);
+      const committed = commitPolicy(consumerRoot, [NARRATIVE_FILE], "Approve the codebase narrative (terafactory floor)", who);
       return committed ? { committed, published: await publishPolicy(consumerRoot, "approve the codebase narrative", who) } : { committed };
     },
   };

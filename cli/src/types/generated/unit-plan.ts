@@ -79,6 +79,6 @@ export interface AcceptanceCriterion {
   priority: "must" | "should" | "could";
   check: string;
   drafted_by?: "inspector";
-  not_assessed_reason?: "legacy_runtime_unconnected";
+  not_assessed_reason?: "measurement_unavailable";
   check_ref?: string;
 }

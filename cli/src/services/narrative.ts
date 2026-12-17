@@ -1,16 +1,18 @@
 // The codebase narrative: what the repository is, its modules and
 // boundaries, how it runs and is deployed, how its tests are written, and
-// what the current base contains, kept in AGENTS.md between fences. Setup
-// writes a first one from the survey alone; the project's agent drafts a
-// fuller one read-only, for a person to approve on Settings. The builder
-// reads it with AGENTS.md; the inspector is given the survey and its test
+// what the current base contains, kept in terafactory's own file between
+// fences (never in the team's AGENTS.md; one an earlier version wrote there
+// is still read). Setup writes a first one from the survey alone; the
+// project's agent drafts a fuller one read-only, for a person to approve on
+// Settings. The builder reads it with AGENTS.md; the inspector is given the survey and its test
 // conventions; every prompt adds what merged since it was drafted.
 
 import { recordManagedFile, type SettingsActor } from "./settings-history.ts";
 import { extensions } from "../extension/registry.ts";
-import { managedFilePath } from "../config/managed-settings.ts";
+import { managedFilePath, settingsManaged } from "../config/managed-settings.ts";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { detectSecretKinds, redactText } from "../harness/redaction.ts";
 import { loadStationSkill, renderStationSkill, StationSkillError } from "../stations/skill.ts";
@@ -19,6 +21,8 @@ import { extensionSummary, REPOSITORY_FENCE_END, REPOSITORY_FENCE_START, runtime
 
 export const NARRATIVE_FENCE_START = "<!-- terafactive-placeholder -->".replace("terafactive-placeholder", "terafactory:narrative:start");
 export const NARRATIVE_FENCE_END = "<!-- terafactory:narrative:end -->";
+/** Where terafactory keeps an approved narrative in the repository: its own file, committed like the keyring, so a unit's worktree and the inspector's base both have it. */
+export const NARRATIVE_FILE = ".terafactory-narrative.md";
 /** The sections every narrative has, in this order; a draft without one is refused. */
 export const NARRATIVE_HEADINGS = ["### What it is", "### Modules and boundaries", "### How it runs and is deployed", "### Test conventions", "### What the current base contains"] as const;
 // A narrative is a few screens a person can read and approve; longer is a document, not a narrative.
@@ -123,7 +127,7 @@ export async function draftNarrative(consumerRoot: string, deps: NarrativeDraftD
   const asked = await askReadOnly(consumerRoot, "narrative", "draft the codebase narrative", prompt, deps);
   if (!asked.ok) return asked;
   const read = narrativeFromAnswer(asked.answer);
-  if ("problem" in read) return { ok: false, detail: `${deps.agent} answered with ${read.problem}; ask again, or write the narrative in AGENTS.md by hand` };
+  if ("problem" in read) return { ok: false, detail: `${deps.agent} answered with ${read.problem}; ask again, or write the narrative in ${NARRATIVE_FILE} by hand` };
   return { ok: true, narrative: read.narrative, drafted_by: deps.agent };
 }
 
@@ -142,11 +146,18 @@ export function narrativeBlock(body: string, meta: NarrativeMeta): string {
   return `${NARRATIVE_FENCE_START}\n## About this codebase (written ${meta.date}, base ${meta.base}, by ${meta.by})\n\n${body.trim()}\n${NARRATIVE_FENCE_END}`;
 }
 
-/** Puts the narrative into AGENTS.md: replacing an earlier one, after the survey when there is one, else at the end; the init placeholder goes. */
+/**
+ * Keeps the narrative: on the platform a new version of terafactory's notes, recorded; elsewhere
+ * terafactory's own file in the repository, for its caller to commit. The team's AGENTS.md is never written.
+ */
 export function writeNarrative(consumerRoot: string, body: string, meta: NarrativeMeta, who?: SettingsActor): void {
+  const block = narrativeBlock(body, meta);
+  if (!settingsManaged(consumerRoot)) {
+    writeFileSync(join(consumerRoot, NARRATIVE_FILE), `${block}\n`);
+    return;
+  }
   const path = managedFilePath(consumerRoot, "AGENTS.md");
   const existing = (existsSync(path) ? readFileSync(path, "utf8") : "").replace(ARCHITECTURE_PLACEHOLDER, "\n");
-  const block = narrativeBlock(body, meta);
   const start = existing.indexOf(NARRATIVE_FENCE_START);
   const end = existing.indexOf(NARRATIVE_FENCE_END);
   let next: string;
@@ -157,11 +168,23 @@ export function writeNarrative(consumerRoot: string, body: string, meta: Narrati
       ? `${existing.slice(0, survey + REPOSITORY_FENCE_END.length)}\n\n${block}${existing.slice(survey + REPOSITORY_FENCE_END.length)}`
       : `${existing}${existing.endsWith("\n") || existing === "" ? "" : "\n"}\n${block}\n`;
   }
-  // On the platform a new version of terafactory's notes, recorded; elsewhere AGENTS.md, for its caller to commit.
   recordManagedFile(consumerRoot, "AGENTS.md", next, `the codebase narrative, by ${meta.by}`, who);
 }
 
-/** The narrative AGENTS.md holds, or null when it has none. */
+/** terafactory's own narrative file at `root`, or "" when it has none. */
+export function readNarrativeFile(root: string): string {
+  const path = join(root, NARRATIVE_FILE);
+  return existsSync(path) ? readFileSync(path, "utf8") : "";
+}
+
+/** `text` without its fenced narrative, so one the narrative file replaces is not given twice. */
+export function withoutNarrative(text: string): string {
+  const start = text.indexOf(NARRATIVE_FENCE_START);
+  const end = text.indexOf(NARRATIVE_FENCE_END);
+  return start >= 0 && end > start ? `${text.slice(0, start)}${text.slice(end + NARRATIVE_FENCE_END.length)}`.replace(/\n{3,}/g, "\n\n") : text;
+}
+
+/** The narrative `text` holds (terafactory's file, its notes, or an AGENTS.md an earlier version wrote into), or null when it has none. */
 export function readNarrative(agentsMd: string): Narrative | null {
   const start = agentsMd.indexOf(NARRATIVE_FENCE_START);
   const end = agentsMd.indexOf(NARRATIVE_FENCE_END);
@@ -181,12 +204,12 @@ export function narrativeSection(body: string, heading: (typeof NARRATIVE_HEADIN
   return (next < 0 ? rest : rest.slice(0, next)).trim();
 }
 
-/** What the inspector is told of the repository: the survey block and the narrative's test conventions, from AGENTS.md as the base holds it. */
-export function inspectorBrief(agentsMd: string): string {
+/** What the inspector is told of the repository: the survey block and the narrative's test conventions, from AGENTS.md and the narrative file as the base holds them; the file wins. */
+export function inspectorBrief(agentsMd: string, narrativeFile = ""): string {
   const start = agentsMd.indexOf(REPOSITORY_FENCE_START);
   const end = agentsMd.indexOf(REPOSITORY_FENCE_END);
   const survey = start >= 0 && end > start ? agentsMd.slice(start + REPOSITORY_FENCE_START.length, end).split("\n").filter((l) => l.startsWith("- ")).join("\n") : "";
-  const narrative = readNarrative(agentsMd);
+  const narrative = readNarrative(narrativeFile) ?? readNarrative(agentsMd);
   const tests = narrative ? narrativeSection(narrative.body, "### Test conventions") : "";
   const parts = [survey ? `What the repository is, as setup found it:\n${survey}` : "", tests ? `How its tests are written:\n${tests}` : ""].filter((p) => p !== "");
   return parts.length > 0 ? parts.join("\n\n") : "Nothing is recorded of the repository yet: read AGENTS.md and its existing tests.";

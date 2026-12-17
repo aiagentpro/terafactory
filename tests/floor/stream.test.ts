@@ -1,4 +1,4 @@
-// W5-EVT-003 cursor replay and SSE resume. docs/design.md §8.2,
+// W5-EVT-003 cursor replay and SSE resume.
 // §13.1; FR-EVENT-03.
 
 import { describe, it, before, after } from "node:test";

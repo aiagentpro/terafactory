@@ -1,7 +1,7 @@
 // W6-FLOOR-014: Search across the authorized floor. It finds
 // units, commits, agents and records by fragments of their keys or titles,
 // only among what the viewer may read, and never changes anything.
-// docs/design.md §13.7 Controls and Keyboard; FR-FLOOR-03, FR-PERSONA-01.
+//; FR-FLOOR-03, FR-PERSONA-01.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

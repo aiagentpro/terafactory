@@ -1,8 +1,8 @@
 # Result shape returned by HarnessClient.run() / .resume(). Frozen
-# contract (W1-CONTRACT-005). Design: docs/design.md §11.1, §16.9;
+# contract (W1-CONTRACT-005).
 # interface: cli/src/harness/CONTRACT.md.
 #
-# Implementation-defined (docs/symphony-conformance.md): design.md §16.9
+# Implementation-defined (docs/symphony-conformance.md):
 # lists `cost` and `tokens` as two separate result fields with no further
 # shape given for either; this schema collapses them into the one `cost`
 # object already used by the `attempt.finished` event payload

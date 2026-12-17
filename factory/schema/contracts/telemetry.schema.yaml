@@ -1,5 +1,5 @@
 # The opt-in aggregate telemetry export (`telemetry.share: true`).
-# Frozen contract (W1-CONTRACT-012). Design: docs/design.md §11.8.
+# Frozen contract (W1-CONTRACT-012).
 # Outcome statistics keyed by ticket class and agent only — never
 # code, prompts, transcripts, repository names or any other
 # identifier. additionalProperties: false at every level is the

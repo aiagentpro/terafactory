@@ -93,7 +93,7 @@ export interface TerafactoryProjectProfile {
               [k: string]: string;
             };
             report?: {
-              format: "junit-xml" | "tap" | "json-test-reporter";
+              format: "junit-xml" | "tap" | "json-test-reporter" | "go-test";
               path: string;
             };
             narrow?: string;
@@ -290,7 +290,7 @@ export interface TerafactoryProjectProfile {
           dir?: string;
           timeout_s?: number;
           report?: {
-            format: "junit-xml" | "tap" | "json-test-reporter";
+            format: "junit-xml" | "tap" | "json-test-reporter" | "go-test";
             path: string;
           };
         };
@@ -356,7 +356,7 @@ export interface TerafactoryProjectProfile {
       [k: string]: {
         artifact: string;
         file: string;
-        format: "junit-xml" | "tap" | "json-test-reporter";
+        format: "junit-xml" | "tap" | "json-test-reporter" | "go-test";
       };
     };
     review?: {

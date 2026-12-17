@@ -1,5 +1,5 @@
 // Unit and run state machines (W3-CORE-001, FR-RUN-01).
-// Design: docs/design.md §7.3 (unit), §7.1/§7.5 (run).
+// (unit), §7.1/§7.5 (run).
 //
 // The state file is a projection of events, never the other way round
 // (§7.3 invariants) — callers apply a transition, then persist the
@@ -91,7 +91,7 @@ export function canTransitionUnit(from: UnitState, to: UnitState): boolean {
  */
 export function transitionUnit(from: UnitState, to: UnitState, writer: Writer): UnitState {
   if (!canTransitionUnit(from, to)) {
-    throw new InvalidTransitionError(from, to, `no such edge in the frozen unit state machine (design.md §7.3)`);
+    throw new InvalidTransitionError(from, to, `no such edge in the frozen unit state machine`);
   }
   const allowed = GUARDED_EDGES[edgeKey(from, to)];
   if (allowed && !allowed.includes(writer.component)) {

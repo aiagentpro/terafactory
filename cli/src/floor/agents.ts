@@ -1,4 +1,4 @@
-// The Agents view's data (FR-ROUTE-01/02, design.md §13.7): the
+// The Agents view's data (FR-ROUTE-01/02): the
 // outcome telemetry routing reads, which agent routing prefers per
 // kind of work now, cost per certified change by day with the day harness:
 // auto was first used, and the routing decisions the viewer may see. One

@@ -6,7 +6,7 @@
  */
 
 /**
- * One unit of work: a story, a spec unit, or a revision under verification. Projected from events (docs/design.md §8.4); this schema is the shape of that projection, not a mutable record.
+ * One unit of work: a story, a spec unit, or a revision under verification. Projected from events; this schema is the shape of that projection, not a mutable record.
  *
  */
 export interface Unit {

@@ -1,4 +1,4 @@
-// (FR-RUNNER-01..02, design.md §11.7): the GitHub Actions runner,
+// (FR-RUNNER-01..02): the GitHub Actions runner,
 // end to end through the loop with a `gh` that plays Actions faithfully
 // (tests/runtime/fake-gh.mjs runs the workflow's steps in a fresh clone of the
 // pushed branch, with the real `terafactory session`). The agent's change

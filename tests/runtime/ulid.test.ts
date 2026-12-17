@@ -1,4 +1,4 @@
-// ULID ids for evidence and certificates (design.md §9.2, §9.5).
+// ULID ids for evidence and certificates.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

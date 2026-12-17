@@ -1,4 +1,4 @@
-// The run registry (W3-CORE-008, design.md §7.5). Ties the event log,
+// The run registry (W3-CORE-008). Ties the event log,
 // the unit/run state machine, and atomic projection writes together:
 // every mutation is (1) validated against the frozen state machine,
 // (2) appended to events.jsonl, (3) folded into run.yaml/units/*.yaml
@@ -137,7 +137,7 @@ export function eventsPath(runDir: string): string {
   return join(runDir, "events.jsonl");
 }
 /**
- * The factory index (design.md §8.2): `.terafactory/runtime/events.jsonl`
+ * The factory index: `.terafactory/runtime/events.jsonl`
  * receives only run.created and run.terminal, so the floor lists runs
  * without opening every run directory. Null when `runDir` is not under a
  * `runs/` directory (tests and ad-hoc registries have no index).
@@ -283,7 +283,7 @@ export class RunRegistry {
   }
 
   /**
-   * Halts a unit with a typed HALT (design.md §8.3 unit.halted): the state
+   * Halts a unit with a typed HALT (unit.halted): the state
    * change and the code, gate, loop count and the recovery the guardrails
    * name for it, under one lock hold so no reader sees one without the other.
    */
@@ -318,7 +318,7 @@ export class RunRegistry {
     });
   }
 
-  /** Records one harness attempt's outcome (design.md §11.1 step 5) — folds into `attempts_count` via foldUnits. */
+  /** Records one harness attempt's outcome — folds into `attempts_count` via foldUnits. */
   recordAttempt(
     unitId: string,
     attempt: { exitCode: number | null; terminalState: string; cost?: { tokensIn: number; tokensOut: number; usd: number; usdReported?: boolean; usdSource?: UsdSource }; filesWritten?: readonly string[]; durationMs?: number },

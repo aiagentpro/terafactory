@@ -5,12 +5,12 @@ type: object
 additionalProperties: false
 required: [source_key]
 properties:
-  # '<kind>:<external id>' (design.md §7.2, FR-INTAKE-01).
+  # '<kind>:<external id>' (FR-INTAKE-01).
   source_key: { type: string, pattern: "^(tracker|spec|brief|event):.+$" }
   # The delivery that created the run (webhook delivery id, poll tick), when known.
   delivery_id: { type: string, minLength: 1 }
   # Additive (W7-AUTH-005): the title, redacted, and who asked for and is assigned the work,
-  # as the tracker names them (or the floor identity that added it); membership maps them (design.md §13.3).
+  # as the tracker names them (or the floor identity that added it); membership maps them.
   title: { type: string, minLength: 1 }
   # Additive (FR-FLOOR-01): the ticket's link in its tracker, when the tracker reports one.
   url: { type: string, pattern: "^https?://" }

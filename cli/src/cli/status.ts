@@ -1,11 +1,14 @@
 // `terafactory status` — report the factory's runtime state from
 // .terafactory/runtime/ without any model involvement. The floor section
-// is the read model's projection (design.md §8.4), the same fold the board,
+// is the read model's projection, the same fold the board,
 // API and export use; the halt log section reads the chained halt entries.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
+import { terafactoryRoot } from "../adapters/loader.ts";
+import { noProjectChecks } from "../config/checks.ts";
+import { loadConfig } from "../config/config-loader.ts";
 import { haltLogDir } from "../runtime/runtime-state.ts";
 import { projectFactoryState } from "../readmodel/project.ts";
 import { loadFactoryEvents } from "../readmodel/load.ts";
@@ -75,8 +78,20 @@ function formatFloor(floor: FactoryState): string[] {
   return lines;
 }
 
-export function formatStatus(result: StatusResult): string {
+/** The notice `status` adds for a project that requires no check of its own; null when its config cannot be read, which doctor reports. */
+export async function checksNotice(consumerRoot: string): Promise<string | null> {
+  try {
+    const notice = noProjectChecks(await loadConfig(consumerRoot, terafactoryRoot()));
+    return notice ? `Checks: ${notice.line}\n  To fix: ${notice.fix}\n` : null;
+  } catch {
+    // An unreadable config is doctor's to report; status still shows the floor.
+    return null;
+  }
+}
+
+export function formatStatus(result: StatusResult, notice: string | null = null): string {
   const lines: string[] = [...formatFloor(result.floor)];
+  if (notice) lines.push(notice);
   if (result.recentHalts.length === 0) {
     lines.push("Recent halts: (none)");
   } else {

@@ -1,4 +1,4 @@
-// A routing candidate (AC5, design.md §11.8): an agent, or an agent
+// A routing candidate (AC5): an agent, or an agent
 // with the model and reasoning effort it builds with, written
 // `claude-code@sonnet`, `codex:medium` or `codex@gpt-5.5:medium`. Routing
 // keeps each pair's record apart, keyed by the model and effort a unit was

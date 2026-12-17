@@ -1,6 +1,5 @@
 # JSON Schema for a Unit — the card on the floor, one story/spec-unit/
 # revision moving through the loop. Frozen contract (W1-CONTRACT-001).
-# Design: docs/design.md §7.1 (entities), §7.3 (state machine).
 #
 # Migration history: v1 — initial schema.
 $schema: https://json-schema.org/draft/2020-12/schema
@@ -8,7 +7,7 @@ $id: https://terafactory.dev/schema/contracts/unit.schema.yaml
 title: Unit
 description: >
   One unit of work: a story, a spec unit, or a revision under
-  verification. Projected from events (docs/design.md §8.4); this
+  verification. Projected from events; this
   schema is the shape of that projection, not a mutable record.
 type: object
 additionalProperties: false

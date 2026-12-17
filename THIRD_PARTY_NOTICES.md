@@ -3,11 +3,11 @@
 terafactory is proprietary software (see `LICENSE`). It installs the
 third-party packages below, each under its own licence, which applies to
 that package only. The floor's browser assets carry their own notices in
-`factory/floor/assets/THIRD_PARTY_NOTICES.txt`.
+`factory/floor/assets/THIRD_PARTY_NOTICES.txt` (the Geist and JetBrains Mono fonts, SIL OFL 1.1).
 
-Generated from `package-lock.json` by `npm run notices`; 77 packages, of which 26 are esbuild's per-platform binaries.
+Generated from `package-lock.json` by `npm run notices`; 74 packages, of which 26 are esbuild's per-platform binaries.
 
-## @swc/helpers@0.5.23
+## @swc/helpers@0.5.24
 
 Licence: Apache-2.0
 
@@ -456,11 +456,11 @@ Licence: MIT
 MIT (licence file not found in the installed package)
 ```
 
-## esbuild@0.27.7
+## esbuild@0.28.2
 
 Licence: MIT
 
-Also covers its per-platform binaries, one of which installs on each machine: @esbuild/aix-ppc64@0.27.7, @esbuild/android-arm@0.27.7, @esbuild/android-arm64@0.27.7, @esbuild/android-x64@0.27.7, @esbuild/darwin-arm64@0.27.7, @esbuild/darwin-x64@0.27.7, @esbuild/freebsd-arm64@0.27.7, @esbuild/freebsd-x64@0.27.7, @esbuild/linux-arm@0.27.7, @esbuild/linux-arm64@0.27.7, @esbuild/linux-ia32@0.27.7, @esbuild/linux-loong64@0.27.7, @esbuild/linux-mips64el@0.27.7, @esbuild/linux-ppc64@0.27.7, @esbuild/linux-riscv64@0.27.7, @esbuild/linux-s390x@0.27.7, @esbuild/linux-x64@0.27.7, @esbuild/netbsd-arm64@0.27.7, @esbuild/netbsd-x64@0.27.7, @esbuild/openbsd-arm64@0.27.7, @esbuild/openbsd-x64@0.27.7, @esbuild/openharmony-arm64@0.27.7, @esbuild/sunos-x64@0.27.7, @esbuild/win32-arm64@0.27.7, @esbuild/win32-ia32@0.27.7, @esbuild/win32-x64@0.27.7.
+Also covers its per-platform binaries, one of which installs on each machine: @esbuild/aix-ppc64@0.28.2, @esbuild/android-arm@0.28.2, @esbuild/android-arm64@0.28.2, @esbuild/android-x64@0.28.2, @esbuild/darwin-arm64@0.28.2, @esbuild/darwin-x64@0.28.2, @esbuild/freebsd-arm64@0.28.2, @esbuild/freebsd-x64@0.28.2, @esbuild/linux-arm@0.28.2, @esbuild/linux-arm64@0.28.2, @esbuild/linux-ia32@0.28.2, @esbuild/linux-loong64@0.28.2, @esbuild/linux-mips64el@0.28.2, @esbuild/linux-ppc64@0.28.2, @esbuild/linux-riscv64@0.28.2, @esbuild/linux-s390x@0.28.2, @esbuild/linux-x64@0.28.2, @esbuild/netbsd-arm64@0.28.2, @esbuild/netbsd-x64@0.28.2, @esbuild/openbsd-arm64@0.28.2, @esbuild/openbsd-x64@0.28.2, @esbuild/openharmony-arm64@0.28.2, @esbuild/sunos-x64@0.28.2, @esbuild/win32-arm64@0.28.2, @esbuild/win32-ia32@0.28.2, @esbuild/win32-x64@0.28.2.
 
 ```
 MIT License
@@ -514,7 +514,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## fast-uri@3.1.8
+## fast-uri@3.1.9
 
 Licence: BSD-3-Clause
 
@@ -586,34 +586,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-```
-
-## get-tsconfig@4.14.0
-
-Licence: MIT
-
-```
-MIT License
-
-Copyright (c) Hiroki Osame <hiroki.osame@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 ```
 
 ## jose@6.2.12
@@ -1227,34 +1199,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## resolve-pkg-maps@1.0.0
-
-Licence: MIT
-
-```
-MIT License
-
-Copyright (c) Hiroki Osame <hiroki.osame@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
 ## restructure@3.0.2
 
 Licence: MIT
@@ -1331,26 +1275,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## tslib@2.8.1
-
-Licence: 0BSD
-
-```
-Copyright (c) Microsoft Corporation.
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
-AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
-OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THIS SOFTWARE.
-```
-
-## tsx@4.21.0
+## tsx@4.23.16
 
 Licence: MIT
 

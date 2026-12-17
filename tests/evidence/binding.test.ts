@@ -1,4 +1,4 @@
-// W2-CERT-002, FR-VERIFY-02, design.md §9.2 — evidence bound to
+// W2-CERT-002, FR-VERIFY-02 — evidence bound to
 // the full producer context; mutating any bound field invalidates it.
 
 import { describe, it } from "node:test";
@@ -165,7 +165,7 @@ describe("digestInputs", () => {
   });
 });
 
-describe("reuseMismatches — design.md §9.2 reuse rule", () => {
+describe("reuseMismatches —", () => {
   const record: EvidenceRecord = {
     ...draft({ finished_at: "2026-09-25T10:00:00.000Z", freshness_ttl_s: 3600 }),
     schema_version: 1,

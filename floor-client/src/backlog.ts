@@ -112,7 +112,7 @@ export function groupsOffered(tickets: readonly AvailableTicket[]): readonly Bac
   return (["work", "epic", "sprint", "type", "none"] as const).filter((g) => g === "none" || tickets.some((t) => (g === "work" ? t.work : g === "epic" ? t.epic : g === "sprint" ? t.sprint : t.type) !== undefined));
 }
 
-/** The grouping a backlog opens with when its URL names none: by modernisation work where the factory raised any (ADR-104 §6), else by epic. */
+/** The grouping a backlog opens with when its URL names none: by the factory's own work where it raised any (ADR-104 §6), else by epic. */
 export const openingGroup = (offered: readonly BacklogGroup[]): BacklogGroup => (offered.includes("work") ? "work" : DEFAULT_QUERY.group);
 
 export interface BacklogGroupView {

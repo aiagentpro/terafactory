@@ -1,6 +1,6 @@
 // (W6-FLOOR-004): the floor shows only the closed action set, only
 // to roles that may use it, and pauses it while the feed is not live.
-// docs/design.md §8.5, §13.7; FR-FLOOR-04 (today's control set; ADR-063 lets stories add more).
+// FR-FLOOR-04 (today's control set; ADR-063 lets stories add more).
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";
@@ -69,7 +69,7 @@ describe("floor controls", () => {
 
   it("offers Add work on a networked tracker too, which creates the issue there, and says how else work enters (KT-201)", () => {
     const html = renderToString(<FloorView feed={{ kind: "live", view: state, receivedAt: 0 }} me={{ ...OPERATOR, work_entry: "tracker" }} />);
-    assert.match(html, /Add work here to create it in your tracker, drag a ticket from Backlog onto Planned, or assign it to terafactory in your tracker\./);
+    assert.match(html, /Add work here to create it in your tracker, drag a ticket from Backlog onto Planned, or assign it to Terafactory in your tracker\./);
     assert.ok(buttons(html).includes("Add work"));
   });
 

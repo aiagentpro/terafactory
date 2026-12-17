@@ -1,4 +1,4 @@
-// The customer keeps its own proof (SaaS PRD §7.3, ADR-080 D4):
+// The customer keeps its own proof (ADR-080 D4):
 // each certificate, its in-toto statement, the evidence records it names,
 // its control attestations and the unit's provenance records are committed
 // to a branch of their own in the customer's repository (factory.

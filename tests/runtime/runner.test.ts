@@ -1,4 +1,4 @@
-// (FR-RUNNER-01, ADR-057, design.md §11.7, cli/src/runtime/runner/
+// (FR-RUNNER-01, ADR-057, cli/src/runtime/runner/
 // CONTRACT.md): the local runner. Each unit's session runs in its own
 // worktree on its own branch; the workspace is destroyed when the unit's pass
 // ends, on every path, unless policy retains a halted one; a unit a recovery

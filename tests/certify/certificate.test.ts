@@ -1,4 +1,4 @@
-// W2-CERT-008, FR-CERT-03, design.md §9.5 — canonical,
+// W2-CERT-008, FR-CERT-03 — canonical,
 // reproducible certificate and in-toto statement.
 
 import { describe, it } from "node:test";

@@ -1,18 +1,23 @@
 {
   "name": "@terafactory/terafactory",
   "version": "0.1.0-alpha.4",
-  "description": "Autonomous software factory you run yourself — installs into any repo via npx; plans, builds with your coding agents, verifies against typed gates, certifies with evidence, releases under policy.",
+  "description": "An autonomous software factory you run yourself: drives your coding agent on tickets and certifies each change with evidence, a signed certificate and an audit trail.",
   "keywords": [
-    "ai",
-    "agents",
-    "automation",
-    "autonomous",
-    "bmad",
-    "cli",
-    "sdlc",
-    "workflow"
+    "ai-agents",
+    "coding-agents",
+    "autonomous-software-factory",
+    "software-supply-chain",
+    "provenance",
+    "in-toto",
+    "agent-orchestration",
+    "claude-code",
+    "codex",
+    "symphony",
+    "developer-tools",
+    "ci-cd"
   ],
-  "homepage": "https://github.com/aiagentpro/terafactory",
+  "homepage": "https://github.com/aiagentpro/terafactory#readme",
+  "author": "aiagentpro",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aiagentpro/terafactory.git"
@@ -42,6 +47,7 @@
     "docs/credentials.md",
     "docs/troubleshooting.md",
     "docs/concepts.md",
+    "docs/faq.md",
     "docs/cli-reference.md"
   ],
   "scripts": {
@@ -49,17 +55,20 @@
     "docs:credentials": "node --import tsx scripts/credentials-doc.mjs",
     "bench:routing": "node --import tsx scripts/bench-routing-lift.ts",
     "lint": "eslint cli tests floor-client scripts",
+    "check:links": "node scripts/check-links.mjs",
     "lint:shell": "shellcheck $(find factory/adapters factory/skills -name '*.sh' 2>/dev/null) 2>/dev/null || true",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --import ./tests/support/no-real-agents.ts --test --test-concurrency=1 $(find tests -name '*.test.ts' -o -name '*.test.tsx')",
     "test:integration": "TERA_INTEGRATION=1 node --import tsx --test --test-concurrency=1 $(find tests/integration -name '*.test.ts')",
     "ci": "npm run typecheck && npm run lint && npm test",
     "ci:quick": "bash scripts/quick-ci.sh",
+    "image:build": "bash scripts/build-image.sh",
     "publish:dry-run": "npm pack --dry-run",
     "build:floor:open": "node --import tsx scripts/build-floor.ts",
     "notices": "node --import tsx scripts/third-party-notices.ts",
     "try": "bash scripts/try-local.sh",
-    "try:proof": "bash scripts/check-proof.sh"
+    "try:proof": "bash scripts/check-proof.sh",
+    "demo": "bash scripts/demo.sh"
   },
   "dependencies": {
     "ajv": "^8.17.1",
@@ -74,6 +83,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@types/jsdom": "21.1.7",
     "@types/node": "^22.10.0",
     "@types/pdfkit": "0.17.7",

@@ -11,7 +11,7 @@
 import { spawnSync } from "node:child_process";
 import { mergeAdvice, type MergeRules } from "./merge-rules.ts";
 import { fsView, runtimeLines, runtimeOf } from "./repo-survey.ts";
-import { readNarrative, type NarrativeMeta } from "./narrative.ts";
+import { readNarrative, readNarrativeFile, type NarrativeMeta } from "./narrative.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
 import { join } from "node:path";
@@ -29,6 +29,7 @@ import { cachedCatalogs, notOffered, type AgentCatalog } from "./model-catalog.t
 import { ACP_AGENTS } from "../harness/acp-client.ts";
 import { agentCommand } from "../loop/orchestrator.ts";
 import { loadWorkflow, type WorkflowDefinition } from "../loop/workflow.ts";
+import { noProjectChecks } from "../config/checks.ts";
 import { detectChecks, type DetectedChecks, coveredByRequiredJob } from "./detect-checks.ts";
 import { NARROW_FILES } from "../evidence/command-gate.ts";
 import { canSavePolicy, commitPolicy, ConfigCommitError, defaultBase, type ConfigChangeActor } from "./config-commit.ts";
@@ -183,6 +184,8 @@ export interface SettingsView {
   readonly inspector_runners: readonly { readonly stack: string; readonly dir: string; readonly runner: string | null; readonly run: string | null }[];
   readonly inspector_runners_source: "repository" | "declared";
   readonly runners: readonly { readonly runner: RunnerKind; readonly ready: boolean }[];
+  /** Said when the project requires no check of its own: what a certificate then proves and how to change it; absent otherwise. */
+  readonly no_project_checks?: { readonly line: string; readonly fix: string };
   /** Checks this repository's CI or package.json shows that the config has no check of that name for; the page offers to add each. */
   readonly suggested_checks: readonly SettingsCheck[];
   /** Suggested checks whose CI job is already a required gate, by check name with that gate: added as pre-checks, not required. */
@@ -191,7 +194,7 @@ export interface SettingsView {
   readonly suggested_from: string | null;
   /** The default branch's merge rules as the host states them, and what they mean for the merging switch; null when the host was not asked. */
   readonly merge_rules: MergeRules | null;
-  /** The codebase narrative AGENTS.md holds: when, which base and who wrote it; null when none. */
+  /** The codebase narrative terafactory keeps (its own file, else one an earlier version wrote into AGENTS.md): when, which base and who wrote it; null when none. */
   readonly narrative: NarrativeMeta | null;
   /** What the repository's own files say about how it runs and what it talks to, one line each. */
   readonly repository_facts: readonly string[];
@@ -292,10 +295,15 @@ export interface SettingsDeps {
  * saved; the fix names Connections, never a terminal nobody can reach.
  */
 export function agentReadinessHere(consumerRoot: string, agent: string, env: NodeJS.ProcessEnv = process.env, probes: { readonly installed?: typeof agentInstalled; readonly signedIn?: typeof agentReadiness } = {}): AgentReadiness {
-  if (!onServer(env)) return (probes.signedIn ?? agentReadiness)(agent);
+  if (!onServer(env)) {
+    const own = probes.signedIn ? probes.signedIn(agent) : agentReadiness(agent, undefined, undefined, env);
+    if (own.ready || !own.installed || readCredentials(consumerRoot, env).credentials[agent] === undefined) return own;
+    // A credential saved on Connections is what a session runs on, signed in or not.
+    return { agent, installed: true, ...(own.version ? { version: own.version } : {}), signedIn: false, credential: "saved", ready: true, runs_on: "the credential saved on Connections" };
+  }
   const found = (probes.installed ?? agentInstalled)(agent);
   if (!found?.installed) return { agent, installed: false, ready: false, fix: `${agent} is not in this server's image; whoever runs the server adds it` };
-  const saved = readCredentials(consumerRoot).credentials[agent] !== undefined;
+  const saved = readCredentials(consumerRoot, env).credentials[agent] !== undefined;
   const refusal = teamCredentialRefusal(agent, saved, { ...env, TERA_SERVER_DATA: env["TERA_SERVER_DATA"] ?? consumerRoot });
   const version = found.version ? { version: found.version } : {};
   if (refusal) return { agent, installed: true, ...version, credential: "missing", ready: false, fix: `Set ${agent} up on the Agents page with its API key or cloud account` };
@@ -386,7 +394,7 @@ function refuseSecurity(c: SecurityChoice): void {
 }
 
 /** The per-test report formats a check can declare. */
-export const REPORT_FORMATS: readonly CheckReport["format"][] = ["junit-xml", "tap", "json-test-reporter"];
+export const REPORT_FORMATS: readonly CheckReport["format"][] = ["junit-xml", "tap", "json-test-reporter", "go-test"];
 
 /** The checks this repository's CI or package.json shows (detect-checks.ts) that have no check of that name yet. */
 export function suggestChecks(current: readonly SettingsCheck[], detected: DetectedChecks): SettingsCheck[] {
@@ -437,11 +445,12 @@ export function describeSettings(consumerRoot: string, config: LoadedConfig, dep
     inspector_default: inspectorStation?.implicit === true,
     ...inspectorRunners(consumerRoot, config),
     runners: SETTINGS_RUNNERS.map((r) => ({ runner: r, ready: bin(RUNNER_BIN[r]) })),
+    ...(noProjectChecks(config) ? { no_project_checks: noProjectChecks(config)! } : {}),
     suggested_checks: suggested,
     ...(Object.keys(covered).length > 0 ? { suggested_covered_by: covered } : {}),
     suggested_from: suggested.length > 0 ? detected.source : null,
     merge_rules: deps.mergeRules ?? null,
-    narrative: readNarrative(existsSync(managedFilePath(consumerRoot, "AGENTS.md")) ? readFileSync(managedFilePath(consumerRoot, "AGENTS.md"), "utf8") : "")?.meta ?? null,
+    narrative: (readNarrative(readNarrativeFile(consumerRoot)) ?? readNarrative(existsSync(managedFilePath(consumerRoot, "AGENTS.md")) ? readFileSync(managedFilePath(consumerRoot, "AGENTS.md"), "utf8") : ""))?.meta ?? null,
     repository_facts: runtimeLines(runtimeOf(fsView(consumerRoot))),
     merge_rules_words: deps.mergeRules ? mergeAdvice(deps.mergeRules, config.factory.auto_merge) : null,
     base: defaultBase(consumerRoot),

@@ -31,7 +31,7 @@ describe("the platform's pages", () => {
 
   it("shows staff the way to the admin console, on the picker and beside the switcher, and no one else", () => {
     assert.doesNotMatch(renderToString(<OrgPicker initial={ME} />), /terafactory admin/);
-    assert.match(renderToString(<OrgPicker initial={{ ...ME, staff: true }} />), /<a class="action__button" href="\/admin">terafactory admin<\/a>/);
+    assert.match(renderToString(<OrgPicker initial={{ ...ME, staff: true }} />), /<a class="action__button" href="\/admin">Terafactory admin<\/a>/);
     assert.match(renderToString(<OrgSwitcher current="acme" initial={{ ...ME, staff: true }} />), /href="\/admin"/);
     assert.match(renderToString(<OrgSwitcher current="acme" initial={{ ...ME, organizations: ME.organizations.slice(0, 1), staff: true }} />), /href="\/admin"/, "also with one organization, where there is no switcher");
     assert.doesNotMatch(renderToString(<OrgSwitcher current="acme" initial={ME} />), /\/admin/);
@@ -168,7 +168,7 @@ describe("connecting GitHub several ways (ADR-108)", () => {
 
   it("says a request waits for an owner, who gets the email, at the top of Projects, never inside a fold", () => {
     const html = renderToString(<ProjectsArea org="acme" view={{ ...VIEW, projects: [{ id: "p1", slug: "web", name: "web", repo_url: "https://github.com/acme/web.git" }] }} gh={{ ...none, waiting: [{ state: "s".repeat(32), target: "organization", requested_at: "2026-10-27T10:00:00Z", by: "dev@acme.test" }], appeared: [{ installation_id: 909, account_login: "acme-gh", account_type: "Organization" }] }} connect admin onChanged={noop} />);
-    assert.match(html, /Waiting for an owner of the GitHub organization to approve terafactory\. GitHub emailed the owners dev@acme\.test's request; nobody else gets an email/);
+    assert.match(html, /Waiting for an owner of the GitHub organization to approve Terafactory\. GitHub emailed the owners dev@acme\.test's request; nobody else gets an email/);
     assert.match(html, /Installed since you asked: acme-gh\. If that is your request, <a href="\/o\/acme\/github\/connect\?for=organization">finish connecting/);
     assert.match(html, /Withdraw the request/);
   });
@@ -187,20 +187,19 @@ describe("connecting GitHub several ways (ADR-108)", () => {
   it("offers connecting an organization's installation that already exists through GitHub's sign-in, since GitHub's install page never comes back from one (KT-674)", () => {
     const html = renderToString(<GithubConnections org="acme" admin onChanged={noop} gh={none} />);
     assert.equal(html.match(/Already installed on GitHub\?/g)?.length, 1, "under the organization's way: a person's own account always signs in first");
-    assert.match(html, /GitHub signs you in, then terafactory connects the App on your account, or installs it there first/);
+    assert.match(html, /GitHub signs you in, then Terafactory connects the App on your account, or installs it there first/);
     assert.match(html, /GitHub's page opens its settings and does not come back here/);
     assert.match(html, /href="\/o\/acme\/github\/connect\?for=organization&amp;installed=1"[^>]*>Connect the one installed/);
     assert.match(html, /GitHub organization <span class="muted">\(only if you belong to several\)/);
   });
 });
 
-describe("starting a project from an idea, a repository or legacy code (ADR-108, KT-653, KT-657)", () => {
+describe("starting a project from an idea or a repository (ADR-108, KT-653, KT-657)", () => {
   const none = { available: true, app: true, connections: [], waiting: [], appeared: [] };
   const projects = [{ id: "p1", slug: "web", name: "web", repo_url: "https://github.com/acme/web.git" }, { id: "p2", slug: "cards", name: "cards", repo_url: "platform:cards" }];
   it("fills a new organization's page with the open ways, each naming what it needs, with its steps", () => {
     const html = renderToString(<NewProject org="acme" view={{ projects: [] }} gh={none} repos={null} chosen="" onChosen={noop} onConnect={noop} onReread={noop} first />);
-    for (const text of ["What do you want to start from?", "An idea", "A GitHub repository", "You bring an agent's model key (Anthropic or OpenAI).", "You bring a GitHub connection", "What should it do?", "Kept on terafactory: no GitHub needed", "Start the product", "Connect GitHub first"]) assert.ok(html.includes(text), `missing: ${text}`);
-    assert.doesNotMatch(html, /Legacy code|legacy-file/, "the open client offers no way to start from legacy code");
+    for (const text of ["What do you want to start from?", "An idea", "A GitHub repository", "You bring an agent's model key (Anthropic or OpenAI).", "You bring a GitHub connection", "What should it do?", "Kept on Terafactory: no GitHub needed", "Start the product", "Connect GitHub first"]) assert.ok(html.includes(text), `missing: ${text}`);
   });
 
   it("opens the same from New project on an organization with projects, and keeps its projects, GitHub and every option", () => {
@@ -209,7 +208,7 @@ describe("starting a project from an idea, a repository or legacy code (ADR-108,
     assert.match(html, /<button[^>]*aria-expanded="false"[^>]*>\+ New project<\/button>/);
     assert.doesNotMatch(html, /What do you want to start from\?/, "closed until asked for");
     assert.match(html, /GitHub · acme\/web/);
-    assert.match(html, /Kept on terafactory/);
+    assert.match(html, /Kept on Terafactory/);
     assert.match(html, /Download repository/, "a kept project still downloads");
     assert.match(html, /Move to GitHub/, "and still moves to GitHub");
     assert.match(html, /Delete…/, "and is still deleted by an Admin");

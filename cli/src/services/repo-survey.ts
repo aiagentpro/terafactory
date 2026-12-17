@@ -16,7 +16,7 @@ import type { TerafactoryProjectProfile } from "../types/generated/config/agenti
 type ConfigLanguage = TerafactoryProjectProfile["project"]["languages"][number];
 
 // Files a repository with no code yet may hold: its readme, licence, ignore file and docs, and terafactory's own settings.
-const NOT_CODE = /^(readme|license|licence|contributing|code_of_conduct|changelog|agents)(\.[\w.]+)?$|^\.git(ignore|attributes)$|^docs\/|^(agentic\.config\.yaml|WORKFLOW\.md|kanban\.md)$|^\.terafactory/i;
+const NOT_CODE = /^(readme|license|licence|contributing|code_of_conduct|changelog|agents)(\.[\w.]+)?$|^\.git(ignore|attributes)$|^docs\/|^(agentic\.config\.yaml|WORKFLOW\.md|kanban\.md)$|^\.terafactory|^renovate\.json$/i;
 // Listing a checkout's tracked files is local and quick.
 const LS_FILES_TIMEOUT_MS = 30_000;
 
@@ -369,7 +369,10 @@ export function stacksIn(root: string | TreeView, dir: string): StackFound[] {
     const deps = { ...(pkg["dependencies"] as object | undefined), ...(pkg["devDependencies"] as object | undefined) } as Record<string, unknown>;
     const test = ["vitest", "jest", "mocha", "ava", "@playwright/test", "cypress"].filter((d) => d in deps).map((d) => d.replace("@playwright/test", "playwright"));
     // Node's own runner, with or without flags before --test (`node --experimental-strip-types --test`).
-    if (/\bnode\b[^&|;]*\s--test\b/.test(String((pkg["scripts"] as Record<string, unknown> | undefined)?.["test"] ?? ""))) test.push("node:test");
+    const script = String((pkg["scripts"] as Record<string, unknown> | undefined)?.["test"] ?? "");
+    if (/\bnode\b[^&|;]*\s--test\b/.test(script)) test.push("node:test");
+    // TypeScript run through the tsx loader (`node --import tsx --test`), which works on any Node the project allows.
+    if (/\bnode\b[^&|;]*--(?:import|loader|require)[ =]tsx\b/.test(script)) test.push("tsx");
     const ws = Array.isArray(pkg["workspaces"]) ? (pkg["workspaces"] as string[]) : Array.isArray((pkg["workspaces"] as { packages?: unknown } | undefined)?.packages) ? (pkg["workspaces"] as { packages: string[] }).packages : has("pnpm-workspace.yaml") ? (read("pnpm-workspace.yaml").match(/^\s*-\s*['"]?([^'"\n]+)['"]?\s*$/gm) ?? []).map((l) => l.replace(/^\s*-\s*['"]?|['"]?\s*$/g, "")) : [];
     const manager = has("pnpm-lock.yaml") ? "pnpm" : has("yarn.lock") ? "yarn" : has("bun.lockb") || has("bun.lock") ? "bun" : "npm";
     out.push({ language: has("tsconfig.json") || "typescript" in deps ? "typescript" : "javascript", dir, manager: [manager, has("turbo.json") ? "turbo" : null, has("nx.json") ? "nx" : null].filter(Boolean).join(" + "), test, ...(ws.length > 0 ? { workspace: ws } : {}) });

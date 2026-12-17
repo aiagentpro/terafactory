@@ -1,5 +1,5 @@
 # The repositories `terafactory index` reads (FR-AUDIT-01,
-# FR-CERT-04, design.md §9.13). A file the auditor passes with --repos;
+# FR-CERT-04). A file the auditor passes with --repos;
 # each repository keeps its own certificates and audit trail, and the index
 # only reads them. Paths are relative to this file.
 #

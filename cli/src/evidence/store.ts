@@ -1,4 +1,4 @@
-// Durable evidence store (W2-CERT-001/002, FR-VERIFY-01/02, design.md §9.2).
+// Durable evidence store (W2-CERT-001/002, FR-VERIFY-01/02).
 // One record per check execution at
 // `.terafactory/evidence/<subject.tree>/<gate_id>/<evidence_id>.yaml`,
 // written atomically and fsynced before the producer returns. A record
@@ -64,7 +64,7 @@ export interface EvidenceStoreOptions {
   readonly validator?: ContractValidator;
 }
 
-/** `content_hash` over every field except itself (design.md §9.2). */
+/** `content_hash` over every field except itself. */
 export function computeEvidenceHash(record: Omit<EvidenceRecord, "content_hash">): string {
   return canonicalDigest(record);
 }

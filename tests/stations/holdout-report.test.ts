@@ -1,4 +1,4 @@
-// (FR-CERT-04, design.md §9.6): the report shows each holdout
+// (FR-CERT-04): the report shows each holdout
 // criterion by its own outcome. The holdout gate fails as a whole when any
 // criterion does; that never makes a criterion the change met read as failed.
 

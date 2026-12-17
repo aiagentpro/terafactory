@@ -1,5 +1,5 @@
 // Per-test results from a test gate's report (FR-PLAN-02,
-// FR-VERIFY-01, design.md §18). A criterion names the test that proves it
+// FR-VERIFY-01). A criterion names the test that proves it
 // (`check: <gate>::<test name>`); a suite that passes as a whole proves
 // nothing about a test that is missing from it. The command gate reads the
 // runner's report into its evidence record; the certifier and the QA view
@@ -8,7 +8,7 @@
 import type { EvidenceRecord } from "../types/generated/evidence-record.ts";
 import type { GateOutcome } from "../types/generated/vocabulary.ts";
 
-export type TestOutputFormat = "junit-xml" | "tap" | "json-test-reporter" | "none";
+export type TestOutputFormat = "junit-xml" | "tap" | "json-test-reporter" | "go-test" | "none";
 export type TestOutcome = "PASS" | "FAIL" | "NOT_RUN";
 
 export interface TestResult {
@@ -101,9 +101,20 @@ function parseJson(text: string): TestResult[] {
   });
 }
 
+/** `go test -v` output: a `--- PASS|FAIL|SKIP: Name` line per test and subtest, the package's `ok`/`FAIL` line naming its suite. */
+function parseGoTest(text: string): TestResult[] {
+  if (!/^\s*(=== RUN|--- (PASS|FAIL|SKIP)|ok\s|FAIL\s|PASS$|\?\s)/m.test(text)) throw new TestReportParseError("no go test -v line");
+  const results: TestResult[] = [];
+  for (const line of text.split("\n")) {
+    const m = /^\s*--- (PASS|FAIL|SKIP): (\S+)/.exec(line);
+    if (m) results.push({ name: m[2]!, outcome: m[1] === "PASS" ? "PASS" : m[1] === "FAIL" ? "FAIL" : "NOT_RUN" });
+  }
+  return results;
+}
+
 /** Parses a report in `format`; throws TestReportParseError when it is not one. */
 export function parseTestReport(format: Exclude<TestOutputFormat, "none">, text: string): TestResult[] {
-  return format === "junit-xml" ? parseJunit(text) : format === "tap" ? parseTap(text) : parseJson(text);
+  return format === "junit-xml" ? parseJunit(text) : format === "tap" ? parseTap(text) : format === "go-test" ? parseGoTest(text) : parseJson(text);
 }
 
 /** The report as a gate records it: parsed (bounded), or why not. */

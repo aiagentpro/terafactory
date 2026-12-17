@@ -1,5 +1,5 @@
 // The agent's own plan and reasoning, as both protocols report them
-// (design.md §11.1): Codex `turn/plan/updated` and reasoning items,
+//: Codex `turn/plan/updated` and reasoning items,
 // ACP `plan` and `agent_thought_chunk` updates. Written into the redacted
 // transcript as `[plan]` and `[reasoning]` lines, so the transcript stays
 // the one record a replay reads; the builder's plan also becomes an

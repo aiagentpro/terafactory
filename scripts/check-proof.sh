@@ -29,7 +29,10 @@ cd "$TARGET"
 
 CERT="$(find .terafactory/certificates -name '*.json' ! -name '*.intoto.json' | head -1)"
 [ -n "$CERT" ] || die "no certificate in $TARGET/.terafactory/certificates"
-EVIDENCE="$(find .terafactory/evidence -path '*/command.test_unit/*.yaml' | head -1)"
+# The record the certificate rests on: a refused earlier attempt leaves one of its own beside it.
+EVIDENCE_ID="$(node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const r=c.checks.required.find((x)=>x.gate_id==="command.test_unit");process.stdout.write(r?r.evidence_id:"")' "$CERT")"
+[ -n "$EVIDENCE_ID" ] || die "the certificate requires no command.test_unit evidence"
+EVIDENCE="$(find .terafactory/evidence -name "$EVIDENCE_ID.yaml" | head -1)"
 [ -n "$EVIDENCE" ] || die "no command.test_unit evidence in $TARGET/.terafactory/evidence"
 
 SCRATCH="$(mktemp -d)"
@@ -54,7 +57,7 @@ expect_verify "$CERT" "VERIFIED — CERTIFIED" "certificate verified and signed"
   die "the certificate does not verify, so the tamper checks would prove nothing; turn signing on (terafactory signing init --commit) before the run"
 
 step "The event history is intact"
-if terafactory audit verify; then pass "audit chain intact"; else fail "audit chain broken"; fi
+if terafactory audit verify; then pass "event history intact"; else fail "event history broken"; fi
 
 step "Tamper 1: change PASS to FAIL in a copy of the certificate"
 sed 's/"PASS"/"FAIL"/' "$CERT" > "$SCRATCH/cert.json"

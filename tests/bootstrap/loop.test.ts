@@ -199,6 +199,25 @@ describe("a broken environment is repaired by typed patches until the project's 
     }
   });
 
+  it("on this machine a system package or an image is refused as doing nothing, and the next answer sees why", async () => {
+    const fx = repo(needsDb);
+    try {
+      const agent = answers(
+        patch("patch:\n  - op: add_system_package\n    package: postgresql-client"),
+        patch("patch:\n  - op: set_env\n    name: DATABASE_URL\n    spec: { kind: dummy }"),
+      );
+      const { result, events } = run(fx, { ask: agent.ask });
+      const r = await result;
+      assert.equal(r.outcome, "green");
+      assert.ok(!r.recipe.system_packages.includes("postgresql-client"), "nothing is added to a recipe that runs on the machine itself");
+      assert.match(r.attempts[0]!.result, /refused: add_system_package change the sandbox image and do nothing/);
+      assert.ok(events.some((e) => e.event === "bootstrap.repair_refused"));
+      assert.match(agent.prompts[1]!, /install the program on the machine, or use a sandbox/);
+    } finally {
+      fx.cleanup();
+    }
+  });
+
   it("a refused patch costs an iteration and changes nothing; the next valid one converges", async () => {
     const fx = repo(needsDb);
     try {

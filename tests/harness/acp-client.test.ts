@@ -237,6 +237,10 @@ describe("AcpClient — an agent account that refuses work (KT-153)", () => {
   });
 });
 
+// Bounded wait for the fake agent to log the cancel it was sent; the poll is short so a passing run loses nothing.
+const CANCEL_LOG_WAIT_MS = 3_000;
+const CANCEL_LOG_POLL_MS = 25;
+
 describe("AcpClient asks terafactory before every tool call (KT-173, FR-EXEC-02)", () => {
   const withEnv = async <T,>(env: Record<string, string>, fn: () => Promise<T>): Promise<T> => {
     const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
@@ -265,6 +269,8 @@ describe("AcpClient asks terafactory before every tool call (KT-173, FR-EXEC-02)
     const result = await withEnv({ FAKE_ACP_LOG: log }, () => client.run("KT-107", cwd, join(cwd, "stuck.md"), "sha256:deadbeef"));
     assert.equal(result.terminal_state, "timed_out");
     assert.equal(result.exit_code, 1);
+    // The agent writes its log as it receives the cancel, which can be just after the client returns.
+    for (let waited = 0; !existsSync(log) && waited < CANCEL_LOG_WAIT_MS; waited += CANCEL_LOG_POLL_MS) await new Promise((r) => setTimeout(r, CANCEL_LOG_POLL_MS));
     assert.match(readFileSync(log, "utf8"), /^cancel sess_test\d+$/m, "the agent is told to stop the turn");
     rmSync(cwd, { recursive: true, force: true });
   });

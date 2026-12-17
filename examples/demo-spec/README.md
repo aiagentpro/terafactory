@@ -10,16 +10,16 @@ needs no tracker or git-host account (`tracker: none`, `git_host: none`).
 
 ## The demo, end to end
 
-This runs the engine on a maintainer's machine, from a checkout or the
-packed tarball; customers use the hosted service and install nothing.
-`npm run try` in a checkout does steps 1–4 for you. Needs Node 20+, git,
-and a coding agent: Claude Code (over its ACP adapter, fetched by `npx`) or
-Codex (`codex app-server`), signed in. With no sandbox here, the agent runs
-under the per-call permission tiers.
+Needs Node 20.6+, git, and a coding agent: Claude Code (over its ACP
+adapter, fetched by `npx`) or Codex (`codex app-server`), signed in. With
+no sandbox here, the agent runs under the per-call permission tiers.
+`docs/quickstart.md` has the same steps with the build of the engine
+first; `npm run try` in a checkout does steps 1–4 for you.
 
 ```bash
-# 1. Install the engine and copy the project into its own repository
-npm i -g ./terafactory-terafactory-*.tgz   # the tarball `npm pack` made
+# 1. Install the engine (from a checkout: npm ci, npm run build:floor:open,
+#    npm pack --ignore-scripts) and copy the project into its own repository
+npm i -g ./terafactory-terafactory-*.tgz
 cp -r examples/demo-spec ~/tera-demo && cd ~/tera-demo
 git init -q -b main && git add -A && git commit -qm "reference project"
 
@@ -46,8 +46,8 @@ reads `WORKFLOW.md`, `AGENTS.md` and the ticket, writes code and tests, the
 loop commits it, runs `npm install`, `npm run typecheck` and `npm test` with
 the commands from `main`, feeds any failure back to the agent, certifies
 and signs the result, and merges it into `main` (`auto_merge: true`, local
-merge queue); the ticket's card moves to Done. Each ticket takes a few minutes with a real
-agent.
+merge queue); the ticket's card moves to Done. Each ticket takes a few
+minutes with a real agent.
 
 ## Check the proof
 
@@ -57,11 +57,25 @@ terafactory certify verify "$CERT" --policy-ref main    # VERIFIED, signed by <k
 terafactory audit verify                                # every event chain intact
 ```
 
-Tamper with it: change one character of the certificate and `certify
-verify` reports `signature_invalid`; edit an evidence file under
-`.terafactory/evidence/` and recompute with `terafactory certify --subject
-tera/DEMO-1 --policy-ref main` — the record is thrown out and the verdict
-is FAILED.
+Tamper with it. Work on a copy so the original keeps verifying: change only
+the value of `signature.sig` (its first character, say), leaving every key as
+it is.
+
+```bash
+node -e 'const fs=require("fs"),c=JSON.parse(fs.readFileSync(process.argv[1]));
+c.signature.sig=(c.signature.sig[0]=="A"?"B":"A")+c.signature.sig.slice(1);
+fs.writeFileSync("/tmp/tampered.json",JSON.stringify(c))' "$CERT"
+terafactory certify verify /tmp/tampered.json --policy-ref main
+# terafactory/certify verify: NOT VERIFIED — certificate: signature_invalid   (exit 1)
+```
+
+Changing any other value the signature covers (the verdict, a gate outcome)
+gives the same `signature_invalid`. Adding, removing or renaming a key is not
+a tamper test: the certificate then fails its schema and `verify` says
+`malformed certificate` instead. Editing an evidence file under
+`.terafactory/evidence/` makes `verify` report `evidence: content_hash_mismatch`;
+recomputing with `terafactory certify --subject tera/DEMO-1 --policy-ref main`
+throws the edited record out and the verdict is FAILED.
 
 ## Without an agent (CI)
 

@@ -1,4 +1,4 @@
-// The Team Server's watchdog (AC3–AC4, design.md §11.10): once a
+// The Team Server's watchdog (AC3–AC4): once a
 // minute it starts again a project's line whose process has gone (unless a
 // person stopped it), tells the leads when a line is not working (backing
 // off, or no pass for far longer than its interval; ), tells Admins

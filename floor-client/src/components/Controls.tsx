@@ -1,4 +1,4 @@
-// The closed action set on the floor (docs/design.md §8.5, ADR-042,
+// The closed action set on the floor (ADR-042,
 // FR-FLOOR-04): stop a unit, stop or resume the line, take the recovery a
 // stop names, add work. Further controls arrive story by story (ADR-063).
 // Each control shows only when the viewer's
@@ -180,7 +180,7 @@ export function MergeFirstChange({ unitId, paused, onDone, first = true }: { uni
   return (
     <span class="recovery-controls__first">
       <span class="muted">{first
-        ? `${unitId} is the project's first change, and its independent checks did not certify it. Review its files on this page, then merge it: it goes on the default branch without a certificate, and terafactory reads the checks it added so every later story is certified on them.`
+        ? `${unitId} is the project's first change, and its independent checks did not certify it. Review its files on this page, then merge it: it goes on the default branch without a certificate, and Terafactory reads the checks it added so every later story is certified on them.`
         : `${unitId} is not certified, and with no git host there is no pull request to merge it from. Check it again or send it back to the builder; or review its files on this page and merge it, without a certificate.`}</span>
       <ActionButton label={first ? "Merge the first change" : "Merge without a certificate"} confirm={`Merge ${unitId} into the default branch without a certificate`} request={{ kind: "merge-first-change", unit_id: unitId }} paused={paused} {...(onDone ? { onDone } : {})} />
     </span>
@@ -277,7 +277,7 @@ export function AddWork({ allowed, entry, paused, initialOpen = false, proofChec
   const [criteria, setCriteria] = useState<readonly CriterionDraft[]>([newCriterion(proofCheck)]);
   const [open, setOpen] = useState(initialOpen);
   if (!allowed.add_work || !entry) return null;
-  if (hint) return entry === "tracker" ? <p class="add-work__hint">Add work here to create it in your tracker, drag a ticket from Backlog onto Planned, or assign it to terafactory in your tracker.</p> : null;
+  if (hint) return entry === "tracker" ? <p class="add-work__hint">Add work here to create it in your tracker, drag a ticket from Backlog onto Planned, or assign it to Terafactory in your tracker.</p> : null;
   if (!open) return <button type="button" class="action__button" disabled={paused} title={paused ? PAUSED_REASON : undefined} onClick={() => setOpen(true)}>Add work</button>;
   const reset = (): void => {
     setTitle("");

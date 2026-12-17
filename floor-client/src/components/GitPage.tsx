@@ -1,4 +1,4 @@
-// The Git view (docs/design.md §13.7 Git, FR-PROV-02; canvas "Git"): the
+// The Git view (FR-PROV-02; canvas "Git"): the
 // default branch and its sync state, the merge queue flowing into it, and
 // four columns: branches (default, release, units being built, remotes),
 // commits with a graph line and the proof behind each, the selected

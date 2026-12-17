@@ -1,5 +1,5 @@
 // What terafactory told each agent, and what it held the session to
-// (FR-PROV-01, design.md §13.7): per attempt and station, the
+// (FR-PROV-01): per attempt and station, the
 // prompt exactly as the agent received it (already redacted on disk), cut
 // into its parts, checked against the digest in the attempt's provenance
 // record; and what was enforced: permission tier, allowlist, write scope,

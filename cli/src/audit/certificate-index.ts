@@ -1,5 +1,5 @@
 // One index of certificates and audit chains across repositories (
-// FR-AUDIT-01, FR-CERT-04, design.md §9.13). Read-only and local: it reads
+// FR-AUDIT-01, FR-CERT-04). Read-only and local: it reads
 // each declared repository's own certificates, provenance and chains and
 // verifies them the way `certify verify` and `audit verify` do — never a
 // hosted control plane, never a copy held anywhere but the export file.

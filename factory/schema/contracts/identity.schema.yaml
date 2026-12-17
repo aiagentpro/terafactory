@@ -1,7 +1,7 @@
 # Identity provider configuration (`identity:` top-level block, still
 # draft overall since the floor server itself is draft — §17.6).
 # Frozen contract for the block's own shape (W1-CONTRACT-009).
-# Design: docs/design.md §13.2. `local` is localhost-only (no remote
+# `local` is localhost-only (no remote
 # session can authenticate against it).
 #
 # Migration history: v1 — initial schema. v1.1 — optional membership

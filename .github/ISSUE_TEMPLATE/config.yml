@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/aiagentpro/terafactory/blob/dev/SECURITY.md
+    about: Never in a public issue. SECURITY.md says how to report privately.
+  - name: Ask a question or share an idea
+    url: https://github.com/aiagentpro/terafactory/discussions
+    about: Questions, ideas and show-and-tell belong in Discussions.

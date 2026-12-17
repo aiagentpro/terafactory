@@ -1,4 +1,4 @@
-// Serves the prebuilt floor client (design.md §13.1, §13.6): the page for
+// Serves the prebuilt floor client: the page for
 // every app route, and its assets. The client ships inside the package
 // and loads nothing from a CDN, so the Content-Security-Policy allows only
 // this origin.
@@ -29,6 +29,7 @@ const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css; charset=utf-8",
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
   ".webp": "image/webp",
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",

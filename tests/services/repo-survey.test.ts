@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
-import { findGuidance, fsView, languagesOf, mapRepository, narrowCheck, runtimeLines, runtimeOf, surveyMarkdown, unsupportedStacksOf } from "../../cli/src/services/repo-survey.ts";
+import { findGuidance, fsView, languagesOf, mapRepository, narrowCheck, runtimeLines, runtimeOf, stacksIn, surveyMarkdown, unsupportedStacksOf } from "../../cli/src/services/repo-survey.ts";
 import { detectChecks } from "../../cli/src/services/detect-checks.ts";
 import { assemblePrompt } from "../../cli/src/loop/prompt.ts";
 import { planSetupDefaults, runSetup } from "../../cli/src/services/setup.ts";
@@ -190,8 +190,8 @@ describe("setup finds checks for any stack and monorepo with no CI (KT-356)", ()
     ["Python with poetry, ruff, mypy and pytest", { "pyproject.toml": "[tool.poetry]\n[tool.ruff]\n[tool.mypy]\n[tool.poetry.group.dev.dependencies]\npytest='8'\n", "poetry.lock": "" },
       { install: "poetry install --no-interaction", lint: "poetry run ruff check .", type_check: "poetry run mypy .", test_unit: "PYTEST_ADDOPTS=--junitxml=test-results.xml poetry run pytest" }],
     ["Python with uv and pytest only", { "pyproject.toml": "[project]\ndependencies=['pytest']\n", "uv.lock": "" }, { install: "uv sync", test_unit: "PYTEST_ADDOPTS=--junitxml=test-results.xml uv run pytest" }],
-    ["Python with requirements and no tests", { "requirements.txt": "flask\n" }, { install: "pip install -r requirements.txt" }],
-    ["Go", { "go.mod": "module x\n" }, { install: "go mod download", lint: "go vet ./...", test_unit: "go test ./..." }],
+    ["Python with requirements and no tests", { "requirements.txt": "flask\n" }, { install: "python -m pip install -r requirements.txt" }],
+    ["Go", { "go.mod": "module x\n" }, { install: "go mod download", lint: "go vet ./...", test_unit: "set -o pipefail && go test -v ./... 2>&1 | tee test-results.txt" }],
     ["a Rust workspace", { "Cargo.toml": "[workspace]\nmembers=['a']\n" }, { test_unit: "cargo test --workspace" }],
     ["Maven with its wrapper", { "pom.xml": "<project/>", mvnw: "" }, { test_unit: "./mvnw -B verify" }],
     ["Gradle", { "build.gradle.kts": "" }, { test_unit: "gradle check" }],
@@ -214,7 +214,7 @@ describe("setup finds checks for any stack and monorepo with no CI (KT-356)", ()
   it("names checks by stack when a repository has several, from the folder each lives in", () => {
     const t = tree({ "web/package.json": JSON.stringify({ scripts: { test: "vitest run" } }), "web/package-lock.json": "{}", "api/go.mod": "module api\n" });
     try {
-      assert.deepEqual(checksOf(t.root), { web_install: "cd web && npm ci --no-audit --no-fund", web_test_unit: "cd web && npm test -- --reporter=default --reporter=junit --outputFile.junit=test-results.xml", go_api_install: "cd api && go mod download", go_api_lint: "cd api && go vet ./...", go_api_test_unit: "cd api && go test ./..." });
+      assert.deepEqual(checksOf(t.root), { web_install: "cd web && npm ci --no-audit --no-fund", web_test_unit: "cd web && npm test -- --reporter=default --reporter=junit --outputFile.junit=test-results.xml", go_api_install: "cd api && go mod download", go_api_lint: "cd api && go vet ./...", go_api_test_unit: "cd api && set -o pipefail && go test -v ./... 2>&1 | tee test-results.txt" });
       assert.equal(detectChecks(t.root).source, "web/package.json, api/go.mod");
     } finally {
       t.cleanup();
@@ -286,6 +286,16 @@ describe("stacks no sandbox carries yet (KT-762)", () => {
       assert.deepEqual(unsupportedStacksOf(fsView(root)), [{ stack: "Scala", dirs: ["."] }, { stack: "Clojure", dirs: ["services/pricing"] }, { stack: "Zig", dirs: ["tools/zig"] }], "a dependency folder's files are not the project's");
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("notes tsx when the project's own node:test script loads TypeScript through it", () => {
+    const t = tree({ "package.json": JSON.stringify({ scripts: { test: "node --import tsx --test test/*.test.ts" }, devDependencies: { tsx: "4.0.0", typescript: "5.0.0" } }), "tsconfig.json": "{}" });
+    try {
+      const stack = stacksIn(t.root, ".").find((x) => x.language === "typescript");
+      assert.deepEqual(stack?.test, ["node:test", "tsx"]);
+    } finally {
+      t.cleanup();
     }
   });
 });

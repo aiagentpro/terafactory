@@ -1,4 +1,4 @@
-// Certification service (W2-CERT-008, FR-CERT-01..03, design.md §9.4 step 5).
+// Certification service (W2-CERT-008, FR-CERT-01..03).
 // The one path that turns a subject into a persisted certificate: resolve
 // the subject and trusted policy from git, recompute the verdict from the
 // evidence store, emit the canonical certificate and in-toto statement.
@@ -124,6 +124,7 @@ async function certifyUnder(subject: CertifySubject, policy: TrustedPolicy, opts
     producer: { version: terafactoryVersion(), environment_id: environmentId },
     verifier: { identity: redactText(opts.verifierIdentity), mode },
     certifiedAt: now,
+    ...(certify.required_gates.length === 0 ? { noProjectChecks: true } : {}),
     ...(opts.provenance ? { provenance: opts.provenance } : {}),
     ...(opts.exceptions && opts.exceptions.length > 0 ? { exceptions: opts.exceptions } : {}),
     ...(opts.revealed && opts.revealed.length > 0 ? { revealed: opts.revealed } : {}),

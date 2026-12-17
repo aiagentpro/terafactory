@@ -1,4 +1,4 @@
-// Where a ticket's time goes (ADR-092, design.md "Where the time
+// Where a ticket's time goes (ADR-092 "Where the time
 // went"): the phases no other event times — preparing the workspace,
 // drafting criteria, publishing, certification — each recorded as one
 // unit.phase_timed event as it ends, measured on a monotonic clock so a

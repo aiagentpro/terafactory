@@ -1,5 +1,5 @@
 // One bounded attempt to resolve a rebase conflict between a certified unit
-// and a default branch that moved under it (design.md §11.5 step 2).
+// and a default branch that moved under it.
 // Parallel tickets often touch the same file; without this the first
 // conflict halts the second ticket and a person redoes its work. The unit's
 // change is applied on top of the new base as one change with the conflict

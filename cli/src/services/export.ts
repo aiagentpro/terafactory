@@ -1,4 +1,4 @@
-// The audience-scoped export (W6-FLOOR-005, design.md §13.5, FR-FLOOR-05):
+// The audience-scoped export (W6-FLOOR-005, FR-FLOOR-05):
 // one run, or one unit of it, as a self-contained HTML report plus its JSON
 // sidecar (factory/schema/contracts/export.schema.yaml), built from the same
 // read model as every other surface. A field appears only if both the

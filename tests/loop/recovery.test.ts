@@ -1,4 +1,4 @@
-// W3-CORE-007. docs/design.md §7.4, ADR-042, FR-RUN-03.
+// W3-CORE-007. ADR-042, FR-RUN-03.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

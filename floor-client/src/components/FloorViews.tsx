@@ -1,4 +1,4 @@
-// The floor-level views (docs/design.md §13.7, PRD §8.2): andon inbox, DAG
+// The floor-level views: andon inbox, DAG
 // with blast radius, timeline, cost, throughput and the read-only policy.
 // Each opens from the floor in the same shell, reads the same live view and
 // says plainly when it has nothing to show.

@@ -1,4 +1,4 @@
-// Where a floor reads its events (design.md §8.2, §11.13): a
+// Where a floor reads its events: a
 // project's run logs on disk (a Team Server, as before), or the hosted
 // platform's database. The floor's views stay projections over events
 // (ADR-051) either way; only where the events come from changes. `refresh`

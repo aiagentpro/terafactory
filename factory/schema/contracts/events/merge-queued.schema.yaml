@@ -5,5 +5,5 @@ type: object
 additionalProperties: false
 required: [rank]
 properties:
-  # Topological rank the merge queue dequeued the unit by (design.md §11.5 step 1).
+  # Topological rank the merge queue dequeued the unit by.
   rank: { type: integer, minimum: 0 }

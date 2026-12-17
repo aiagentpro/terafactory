@@ -1,4 +1,4 @@
-// (FR-ROUTE-01/02, design.md §13.7, §11.8): the Agents view. After a
+// (FR-ROUTE-01/02): the Agents view. After a
 // real harness: auto pass, the floor serves one report — telemetry per agent
 // and kind of work, the cell routing prefers, cost by day with the day auto
 // began, and every routing decision with its inputs — whose numbers are
@@ -162,8 +162,12 @@ describe("the Agents view (KT-124)", () => {
     const html = renderToString(<AgentsBody state={state} view={view} />);
     assert.equal((html.match(/<tr><th scope="row">/g) ?? []).length, 1, "one row for the agent, whatever model it ran");
     assert.match(html, /<ul class="agents__models"><li><span class="mono">model not recorded<\/span><span class="muted"> certified 0 of 1<\/span><\/li><li><span class="mono">opus<\/span>[\s\S]*<span class="mono">sonnet:medium<\/span><span class="muted"> certified 1 of 1<\/span>/);
-    assert.match(html, /agents__cell--routed"><span class="agents__routed">Routed here<\/span><span class="agents__needed">Needs 4 more units<\/span><strong>Certified 2 of 3<\/strong><span class="muted" title="Set factory\.rate_card[^"]*">Cost not reported: set a rate card<\/span><span class="muted">1 h 15 min median per certified change<\/span><span class="muted">Too few tickets to rate \(3\)<\/span>/);
+    assert.match(html, /agents__cell--routed"><span class="agents__routed">Routed here<\/span><span class="agents__needed">Needs 4 more units<\/span><strong>Certified 2 of 3<\/strong><span class="muted" title="Set factory\.rate_card[^"]*">Cost not reported: set a rate card<\/span><span class="muted">1 h 15 min median per certified change<\/span><\/span>/);
     assert.doesNotMatch(html, /First attempt/);
+    assert.doesNotMatch(html, /Too few tickets to rate/, "not repeated in every cell");
+    assert.equal((html.match(/Too few tickets for a first-attempt rate yet \(it shows from 5\)/g) ?? []).length, 1, "said once, under the agent");
+    assert.match(html, /<th scope="col">Built, all work \(docs\)<\/th>/, "one kind: its column is the all-work column, not a second copy");
+    assert.equal((html.match(/Certified 2 of 3/g) ?? []).length, 1);
     assert.match(html, /KT-3[\s\S]*claude-code@sonnet:medium<\/span>[\s\S]*claude-code@sonnet:medium \(chosen\)/);
   });
 

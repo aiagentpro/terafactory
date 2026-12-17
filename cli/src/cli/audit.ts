@@ -1,4 +1,4 @@
-// `terafactory audit` (W12-AUDIT-001, FR-AUDIT-01, design.md §14.5):
+// `terafactory audit` (W12-AUDIT-001, FR-AUDIT-01):
 // verify the per-run event chains and the halt-log chain, export a run's
 // chained events for a SIEM, and rotate runs past audit.retention_days.
 

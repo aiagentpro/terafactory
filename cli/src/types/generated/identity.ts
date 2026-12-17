@@ -86,7 +86,7 @@ export interface IdentityProviderConfiguration {
       id: string;
       name: string;
       /**
-       * The floor's roles, the job titles companies use (ADR-078, PRD §8.4/§9.5).
+       * The floor's roles, the job titles companies use (ADR-078).
        */
       from:
         | "admin"

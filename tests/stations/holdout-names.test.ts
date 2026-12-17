@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, design.md §9.12): a holdout file is named after
+// (FR-INSPECT-01): a holdout file is named after
 // its criterion — the id, then `.` or `_`, so pytest's `<id>_test.py` counts.
 // A criterion left with no holdout file is named and asked for once more,
 // then the inspection fails tests_missing; it is never silently NOT_RUN.

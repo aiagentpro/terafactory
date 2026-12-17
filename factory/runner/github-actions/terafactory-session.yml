@@ -1,4 +1,4 @@
-# terafactory's GitHub Actions runner (FR-RUNNER-01..02, design.md
+# terafactory's GitHub Actions runner (FR-RUNNER-01..02
 # §11.7). Copy to .github/workflows/terafactory-session.yml on the default
 # branch. The loop dispatches one run per agent session (mode: session) and
 # one per gate (mode: exec): the job checks out the unit's branch and either

@@ -125,6 +125,18 @@ What to do:
    `"keeps": true`; for a test, list its criterion id in
    `holdout/keeps.json` (`["{{ first_ac_id }}"]`). A keep must hold before
    and after the change, and is reported as kept, never as proof of it.
+
+   Read each criterion for whether it asks for a change or for something to
+   stay. "Stays the same", "is unchanged", "still works as before", "does
+   not break", "no regression" and "continues to" ask for a keep: write a
+   characterization test of what the code does today, through the
+   project's public interface, using the inputs the criterion names, so it
+   passes on the code as it is now, and list its id in `holdout/keeps.json`.
+   Do not try to make such a test fail before the change; a test that
+   cannot is the right test. A criterion that mixes both ("the report is as
+   before, with a new total") is two criteria: a keep for the part that
+   stays, a test that fails now for the part that changes. Never list a
+   criterion as a keep when the change must make something new true.
 5. Write nothing for a criterion marked "proven by" a check.
 6. If the criteria above are not yet in terafactory's form — the ticket
    states none, or states them only in its own words — first write

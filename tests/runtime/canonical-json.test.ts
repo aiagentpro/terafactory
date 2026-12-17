@@ -1,4 +1,4 @@
-// W2-CERT-001 / W2-CERT-008 — RFC 8785 canonical JSON (design.md §9.2, §9.5).
+// W2-CERT-001 / W2-CERT-008 — RFC 8785 canonical JSON.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

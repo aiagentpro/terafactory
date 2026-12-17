@@ -1,4 +1,4 @@
-// (FR-CERT-01/02/04, FR-INSPECT-01, ADR-065, design.md §9.6,
+// (FR-CERT-01/02/04, FR-INSPECT-01, ADR-065,
 // §9.12): the certificate says whether a different agent session inspected
 // the change and by whom, recomputed from the two sessions' provenance
 // records and the holdout evidence; a claim the records do not support

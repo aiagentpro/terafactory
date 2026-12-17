@@ -22,7 +22,7 @@ const CONFIG = "project:\n  name: card-desk\n  languages: [typescript]\n  defaul
 
 describe("a new project with no code yet (KT-641)", () => {
   it("is told apart from one that has code: docs and terafactory's own files are not code", () => {
-    const empty = repo({ "README.md": "# Card desk\n", "docs/idea.md": "x\n", "agentic.config.yaml": CONFIG, "WORKFLOW.md": "---\n---\n", "kanban.md": "## Ready\n" });
+    const empty = repo({ "README.md": "# Card desk\n", "docs/idea.md": "x\n", "agentic.config.yaml": CONFIG, "WORKFLOW.md": "---\n---\n", "kanban.md": "## Ready\n", "renovate.json": "{}\n" });
     const code = repo({ "README.md": "x\n", "src/app.ts": "export {};\n" });
     try {
       assert.equal(hasNoCode(empty.root), true);

@@ -1,4 +1,4 @@
-// Finishing a ticket's acceptance criteria by hand (design.md
+// Finishing a ticket's acceptance criteria by hand (
 // §13.5). A ticket sent to the factory has its criteria drafted in the
 // background and taken as drafted; a person is asked only when no agent is
 // chosen, drafting failed, or the draft left out a criterion the ticket

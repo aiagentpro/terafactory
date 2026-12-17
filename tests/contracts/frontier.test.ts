@@ -1,4 +1,4 @@
-// W1-CONTRACT-006 (scheduler/budget-ledger/recovery). docs/design.md
+// W1-CONTRACT-006 (scheduler/budget-ledger/recovery).
 // §15 row 6, §11.3-§11.4, §7.4.
 
 import { describe, it } from "node:test";

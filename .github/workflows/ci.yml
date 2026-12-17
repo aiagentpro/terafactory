@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 permissions:
   contents: read
@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -19,3 +19,46 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - run: npm run demo
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check Markdown links and repository paths
+        run: node scripts/check-links.mjs
+  image:
+    # Builds the server image for linux/amd64 and starts it as the local compose file does.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the image
+        run: npm run image:build
+      - name: Start the server and wait for /healthz
+        working-directory: factory/server
+        env:
+          TERA_CREDENTIALS_KEY: ci-only-not-a-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaa=
+        run: |
+          export DOCKER_GID="$(stat -c %g /var/run/docker.sock)"
+          docker compose -f compose.yaml -f compose.local.yaml up -d terafactory
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:7433/healthz; then echo; exit 0; fi
+            sleep 2
+          done
+          docker compose -f compose.yaml -f compose.local.yaml logs terafactory
+          exit 1
+      - name: Stop and clean up
+        if: always()
+        working-directory: factory/server
+        env:
+          TERA_CREDENTIALS_KEY: ci-only-not-a-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaa=
+        run: docker compose -f compose.yaml -f compose.local.yaml down -v

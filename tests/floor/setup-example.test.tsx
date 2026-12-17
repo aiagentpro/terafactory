@@ -1,4 +1,4 @@
-// FR-INSTALL-01, NFR-INSTALL-01, design.md §13.5: an empty folder or
+// FR-INSTALL-01, NFR-INSTALL-01.5: an empty folder or
 // repository starts with the example project from the setup screen. The
 // reference project is committed on the default branch naming who chose it,
 // with the chosen agent and signing on; a folder with anyone's files, or an
@@ -136,12 +136,12 @@ describe("start with the example project (KT-183)", () => {
     }
   });
 
-  it("is not offered on the hosted platform, whose projects start from an idea, a repository or legacy code (KT-658)", async () => {
+  it("is not offered on the hosted platform, whose projects start from an idea or a repository (KT-658)", async () => {
     const dir = mkdtempSync(join(tmpdir(), "tera-example-"));
     try {
       git(dir, "init", "-q", "-b", "main");
       const s = exampleStatus(dir, PACKAGE, { ...deps, hosted: true });
-      assert.deepEqual([s.available, s.allowed, s.reason], [false, false, "on terafactory a project starts from an idea, a repository or legacy code"]);
+      assert.deepEqual([s.available, s.allowed, s.reason], [false, false, "on terafactory a project starts from an idea or a repository"]);
       await assert.rejects(runExampleSetup(dir, PACKAGE, OP, { agent: "none", sign: true }, { ...deps, hosted: true }), (e: SetupError) => e.failure_mode === "setup.example_unavailable");
       assert.deepEqual(readdirSync(dir), [".git"], "nothing written");
     } finally {

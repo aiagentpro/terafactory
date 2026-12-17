@@ -26,7 +26,7 @@ import { registeredFrameworks } from "../skills/index.ts";
 import { verifyChain } from "../audit/chain-verifier.ts";
 import { ADAPTER_TOOLS, adapterGateTool } from "../evidence/adapter-gate.ts";
 import { COMMAND_GATE_PREFIX, missingTools, unreachableNeeds } from "../evidence/command-gate.ts";
-import { toolsOf } from "../config/checks.ts";
+import { noProjectChecks, toolsOf } from "../config/checks.ts";
 import { agentsMdChecks } from "./agents-md-check.ts";
 import { mapRepository, projectLanguages } from "../services/repo-survey.ts";
 import { mergeAdvice, readMergeRules, type MergeRules } from "../services/merge-rules.ts";
@@ -321,10 +321,14 @@ export async function runDoctor(consumerRoot: string, opts: DoctorOptions = {}):
     ].filter((a) => a !== "none" && a !== "auto"));
     for (const agent of [...agents].sort()) {
       const r = opts.hosted ? agentStatus(consumerRoot, agent) : agentReadiness(agent);
-      checks.push({ name: `agent ${agent}${r.version ? ` (${r.version})` : ""}`, ok: r.ready, ...(r.ready ? {} : { detail: r.fix ?? "not ready" }) });
+      checks.push({ name: `agent ${agent}${r.version ? ` (${r.version})` : ""}`, ok: r.ready, ...(r.ready ? (r.runs_on ? { detail: `runs on ${r.runs_on}` } : {}) : { detail: r.fix ?? "not ready" }) });
     }
     if (agents.size === 0) checks.push({ name: "agent: none chosen", ok: true, advisory: true, detail: `warning: ${NO_AGENT_LINE}` });
   }
+
+  // 9a'. A project that requires no check of its own is certified on the inspector's tests and the integrity check alone.
+  const noChecks = loaded ? noProjectChecks(loaded) : null;
+  if (noChecks) checks.push({ name: "project checks: none required", ok: true, advisory: true, detail: `warning: ${noChecks.line} To fix: ${noChecks.fix}` });
 
   // 9b. Tools the required adapter gates run: a missing one leaves its gate NOT_RUN.
   if (loaded) {
@@ -445,7 +449,7 @@ export function criteriaProofChecks(consumerRoot: string, loaded: LoadedConfig):
     const report = Object.hasOwn(loaded.certify.ci_reports, gate) ? loaded.certify.ci_reports[gate] : Object.hasOwn(loaded.project.commands, name) ? loaded.project.commands[name]!.report : undefined;
     if (!report) {
       unreported.push(gate);
-      checks.push({ name: `${gate} test report`, ok: true, detail: `none declared, so ${gate} cannot prove a criterion that names one of its tests; declare project.commands.${name}.report { format: junit-xml | tap | json-test-reporter, path } if its runner writes one` });
+      checks.push({ name: `${gate} test report`, ok: true, detail: `none declared, so ${gate} cannot prove a criterion that names one of its tests; declare project.commands.${name}.report { format: junit-xml | tap | json-test-reporter | go-test, path } if its runner writes one` });
       continue;
     }
     // The last run tells whether the check writes the report where it is declared.

@@ -22,7 +22,7 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n === 1
 
 /** What terafactory does and does not, said quietly in every step before a plan is reviewed, so a newcomer knows what a description becomes (ADR-109). */
 export function WhatItDoes(): JSX.Element {
-  return <p class="muted describe__about">terafactory builds software: it plans your description into stories for you to approve, builds each with your organization's coding agent, and certifies every change before it reaches your repository. It does not research or answer questions, such as who to sell to; it reads them back as software that would help, for you to edit.</p>;
+  return <p class="muted describe__about">Terafactory builds software: it plans your description into stories for you to approve, builds each with your organization's coding agent, and certifies every change before it reaches your repository. It does not research or answer questions, such as who to sell to; it reads them back as software that would help, for you to edit.</p>;
 }
 
 /** The description box, with what fits it said up front (ADR-109). */
@@ -81,7 +81,7 @@ function Triaged({ plan, onPlanned }: { plan: Extract<ProductPlanStatus, { kind:
         ? <ol class="describe__questions">{plan.assumptions.map((a) => <li key={a.question}>{a.question}<br /><span class="muted">Assumed: </span>{a.answer}</li>)}</ol>
         : plan.questions && plan.questions.length > 0 && <ol class="describe__questions">{plan.questions.map((q) => <li key={q}>{q}</li>)}</ol>}
       <form class="connection__form" onSubmit={(e) => { e.preventDefault(); void send(text, drafted); }}>
-        <label for="triage-text">{research ? (drafted ? "What terafactory recommends building, for you to edit" : "Describe the software to build instead") : drafted ? "terafactory's draft, with those answers assumed: correct anything wrong, then plan it" : "Your description, with the answers added"}</label>
+        <label for="triage-text">{research ? (drafted ? "What Terafactory recommends building, for you to edit" : "Describe the software to build instead") : drafted ? "Terafactory's draft, with those answers assumed: correct anything wrong, then plan it" : "Your description, with the answers added"}</label>
         <textarea id="triage-text" class="text-input" rows={7} value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} />
         <span class="connection__actions">
           <button type="submit" class="action__button action__button--primary" disabled={busy || unchanged || text.trim().length < 40}>{busy ? "Sending…" : "Plan it"}</button>

@@ -1,4 +1,4 @@
-// The signed records on disk, for the floor (design.md §13.7 Git and
+// The signed records on disk, for the floor (the Git page and
 // Signed record). Certificates live in the consumer's repository under
 // .terafactory/certificates/<commit>/<certificate_id>.json (certify/
 // certificate.ts); this reads them, validates each against its contract

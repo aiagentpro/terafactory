@@ -160,7 +160,7 @@ describe("an organization's checklist", () => {
   it("shows on the organization's home until GitHub, a role and a project are in place", () => {
     const gh = { available: true, app: true, connections: [], waiting: [], appeared: [] };
     const html = renderToString(<OrgHome me={me} initial={VIEW} github={gh} section="projects" />);
-    assert.match(html, /Connect GitHub \(an organization, your own account or a token\), or keep a project on terafactory/);
+    assert.match(html, /Connect GitHub \(an organization, your own account or a token\), or keep a project on Terafactory/);
     assert.match(html, /What do you want to start from\?/, "a new organization is offered the three ways to start");
     assert.match(html, /Give someone the Engineering Lead role/);
     const ready: OrgView = { ...VIEW, members: [{ ...VIEW.members[0]!, roles: ["admin", "engineering_lead"] }], projects: [{ id: "p1", slug: "web", name: "web", repo_url: "https://github.com/acme/web.git" }] };

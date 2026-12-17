@@ -1,5 +1,5 @@
 # Canonical error/HALT envelope. Frozen contract (W1-CONTRACT-010).
-# Design: docs/design.md §14.2. Guardrails: factory/guardrails.md §3
+# Guardrails: factory/guardrails.md §3
 # is the registered HALT-code vocabulary this schema's `failure_mode`
 # must be drawn from; CI rejects an unregistered code (see
 # tests/contracts/vocabulary-error.test.ts).

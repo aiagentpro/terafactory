@@ -1,4 +1,4 @@
-// (FR-INSPECT-01, FR-EXEC-03, FR-REVIEW-01, ADR-065, design.md
+// (FR-INSPECT-01, FR-EXEC-03, FR-REVIEW-01, ADR-065
 // §9.12): an inspector session writes holdout acceptance tests from the
 // ticket alone, in its own worktree on the base revision; the
 // holdout.acceptance gate runs them on a copy of each attempt's commit; a
@@ -327,5 +327,15 @@ describe("what the builder and inspector are shown (KT-164)", () => {
     const text = renderInstructions(skill, issue as never, [{ ac_id: "AC-9", given: "g", when: "w", then: "t", priority: "should", check: "NOT_ASSESSED" }]);
     assert.equal(text, "<!-- standard work: skill t sha256:abc -->\n\nCERT-1|Build it|Build it\n\nMake it build.|- AC-9 (should; write a test): given g, when w, then t|AC-9|{{ unknown }}\n\n## Reference: ref\n\nfor CERT-1\n", "the skill's name and digest, its body and each reference, filled in");
     assert.ok(statSync(resolve(REPO_ROOT, "factory/skills/acceptance-tests/SKILL.md")).isFile());
+  });
+});
+
+import { readsAsKeep } from "../../cli/src/loop/keep-criteria.ts";
+
+describe("which criteria read as a keep", () => {
+  const c = (then: string) => ({ given: "the export", when: "it runs", then });
+  it("no-regression words are a hint; a change is not", () => {
+    for (const then of ["the output stays the same", "the output is unchanged", "it still works as before", "existing callers continue to work", "there is no regression", "it does not break the install", "it keeps working"]) assert.equal(readsAsKeep(c(then)), true, then);
+    for (const then of ["the output includes a new total", "built.txt says ok", "an error names the field", "the new flag is accepted"]) assert.equal(readsAsKeep(c(then)), false, then);
   });
 });

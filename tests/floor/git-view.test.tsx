@@ -1,7 +1,7 @@
 // W6-FLOOR-012: the Git view. Branches and worktrees, the merge
 // queue, commits with their proof, and a read-only commit detail whose diff
 // follows the diff_and_files grant. Real git repositories throughout.
-// docs/design.md §13.7 Git; FR-FLOOR-03, FR-PROV-02.
+//; FR-FLOOR-03, FR-PROV-02.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";

@@ -1,4 +1,4 @@
-// The team view (FR-FLOOR-01, W6/W7, design.md §13.7):
+// The team view (FR-FLOOR-01, W6/W7):
 // what the team gets done together. Per requester, per team where static
 // membership declares one, per agent and for the whole line: the tickets
 // built, how many certified on their first attempt, what each certified

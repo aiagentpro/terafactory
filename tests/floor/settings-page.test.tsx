@@ -15,7 +15,7 @@ import type { AgentCatalog } from "../../cli/src/services/model-catalog.ts";
 import type { ConfigChangeActor } from "../../cli/src/services/config-commit.ts";
 import type { FloorSettings } from "../../cli/src/floor/server.ts";
 import type { AgentReadiness } from "../../cli/src/harness/readiness.ts";
-import { AgentCard, concurrencyText, SettingsForm, SettingsPage } from "../../floor-client/src/components/SettingsPage.tsx";
+import { agentState, AgentCard, concurrencyText, SettingsForm, SettingsPage } from "../../floor-client/src/components/SettingsPage.tsx";
 import { PolicyPanel } from "../../floor-client/src/components/FloorViews.tsx";
 import { withoutEmpty } from "../../floor-client/src/components/PackSettings.tsx";
 import { packOptions } from "../../cli/src/services/settings.ts";
@@ -53,7 +53,7 @@ describe("Settings chooses each security gate's scanner (KT-770, ADR-117)", () =
     const html = renderToString(<SettingsForm view={{ ...VIEW, values: { ...VIEW.values, security: { sast: "semgrep", secrets: "gitleaks", deps: "none", fail_at: "high" }, required_gates: ["command.test_unit", "security.secrets"] } }} onSaved={() => undefined} />);
     assert.match(html, /<h2 id="settings-security">Security<\/h2>/);
     for (const title of ["Code scanning", "Secret scanning", "Dependency scanning"]) assert.match(html, new RegExp(title));
-    assert.match(html, /<option value="terafactory"[^>]*>terafactory's scanners \(Bandit, eslint-plugin-security, Opengrep\)<\/option>/);
+    assert.match(html, /<option value="terafactory"[^>]*>Terafactory's scanners \(Bandit, eslint-plugin-security, Opengrep\)<\/option>/);
     assert.match(html, /Needs your Semgrep account: add SEMGREP_APP_TOKEN under Secrets for checks/, "an account-backed scanner says what it needs");
     assert.match(html, /<input type="checkbox" checked\/><span class="choice__text"><span class="choice__name">Required to certify \(security\.secrets\)/);
     assert.doesNotMatch(html, /Required to certify \(security\.deps\)/, "a scanner that is off is not offered to require");
@@ -64,9 +64,9 @@ describe("Settings chooses each security gate's scanner (KT-770, ADR-117)", () =
     const off = renderToString(<SettingsForm view={{ ...VIEW, values: { ...VIEW.values, security: { sast: "none", secrets: "none", deps: "none", fail_at: "high" }, required_gates: ["security.sast"] } }} onSaved={() => undefined} />);
     assert.match(off, /security\.sast is still required, so with no scanner it is NOT_RUN on every change and no change certifies/);
     const hostedOff = renderToString(<SettingsForm view={{ ...VIEW, managed: true, values: { ...VIEW.values, security: { sast: "none", secrets: "none", deps: "none", fail_at: "high" } } }} onSaved={() => undefined} />);
-    assert.match(hostedOff, /Secret scanning is off for this project\. terafactory scans every hosted project's changes for secrets unless its Engineering Lead turns it off/, "a hosted project's lead sees it was turned off (KT-775)");
+    assert.match(hostedOff, /Secret scanning is off for this project\. Terafactory scans every hosted project's changes for secrets unless its Engineering Lead turns it off/, "a hosted project's lead sees it was turned off (KT-775)");
     const platform = renderToString(<SettingsForm view={{ ...VIEW, security_options: { ...VIEW.security_options, sast: ["none", "terafactory", "semgrep", "sonar"] }, security_accounts: { sonar: { label: "Sonar", yours: false, platform: true, credentials: ["SONAR_HOST_URL", "SONAR_TOKEN"] } }, values: { ...VIEW.values, security: { sast: "sonar", secrets: "none", deps: "none", fail_at: "high" } } }} onSaved={() => undefined} />);
-    assert.match(platform, /Runs on terafactory's Sonar\. To use your own, add SONAR_HOST_URL and SONAR_TOKEN under Secrets for checks\./);
+    assert.match(platform, /Runs on Terafactory's Sonar\. To use your own, add SONAR_HOST_URL and SONAR_TOKEN under Secrets for checks\./);
   });
 });
 
@@ -122,8 +122,8 @@ describe("Tickets at once on Settings (KT-227)", () => {
     assert.match(ready(both), /data-fallback="ready">If an agent's account hits its usage limit, its ticket goes to another agent that is ready: codex\./);
     assert.match(ready(VIEW.agents.map((a) => ({ ...a, ready: a.agent === "claude-code" }))), /data-fallback="none">No other agent is ready/);
     assert.match(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /<label for="settings-concurrent">Tickets at once<\/label>/);
-    // The codebase narrative: what AGENTS.md holds, and the agent's draft for a person to approve.
-    assert.match(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /<h2 id="settings-repository">This repository<\/h2>[\s\S]*AGENTS\.md holds no codebase narrative yet\.[\s\S]*Ask the agent to draft the narrative/);
+    // The codebase narrative: what terafactory keeps, and the agent's draft for a person to approve.
+    assert.match(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /<h2 id="settings-repository">This repository<\/h2>[\s\S]*No codebase narrative is kept yet\.[\s\S]*Ask the agent to draft the narrative/);
     assert.match(renderToString(<SettingsForm view={{ ...VIEW, narrative: { date: "2026-10-10", base: "abc123abc123", by: "priya" } }} onSaved={() => undefined} />), /was written 2026-10-10 by priya, for base abc123abc123\./);
     // The branch's rules beside the merging switch, when the host gave them.
     assert.doesNotMatch(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /merge would be refused/);
@@ -471,5 +471,22 @@ describe("a kept document's parts on the Compliance page (KT-516)", () => {
     assert.match(html, /<label for="doc-eu-ai-act-risk_management-1">The provider's name<\/label><textarea[^>]*placeholder="Only you can say this"/);
     assert.match(html, /the agent proposed answers for 1 from the repository/);
     assert.match(html, /Confirm \(1 still to answer\)/);
+  });
+});
+
+describe("Settings says when no check of the project's own is required", () => {
+  it("shows what a certificate then proves and the fix, and shows nothing when the view carries none", () => {
+    const notice = { line: "No project checks are required: a certificate then proves little.", fix: "Run `terafactory bootstrap run`." };
+    const html = renderToString(<SettingsForm view={{ ...VIEW, no_project_checks: notice }} onSaved={() => undefined} />);
+    assert.match(html, /data-no-project-checks[^>]*>No project checks are required: a certificate then proves little\. Run `terafactory bootstrap run`\./);
+    assert.doesNotMatch(renderToString(<SettingsForm view={VIEW} onSaved={() => undefined} />), /data-no-project-checks/);
+  });
+});
+
+describe("an agent ready on a key in the environment (W15)", () => {
+  it("says it is ready and what it runs on, not that it is not signed in", () => {
+    const a: AgentReadiness = { agent: "claude-code", installed: true, version: "2.1", signedIn: false, ready: true, runs_on: "an Anthropic API key in the environment" };
+    assert.equal(agentState(a), "ready (2.1): runs on an Anthropic API key in the environment");
+    assert.equal(agentState({ agent: a.agent, installed: true, signedIn: false, ready: false }), "installed, not signed in");
   });
 });

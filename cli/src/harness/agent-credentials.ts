@@ -1,5 +1,5 @@
-// The customer's own model-provider credentials for each agent (
-// design.md §11.11, saas-prd §6.2): which kinds each agent takes, how one is
+// The customer's own model-provider credentials for each agent:
+// which kinds each agent takes, how one is
 // tested with its provider before it is saved, and the environment an agent
 // session gets from it — its own credential and no other. terafactory pays
 // for, resells and intermediates no model usage: the agent programs call the
@@ -283,10 +283,20 @@ export function sessionCredentials(agent: string, stored: StoredCredential, runt
 const CLAUDE_COMPANY_ENV = ["ANTHROPIC_API_KEY", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"] as const;
 
 /**
+ * The credential kind an agent can run on from the process environment alone:
+ * every field it needs set, or the cloud switch of one that takes the account
+ * from the environment. Names only; no value is read out of the answer.
+ */
+export function credentialKindInEnv(agent: string, env: NodeJS.ProcessEnv): CredentialKind | undefined {
+  const set = (name: string): boolean => (env[name] ?? "") !== "";
+  return AGENT_CREDENTIAL_KINDS[agent]?.find((k) => k.fields.filter((f) => !f.optional).every((f) => set(f.name)) || Object.keys(k.fixed ?? {}).some(set));
+}
+
+/**
  * On a Team Server (TERA_SERVER_DATA set), why an agent may not run for the
  * team, or null when it may. Claude Code and Codex there run on a credential
  * the company saved or set for the server, never on one person's plan
- * sign-in acting for everyone's tickets (saas-prd §6.2 AC4).
+ * sign-in acting for everyone's tickets.
  */
 export function teamCredentialRefusal(agent: string, saved: boolean, env: NodeJS.ProcessEnv): string | null {
   if (env["TERA_SERVER_DATA"] === undefined || saved) return null;

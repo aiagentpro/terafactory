@@ -1,6 +1,6 @@
 # Data inventory: provenance and telemetry
 
-FR-REG-06. Every field terafactory records about how a change was
+FR-REG-06. Every field Terafactory records about how a change was
 made (the session provenance record, `factory/schema/contracts/provenance.schema.yaml`)
 and every field that can leave a repository as shared telemetry
 (`factory/schema/contracts/telemetry.schema.yaml`), with its purpose,
@@ -8,9 +8,8 @@ whether it is personal data, the lawful basis for processing it, where it
 is kept and for how long. `tests/schema/data-inventory.test.ts` fails when a
 field is added to either schema without a row here.
 
-terafactory is a hosted service (ADR-096). The customer is the controller
-of everything below; terafactory processes it on the customer's behalf on
-the platform, in the stores below. The repository itself receives only the factory's branches, pull
+You run Terafactory, so you are the controller of everything below and it
+stays in the stores below. The repository itself receives only the factory's branches, pull
 requests and its records branch. The run-directory paths below are where
 the engine keeps each record inside the project's checkout on the
 platform's data volume.
@@ -24,17 +23,17 @@ platform's data volume.
 | `.terafactory/provenance/external/<commit>.json` | Provenance reconstructed for a change made outside the loop | No | `audit prune --apply` removes records older than `audit.retention_days` |
 | `.terafactory/telemetry/shared/<window end>.json` | Exact copies of aggregate telemetry sent with `telemetry share` | A copy was sent, only with `telemetry.share: true` | `audit prune --apply` removes copies older than `audit.retention_days` |
 | The telemetry endpoint | The aggregate export, as sent | Yes, opt-in | Set by whoever operates the endpoint; restrict where it may be with `telemetry.allowed_regions` |
-| `.terafactory/runtime/code/reads/events.jsonl` | Who downloaded the code from the Git page (zip or bundle), with their roles, the commit and trace id (ADR-114); never the code | Written by the floor before the download is sent; never sent on | Kept with the project's audit trail; deleted with the project |
+| `.terafactory/runtime/code/reads/events.jsonl` | Who downloaded the code from the Git page (zip or bundle), with their roles, the commit and trace id; never the code | Written by the floor before the download is sent; never sent on | Kept with the project's audit trail; deleted with the project |
 
 Prompts, transcripts and ticket text are stored next to the provenance
 record in the run directory (secrets redacted) and never leave the
 repository through provenance or telemetry: provenance keeps only their
 `sha256` digests.
 
-On the hosted platform the project's checkout is on the platform's data
-volume, and the platform also keeps each session's provenance record, its
+On a Team Server the project's checkout is on the server's data
+volume, and the server also keeps each session's provenance record, its
 prompts and its transcript in the organization's object storage,
-encrypted under the organization's key (design.md §11.13).
+encrypted under the organization's key.
 Provenance records are kept while the organization exists; prompts and
 transcripts follow the plan's transcript retention (90 days by default).
 Ticket text, unit state and traceability stay on the data volume; the
@@ -60,7 +59,7 @@ made, for supply-chain integrity, audit and incident response.
 | `completeness` | Whether the loop saw the whole session or it was reconstructed | No | |
 | `agent.id` | Which agent made the change | No | |
 | `agent.version` | Its version | No | |
-| `agent.protocol` | How terafactory talked to it | No | |
+| `agent.protocol` | How Terafactory talked to it | No | |
 | `model.provider` | The model's vendor | No | |
 | `model.name` | The model | No | |
 | `model.reasoning_effort` | Its effort setting | No | |

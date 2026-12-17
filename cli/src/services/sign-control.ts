@@ -1,4 +1,4 @@
-// Signing a pack control's rule on the floor (ADR-040, design.md §12.7): a person whose membership holds the role the control names
+// Signing a pack control's rule on the floor (ADR-040): a person whose membership holds the role the control names
 // attests the rule for the revision the unit was last certified on. Once
 // every sign-off its unproven controls need is bound, a unit held
 // not_certified for them resumes: its commit is checked again and

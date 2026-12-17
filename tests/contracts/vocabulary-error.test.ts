@@ -1,5 +1,5 @@
 // W1-CONTRACT-010 (canonical error/HALT/trace/cost/audit vocabularies).
-// docs/design.md §15 row 10, §14.1-§14.3, §14.5; factory/guardrails.md §3.
+// factory/guardrails.md §3.
 
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";

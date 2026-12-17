@@ -1,4 +1,4 @@
-// (FR-CERT-04, FR-PROV-01, design.md §9.6): the end-of-run report,
+// (FR-CERT-04, FR-PROV-01): the end-of-run report,
 // through the real loop. A certified unit with a criterion left unassessed and
 // a halted unit get the report on their ticket (status comment) and unit
 // page; the PR description gets it through tera_git_pr_update_body; every

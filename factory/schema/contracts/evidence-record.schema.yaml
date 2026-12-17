@@ -1,5 +1,5 @@
-# Evidence record. Frozen contract (W1-CONTRACT-003). Design:
-# docs/design.md §9.2. One record per check execution, written
+# Evidence record. Frozen contract (W1-CONTRACT-003).
+# One record per check execution, written
 # atomically before the producer returns.
 #
 # Migration history: v1 — initial schema. v1 additive — station; scope.

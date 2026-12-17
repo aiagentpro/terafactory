@@ -4,7 +4,7 @@
 // with the arrow keys, the skip link reaches the content), motion stops
 // under prefers-reduced-motion, and no state is carried by colour alone.
 // Colour contrast is proven on the token pairs in theme.test.tsx, since a
-// DOM without layout cannot compute it. design.md §13.7; NFR-ACCESS-01.
+// DOM without layout cannot compute it. NFR-ACCESS-01.
 
 import { describe, it, before, after } from "node:test";
 import { strict as assert } from "node:assert";
@@ -137,7 +137,7 @@ describe("every view passes axe (WCAG 2.2 A and AA)", () => {
       // The page as served: the floor's stylesheet, a viewport, a named title, one main landmark.
       assert.match(page, /<link rel="stylesheet" href="\/assets\/app\.css">/);
       assert.match(page, /<meta name="viewport"/);
-      assert.match(page, /<title>Sign in · terafactory floor<\/title>/);
+      assert.match(page, /<title>Sign in · Terafactory floor<\/title>/);
       assert.equal(page.match(/<main\b/g)?.length, 1);
       assert.match(page, /value="rev"><span>rev<\/span><span class="signin__roles">Reviewer<\/span>/);
       assert.deepEqual(await audit(page, theme), []);
@@ -243,7 +243,7 @@ describe("motion and colour", () => {
   it("stops every animation under prefers-reduced-motion", () => {
     assert.match(STYLES, /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important; transition: none !important; \} \}/);
     const animated = [...new Set([...STYLES.matchAll(/animation:\s*([a-z-]+)/g)].map((m) => m[1]).filter((a) => a !== "none"))];
-    assert.deepEqual(animated, ["caret-blink", "sealing", "card-arrive", "seal-set", "station-run"], "the live activity caret (KT-127), the sealing pulse, a card arriving at a station, a pass sealing and a bootstrap station running (BOOT.7) are the only animations");
+    assert.deepEqual(animated, ["caret-blink", "sealing"], "the live activity caret (KT-127) and the sealing pulse, which also marks a running bootstrap station (BOOT.7), are the only animations");
   });
 
   it("carries every state in words as well as colour", () => {

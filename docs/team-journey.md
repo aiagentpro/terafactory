@@ -1,4 +1,4 @@
-# The team journey: a two-week sprint on terafactory
+# The team journey: a two-week sprint on Terafactory
 
 The exit test of the team product: a team, each person in
 their company role, runs a two-week sprint on two of its repositories from
@@ -52,7 +52,7 @@ people, real accounts and the company's own agents.
 |---|---|
 | Certified changes per repository, and cost per certified change | Executive view; Export for audit |
 | Every stop, who recovered it and how long it took | Floor history; the event log |
-| Certificates verified offline | The certificate verifier, reading the keyring from the repository's records branch, on a machine that never reached terafactory |
+| Certificates verified offline | The certificate verifier, reading the keyring from the repository's records branch, on a machine that never reached Terafactory |
 | The signed history verified | Auditor view |
 | Refusals by role, and whether each was right | The audit log of sensitive reads and actions |
 | Times a terminal or a hand edit was needed | The team's notes; each one a defect |
