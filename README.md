@@ -34,11 +34,13 @@ request, and certifies it with evidence: typed gates, independent holdout
 tests, a signed certificate and a provenance record for every attempt. A
 floor in the browser shows the line, with a view per role.
 
-![The Terafactory floor: three tickets certified and merged, each built and inspected by a different agent (Claude Code, Codex, OpenCode), with the policy gate, per-agent first-pass rate and cost](docs/images/floor-board.png)
+![One ticket, DEMO-3, on the Terafactory floor: it is planned and built, hidden tests refuse the first attempt, the second passes, it crosses the policy gate to Certified, then the audit trail and the signed certificate are shown](docs/images/ticket-story.gif)
 
-*The floor on the reference project (`examples/demo-spec`) after one real run
-of each agent: DEMO-1 by Claude Code, DEMO-2 by Codex, DEMO-3 by OpenCode
-(two attempts). Each was certified and merged. Local sign-in, one machine.
+*One ticket from a real run on the reference project (`examples/demo-spec`):
+OpenCode builds DEMO-3, hidden tests refuse the first attempt, the second is
+certified and merged, and the audit trail and signed certificate show both.
+The floor's screens are replayed from the run's event log with the waiting cut
+out. DEMO-1 (Claude Code) and DEMO-2 (Codex) were certified in the same run.
 Details under [Works with your agent](#works-with-your-agent).*
 
 ## Built for regulated engineering
