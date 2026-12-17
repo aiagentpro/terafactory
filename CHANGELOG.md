@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+The README opens with regulated engineering and what each certificate answers,
+centres its badges, and has short editions in six languages under `docs/i18n/`.
+
 Before publishing: dependency updates clear every `npm audit` finding, and
 `terafactory audit verify` says the halt log is empty when nothing has halted,
 where it printed `no-chain`.
