@@ -14,7 +14,7 @@ describe("scripts/docs-only.sh", () => {
   });
 
   it("refuses a change that carries anything else", () => {
-    for (const path of ["cli/src/loop/verify.ts", "factory/guardrails.md", "factory/skills/acceptance-tests/SKILL.md", "examples/demo-spec/README.md", "AGENTS.md", "package.json", ".github/workflows/ci.yml", "scripts/docs-only.sh"]) {
+    for (const path of ["cli/src/loop/verify.ts", "factory/guardrails.md", "factory/skills/acceptance-tests/SKILL.md", "examples/demo-spec/README.md", "AGENTS.md", "package.json", "docs/benchmarks/routing-lift.md", ".github/workflows/ci.yml", "scripts/docs-only.sh"]) {
       assert.equal(docsOnly("README.md", path), "false", path);
     }
   });

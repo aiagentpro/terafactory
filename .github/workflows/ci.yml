@@ -36,7 +36,7 @@ jobs:
         run: >-
           node --import tsx --test tests/docs/*.test.ts tests/oss/forbidden-terms.test.ts
           tests/config/credentials-reference.test.ts tests/schema/data-inventory.test.ts
-          tests/release/licence.test.ts tests/floor/brand.test.ts tests/routing/routing-lift.test.ts
+          tests/release/licence.test.ts tests/floor/brand.test.ts
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 5

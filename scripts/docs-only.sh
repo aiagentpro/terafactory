@@ -10,6 +10,8 @@ while IFS= read -r path; do
   [ -n "$path" ] || continue
   any=true
   case "$path" in
+    # The published benchmarks are recomputed by a slow test, which only the full run has.
+    docs/benchmarks/*) echo false; exit 0 ;;
     docs/* | README.md | CHANGELOG.md | AUTHORS.md | CLA.md | CODE_OF_CONDUCT.md | CONTRIBUTING.md | GOVERNANCE.md | SECURITY.md | SUPPORT.md) ;;
     *) echo false; exit 0 ;;
   esac
