@@ -12,7 +12,7 @@ Don't let your coding agent grade its own homework.</p>
 <p align="center">
   <a href="https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml"><img src="https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-blue.svg" alt="Licence: Apache-2.0"></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/version-0.1.0--alpha.4-orange.svg" alt="Version"></a>
+  <a href="https://www.npmjs.com/package/terafactory"><img src="https://img.shields.io/npm/v/terafactory?label=npm&color=orange" alt="npm version"></a>
   <a href="#status"><img src="https://img.shields.io/badge/status-alpha-orange.svg" alt="Status: alpha"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D20.6-339933.svg" alt="Node >=20.6"></a>
 </p>
@@ -87,7 +87,7 @@ thing. For a real agent, see [Quick start](#quick-start).
 
 ![npm run demo: hidden tests refuse the first attempt, the second is certified, then tampered evidence is refused](docs/demo.gif)
 
-> **Alpha.** Terafactory is pre-v1 (`0.1.0-alpha.5`). Read [Status](#status)
+> **Alpha.** Terafactory is pre-v1 (the npm badge above shows the current release). Read [Status](#status)
 > and [Known limitations](#known-limitations) for what has been proven
 > against real systems and what has not.
 
@@ -139,7 +139,7 @@ tampered or policy-mismatched evidence is refused.
 
 - You want a coding agent. Terafactory ships none; it drives yours.
 - You want a hosted service with no setup. This edition runs on your
-  machine or your server; you build the package from a clone.
+  machine or your server; you install the package from npm.
 - The project has no tests and you will not write any. Certification needs
   checks to run; with none required a certificate says it proves almost
   nothing (`project_checks: none_required`).
@@ -285,24 +285,25 @@ account.
 ### On your machine
 
 ```bash
-git clone https://github.com/aiagentpro/terafactory && cd terafactory
-npm ci
-npm run build:floor:open
-npm pack --ignore-scripts && npm install -g ./terafactory-*.tgz
+npm install -g terafactory
 ```
 
 No permission to write where npm's global packages go? Install into a prefix
-you own instead of the last command:
+you own instead:
 
 ```bash
-npm install -g --prefix ~/.terafactory ./terafactory-*.tgz
+npm install -g --prefix ~/.terafactory terafactory
 export PATH="$HOME/.terafactory/bin:$PATH"
 ```
 
-Then copy the reference project into its own repository and turn signing on:
+To work on Terafactory itself, or to run a commit that is not released, build
+it from a clone: [docs/quickstart.md](docs/quickstart.md#build-from-source).
+
+Then copy the reference project, which the package carries, into its own
+repository and turn signing on:
 
 ```bash
-cp -r examples/demo-spec ~/tera-demo && cd ~/tera-demo
+cp -r "$(npm root -g)/terafactory/examples/demo-spec" ~/tera-demo && cd ~/tera-demo
 git init -q -b main && git add -A && git commit -qm "reference project"
 terafactory signing init --commit
 terafactory doctor
@@ -367,8 +368,8 @@ On the local runner the project runs on your machine, so its toolchain (the
 JDK and Maven, Ruby and Bundler, the Python or Go version) must be installed;
 bootstrap reports a mismatch as a typed finding.
 
-**What was run for this section.** On Node 22.23 the engine was built from a
-clone, packed, and installed into a private prefix; the reference project was
+**What was run for this section.** On Node 20.19 the published package was
+installed from npm into a private prefix; the reference project it carries was
 copied, committed, signed (`signing init --commit`, `signing status`), checked
 (`doctor`), and the floor started and answered. `run --once` and `audit verify`
 ran with no agent chosen. A certificate from a real agent was not produced for
@@ -563,7 +564,6 @@ certificate without Terafactory, adding checks and the licence are in
   writes the project files and exits 0. Retry with `terafactory install --only
   bmad`, leave it out with `terafactory install --skip bmad`, or run
   `terafactory init` for the project files alone.
-- The package is not published to npm; you build it from a clone.
 
 ## Concepts
 
@@ -620,8 +620,7 @@ adapters without a credentialed test are not claimed as supported. A pull
 request certified outside the loop carries a thinner provenance record than
 one the factory built. The Docker image build is verified on one machine
 architecture at a time; the agent CLIs in it are pinned to the versions the
-clients were tested against. The package is not published to npm; you build
-it from a clone.
+clients were tested against.
 
 ## Roadmap
 
@@ -632,7 +631,6 @@ Real next steps, in no promised order:
   inspector's declaration.
 - Prove the sandbox runners (gVisor, container with the egress proxy) on the
   stacks in the table above, not only the host.
-- Publish the package to npm.
 - Prove more of the built adapters against real systems, moving them in the
   table above when they are.
 - A documentation site built from `docs/`.
