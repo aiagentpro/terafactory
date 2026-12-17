@@ -6,16 +6,25 @@
   </picture>
 </h1>
 
-<p align="center"><strong>An autonomous software factory you run yourself.</strong></p>
+<p align="center"><strong>An autonomous software factory for regulated engineering, run on your own machines.</strong><br>
+Don't let your coding agent grade its own homework.</p>
 
 <p align="center">
+  <a href="https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml"><img src="https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-blue.svg" alt="Licence: Apache-2.0"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/version-0.1.0--alpha.4-orange.svg" alt="Version"></a>
+  <a href="#status"><img src="https://img.shields.io/badge/status-alpha-orange.svg" alt="Status: alpha"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D20.6-339933.svg" alt="Node >=20.6"></a>
+</p>
 
-[![ci](https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/aiagentpro/terafactory/actions/workflows/ci.yml)
-[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0--alpha.4-orange.svg)](package.json)
-[![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#status)
-[![Node >=20.6](https://img.shields.io/badge/node-%3E%3D20.6-339933.svg)](package.json)
-
+<p align="center">
+  <b>English</b> ·
+  <a href="docs/i18n/README.zh-CN.md">简体中文</a> ·
+  <a href="docs/i18n/README.ja.md">日本語</a> ·
+  <a href="docs/i18n/README.ko.md">한국어</a> ·
+  <a href="docs/i18n/README.de.md">Deutsch</a> ·
+  <a href="docs/i18n/README.es.md">Español</a> ·
+  <a href="docs/i18n/README.pt-BR.md">Português (Brasil)</a>
 </p>
 
 Terafactory polls a
@@ -31,6 +40,30 @@ floor in the browser shows the line, with a view per role.
 of each agent: DEMO-1 by Claude Code, DEMO-2 by Codex, DEMO-3 by OpenCode
 (two attempts). Each was certified and merged. Local sign-in, one machine.
 Details under [Works with your agent](#works-with-your-agent).*
+
+## Built for regulated engineering
+
+Where a change has to be explained months later, "the agent said the tests
+passed" is not a record. Terafactory keeps one for each change it takes through
+the loop:
+
+| A reviewer or auditor asks | What you can show |
+|---|---|
+| What was this change meant to do, and was that checked? | A certificate listing each acceptance criterion and the check or test behind it |
+| Did the author test their own work? | Which session built and which inspected, with holdout tests the builder never reads. The label says `self-certified` when independence is not established |
+| Which rules applied? | The policy and its digest, read from the default branch, never from the change under test |
+| Has the record been altered? | A signature over the certificate and hashes over its evidence and event history, verified offline |
+| Who approved or overrode? | Sign-offs by role, operator actions on the record, and two-person baseline exceptions that one person cannot grant alone |
+| Where do the records live? | In your repository and on your machines; telemetry is off unless you turn it on ([data inventory](docs/data-inventory.md)) |
+
+Controls of your own are written as [packs](docs/packs.md): each names the
+checks and sign-offs that prove it, and the certificate reports it `PROVEN`,
+`NOT_PROVEN`, `NOT_ASSESSED` or `NOT_APPLICABLE`.
+
+**What it does not do:** Terafactory is alpha software. It is not validated or
+certified against any regulation or standard, ships no regulatory pack in this
+edition, and using it does not by itself make a process compliant.
+`CERTIFIED` is never production approval.
 
 ## Try it in one minute
 
@@ -58,6 +91,7 @@ thing. For a real agent, see [Quick start](#quick-start).
 
 ## Contents
 
+- [Built for regulated engineering](#built-for-regulated-engineering)
 - [Why Terafactory, and when not](#why-terafactory-and-when-not)
 - [How it works](#how-it-works)
 - [What you get](#what-you-get)
