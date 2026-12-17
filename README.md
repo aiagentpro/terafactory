@@ -108,6 +108,7 @@ thing. For a real agent, see [Quick start](#quick-start).
 - [Known limitations](#known-limitations)
 - [Documentation](#documentation) and [How it compares](#how-it-compares)
 - [Status](#status) and [Roadmap](#roadmap)
+- [More open-source projects](#more-open-source-projects)
 - [Community, Contributing, Security and Support](#community)
 - [Licensing](#licensing)
 
@@ -636,6 +637,22 @@ Real next steps, in no promised order:
 - Prove more of the built adapters against real systems, moving them in the
   table above when they are.
 - A documentation site built from `docs/`.
+
+## More open-source projects
+
+Other projects from the same maintainers. This table is generated from the
+public repositories by `scripts/sync-projects.mjs` and refreshed weekly.
+
+<!-- projects:start (written by scripts/sync-projects.mjs; edit the script, not the table) -->
+
+| Project | What it is | Language |
+|---|---|---|
+| [agent-permission-packs](https://github.com/aiagentpro/agent-permission-packs) | Least-privilege permissions for AI agents, one ready-to-paste pack per tool. Tested packs for MCP servers, compiled to Claude Code, Codex, Cursor, Cedar and OPA. | Cedar |
+| [awesome-writing-styles](https://github.com/aiagentpro/awesome-writing-styles) | Voice and tone rules for product writing: 30 WRITING.md style guides that Claude Code, Codex, Cursor and Copilot follow, plus public style guides, tools and reading. | TypeScript |
+| [pharmaskills](https://github.com/aiagentpro/pharmaskills) | The tested engine for AI agents in pharma: skills, 115 MCP tools, live data and checkers. Raw EDC to validated SDTM, E2B(R3), PK and CSRs, computed by code and checked against the standard. | Python |
+| [tokenhound](https://github.com/aiagentpro/tokenhound) | Secret scanner for leaked AI API keys (OpenAI, Anthropic, Gemini and more) in repos and coding agent files from Claude Code, Cursor and Codex. Checks which keys are live, prices the exposure, and blocks new leaks with hooks. | Go |
+
+<!-- projects:end -->
 
 ## Community
 

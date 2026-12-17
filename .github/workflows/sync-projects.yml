@@ -1,0 +1,38 @@
+name: sync-projects
+# Refreshes the README's table of the owner's other public projects and opens a pull request into dev
+# when it changed. Needs "Allow GitHub Actions to create and approve pull requests" in the repository settings.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: dev
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Rewrite the table
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/sync-projects.mjs
+      - name: Open a pull request when it changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- README.md; then echo "Up to date."; exit 0; fi
+          branch="sync-projects/$(date -u +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add README.md
+          git commit -m "Refresh the README's list of other projects, since the owner's public repositories changed"
+          git push origin "$branch"
+          gh pr create --base dev --head "$branch" --title "Refresh the list of other projects" --body "Written by scripts/sync-projects.mjs from the owner's public repositories."
