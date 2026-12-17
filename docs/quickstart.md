@@ -92,12 +92,15 @@ terafactory doctor                      # checks the project and the agent
 ### 4. Run the line
 
 ```bash
-terafactory floor                       # http://127.0.0.1:7433, sign in as operator
+terafactory run                         # the floor at http://127.0.0.1:7433 and the line behind it; sign in as operator
 ```
 
-On the floor, drag DEMO-2 from Backlog onto Planned (DEMO-1 is already
-Ready) and press Start the line. Or, in a terminal, `terafactory run` makes
-a pass every 30 seconds until Ctrl-C; `terafactory run --once` makes one.
+In a terminal, `terafactory run` opens the floor in the browser and starts the
+line (a pass every 30 seconds) once an agent is chosen; Ctrl-C stops both. On a
+repository that is not set up it opens the setup screen first. Drag DEMO-2 from
+Backlog onto Planned (DEMO-1 is already Ready). `terafactory floor` serves the
+floor alone, and `terafactory run --no-ui` or `--once` is the loop without it;
+with no terminal (CI, a script) `run` is always the loop alone.
 
 Per ticket, the loop makes a worktree on branch `tera/<ticket>`, the agent
 reads `WORKFLOW.md`, `AGENTS.md` and the ticket and writes code and tests,

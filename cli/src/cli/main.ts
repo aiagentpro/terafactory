@@ -10,7 +10,8 @@ const HELP_TEXT = `terafactory — the engine of the terafactory service
 
 terafactory implements the OpenAI Symphony orchestration contract for any
 coding agent and any tracker. \`terafactory run --once\` runs one pass of the
-factory loop; "terafactory run" keeps the line running.
+factory loop; "terafactory run" opens the floor and keeps the line running (with
+no terminal, only the line).
 
 Usage:
   terafactory                 open the floor in the browser; a repository

@@ -38,7 +38,7 @@ terafactory floor                        # http://127.0.0.1:7433
 #    (or press its Send to factory button). DEMO-1 is already Ready.
 
 # 6. Run the factory: press Start the line on the floor, or in a terminal
-terafactory run                          # a pass every 30 s until Ctrl-C (--once: one pass)
+terafactory run                          # the floor and the line, until Ctrl-C (--no-ui: the loop alone; --once: one pass)
 ```
 
 What happens per ticket: a worktree on branch `tera/<ticket>`, the agent

@@ -20,9 +20,14 @@ import { configuredHarness, NO_AGENT_LINE } from "./next-steps.ts";
 
 const HELP = `terafactory run — the factory loop
 
+  terafactory run                  in a terminal: open the floor in the browser
+                                   (setting the repository up first if needed)
+                                   and run the line behind it until Ctrl-C
   terafactory run --once           one pass, then exit
-  terafactory run [--interval N]   a pass every N seconds (default: WORKFLOW.md
-                                   polling.interval_ms, else 30) until Ctrl-C
+  terafactory run --no-ui          the loop alone, no floor: a pass every N
+  terafactory run [--interval N]   seconds (default: WORKFLOW.md
+                                   polling.interval_ms, else 30) until Ctrl-C;
+                                   also what runs with no terminal (CI, scripts)
 
 Polls the tracker (kanban.md for tracker: none), dispatches every ready
 ticket to the configured coding agent in its own worktree, runs its checks,
@@ -76,12 +81,22 @@ function intervalMs(args: readonly string[], cwd: string): number | "invalid" {
   return typeof configured === "number" && configured >= 1000 ? configured : DEFAULT_POLL_INTERVAL_MS;
 }
 
+/** Whether `run` serves the floor: someone is at a terminal, no CI, and neither `--once` nor `--no-ui` asked for the bare loop. */
+export function opensFloor(args: readonly string[], tty: boolean = process.stdout.isTTY === true, env: NodeJS.ProcessEnv = process.env): boolean {
+  return tty && !env["CI"] && !args.includes("--once") && !args.includes("--no-ui") && !args.includes("--interval");
+}
+
 export async function runRunCommand(args: readonly string[]): Promise<number> {
   if (args.includes("--help") || args.includes("-h")) {
     process.stdout.write(HELP);
     return 0;
   }
   const cwd = process.cwd();
+  // In a terminal, `terafactory run` is the whole product in one command: the floor in the browser, and the line running behind it.
+  if (opensFloor(args)) {
+    const { runFloorCommand } = await import("./floor.ts");
+    return runFloorCommand([], { withLine: true });
+  }
   if (!existsSync(join(cwd, "agentic.config.yaml"))) {
     process.stderr.write("terafactory run: there is no agentic.config.yaml here, so this repository is not set up.\nRun `terafactory` in it to set it up in the browser, or `terafactory install` to write the files.\n");
     return 1;
