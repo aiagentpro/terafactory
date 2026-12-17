@@ -180,6 +180,8 @@ export function verifyChain(consumerRoot: string): ChainVerificationResult {
 }
 
 export function summarizeVerification(result: ChainVerificationResult): string {
+  // The halt log starts at the first halt, so none is the normal state of a run that never stopped.
+  if (result.status === "no-chain") return "Halt log: empty, nothing has halted";
   const lines: string[] = [
     `Audit chain: ${result.status}`,
     `Entries checked: ${result.entriesChecked}`,

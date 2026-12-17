@@ -225,7 +225,7 @@ tera_tracker_create_issue "TEST" "story" "Story Title" "AC body" "TEST-1" >/dev/
 
 describe("jira.sh — tera_tracker_create_issue: next-gen customfield_10011 fallback", () => {
   it("retries without customfield_10011 when next-gen Jira rejects it", () => {
-    // next-gen / team-managed projects (e.g. TER on terafactory.atlassian.net) return:
+    // next-gen / team-managed projects (e.g. TER on acme.atlassian.net) return:
     //   {"errors":{"customfield_10011":"Field 'customfield_10011' cannot be set..."}}
     // The adapter must strip the field and retry.
     const tmp = makeTmp();

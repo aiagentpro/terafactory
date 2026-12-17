@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Before publishing: dependency updates clear every `npm audit` finding, and
+`terafactory audit verify` says the halt log is empty when nothing has halted,
+where it printed `no-chain`.
+
 `npm run demo` runs the real loop on the reference project with a scripted
 stand-in for the agent (`examples/demo-spec/scripted-agent/`). The builder's
 first attempt passes its own tests and is refused by the inspector's hidden

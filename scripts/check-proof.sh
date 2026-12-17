@@ -57,7 +57,7 @@ expect_verify "$CERT" "VERIFIED — CERTIFIED" "certificate verified and signed"
   die "the certificate does not verify, so the tamper checks would prove nothing; turn signing on (terafactory signing init --commit) before the run"
 
 step "The event history is intact"
-if terafactory audit verify; then pass "audit chain intact"; else fail "audit chain broken"; fi
+if terafactory audit verify; then pass "event history intact"; else fail "event history broken"; fi
 
 step "Tamper 1: change PASS to FAIL in a copy of the certificate"
 sed 's/"PASS"/"FAIL"/' "$CERT" > "$SCRATCH/cert.json"
