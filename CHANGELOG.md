@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+CI runs on `main` and on pull requests, no longer on each push to `dev`.
+The README images show the new mark and floor, and the package description
+and keywords say it is built for regulated engineering.
+
 The README opens with regulated engineering and what each certificate answers,
 centres its badges, and has short editions in six languages under `docs/i18n/`.
 
