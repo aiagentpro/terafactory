@@ -7,11 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-alpha.7] - 2026-12-18
+
 `terafactory run` in a terminal now opens the floor in the browser and starts the
 line behind it, so one command (after `terafactory install`, or on its own in a
 repository that is not set up) takes a person from nothing to the floor, and
 Ctrl-C stops both. With no terminal, in CI, or with `--once`, `--no-ui` or
 `--interval`, it is the loop alone as before.
+
+Before 1.0 every release is published to npm as `latest`, so a plain
+`npm install terafactory` or `npx terafactory` gives the newest alpha and not an
+older one the `alpha` tag had left behind. From 1.0 a prerelease keeps its own tag.
 
 ## [0.1.0-alpha.6] - 2026-12-17
 

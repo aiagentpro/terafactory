@@ -34,10 +34,11 @@ jobs:
           npm pack --ignore-scripts
       - name: Publish to npm
         run: |
-          # A prerelease (0.1.0-alpha.5) goes out under its own tag, never as `latest`.
+          # Before 1.0 every release is an alpha and `npm install terafactory` must give the newest one, so it goes
+          # out as `latest`. From 1.0 a prerelease (1.1.0-rc.1) goes out under its own tag, never as `latest`.
           version="$(node -p "require('./package.json').version")"
           tag=latest
-          case "$version" in *-*) tag="${version#*-}"; tag="${tag%%.*}" ;; esac
+          case "$version" in 0.*) ;; *-*) tag="${version#*-}"; tag="${tag%%.*}" ;; esac
           npm publish --access public --tag "$tag" ./terafactory-*.tgz
       - name: Create the GitHub release with the tarball
         env:
