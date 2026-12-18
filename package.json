@@ -1,6 +1,6 @@
 {
   "name": "terafactory",
-  "version": "0.1.0-alpha.6",
+  "version": "0.1.0-alpha.7",
   "description": "Autonomous software factory for regulated engineering, on your own machines: drives your coding agent on tickets and certifies each change with evidence, holdout tests, a signed certificate and an audit trail.",
   "keywords": [
     "ai-agents",

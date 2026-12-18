@@ -15,11 +15,12 @@ import type { LineReport } from "../floor/floor-api.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { LoadedConfig } from "../config/config-loader.ts";
 import { folderEmpty, setupStatus } from "../services/setup.ts";
-import { floorConnections, floorContext, floorControls, floorSettings } from "../services/control-context.ts";
+import { floorConnections, floorContext, floorControls, floorSettings, startLine, stopLineProcess } from "../services/control-context.ts";
 import { liveMembership } from "../services/people.ts";
 import { recordSessionEvent } from "../floor/session-audit.ts";
 import { resolveProjects } from "../floor/portfolio.ts";
-import { readLine } from "../loop/line.ts";
+import { lineStopped, readLine } from "../loop/line.ts";
+import { configuredHarness, NO_AGENT_LINE } from "./next-steps.ts";
 import { assertSameBuild, BuildMismatchError, writeFloorStatus } from "../runtime/process-status.ts";
 
 
@@ -70,7 +71,12 @@ export function splitBind(bind: string): { host: string; port: number } {
   return { host: m[1]!, port: m[2] ? Number(m[2]) : 7433 };
 }
 
-export async function runFloorCommand(argv: readonly string[]): Promise<number> {
+export interface FloorRunOptions {
+  /** Also start the line once the floor is up, and end it when the floor stops: `terafactory run` in a terminal. */
+  readonly withLine?: boolean;
+}
+
+export async function runFloorCommand(argv: readonly string[], options: FloorRunOptions = {}): Promise<number> {
   let args: FloorArgs;
   try {
     args = parseFloorArgs(argv);
@@ -146,7 +152,12 @@ export async function runFloorCommand(argv: readonly string[]): Promise<number> 
       if (identity.provider === "local") process.stdout.write("Open it and choose a person to sign in as; a repository not set up yet opens on its setup screen.\n");
       if (!args.noOpen && process.stdout.isTTY && !process.env["CI"]) openInBrowser(address);
       if (identity.provider === "local") process.stdout.write("Trial sign-in, with no password: anyone who can open the floor can sign in as any listed person. Turn on single sign-on (floor.identity) before sharing it.\n");
+      const ownLine = options.withLine === true && startOwnLine(consumerRoot);
       await stopped;
+      if (ownLine) {
+        process.stdout.write("Stopping the line.\n");
+        await stopLineProcess(consumerRoot);
+      }
     } finally {
       forget();
     }
@@ -158,6 +169,21 @@ export async function runFloorCommand(argv: readonly string[]): Promise<number> 
     }
     throw e;
   }
+}
+
+/** Starts the line beside the floor unless no agent is chosen or a person stopped it; true when this call started it. */
+function startOwnLine(consumerRoot: string): boolean {
+  if (configuredHarness(consumerRoot) === "none") {
+    process.stdout.write(`The line is not started: ${NO_AGENT_LINE}\n`);
+    return false;
+  }
+  if (lineStopped(consumerRoot)) {
+    process.stdout.write("The line was stopped from the floor; press Start the line there to run it.\n");
+    return false;
+  }
+  const started = startLine(consumerRoot);
+  process.stdout.write(started.ok ? `The line is running (pid ${started.pid}). Ctrl-C stops it and the floor.\n` : `The line was not started: ${started.detail}\n`);
+  return started.ok;
 }
 
 /**
